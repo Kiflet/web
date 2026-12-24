@@ -17,7 +17,8 @@ What changed in each release, newest first.
   first pages with sample data under `/dev`: the overview, shipments, a
   shipment, booking, drivers, alerts, tracking, confirming a delivery,
   signing in, the landing page and the error pages. All 120 screens are on
-  a design canvas (`docs/design.md`, section 21).
+  a design canvas (`docs/design.md`, section 21). The Go pages have the
+  same colours and lettering until each has moved.
 - **The plan.** `docs/architecture.md` (the Next.js app: routes,
   rendering, sessions, the API client, live updates, maps, languages, the
   Desk and Night design tokens, security, performance, testing,

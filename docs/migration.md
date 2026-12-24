@@ -437,7 +437,7 @@ flows those tests covered are tested through the API (the backend's
 | Rules creeping into TypeScript | `actions`, `disabled_reason` and labels from the API; no client-side validation library; review checks for status or role logic |
 | The API late, holding up a wave | phases 1 and 2 before any wave; the backend builds a wave ahead; a change across the repositories lands in the backend first |
 | An `app` operation changed under this app | `@kiflet/api` pinned and moved on by pull request; expand and contract; the `api-break` label in the backend's CI |
-| Two looks during the move: the Go pages keep Desk, these have the new one | whole waves move together, so a person crosses between looks at a section, not within a task; the Go pages can take the new colours and type in their one stylesheet if the product owner wants that (`docs/design.md`, section 20) |
+| Two layouts during the move: the Go pages keep their sidebar, these have the top bar | the Go pages took the new colours and lettering (2026-12-24, an exception to their freeze); whole waves move together, so a person crosses between layouts at a section, not within a task |
 | A slow public page on cheap phones | the budget gate in wave 1, and its fallback |
 | Session or cross-origin mismatches between the apps | one cookie, set by the backend and passed through unchanged; the cross-origin check, with no tokens to keep in step; the session gate in W3 |
 | A Go page's JSON or file route sent here by a Caddy change | the search before each move (section 1); a smoke test of every remaining Go page after each Caddy change |
