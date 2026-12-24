@@ -103,16 +103,16 @@ flowchart LR
 |---|---|---|
 | Framework | Next.js (App Router, the current major), React 19, server components | server rendering for small public pages and fast first views; server actions for forms |
 | Language | TypeScript, `strict` | the API's types come generated |
-| Packages | a pnpm workspace (`packages/tokens`); lockfile; `minimumReleaseAge`; `onlyBuiltDependencies` | section 12 |
+| Packages | a pnpm workspace (`packages/tokens`); lockfile; `minimumReleaseAge`; `allowBuilds` | section 12 |
 | Styling | Tailwind CSS v4, the tokens as `@theme` variables | the design is token-based already |
-| Components | shadcn/ui on Radix primitives, restyled to Desk and Night | accessible menus, dialogs, tabs |
+| Components | our own, on Radix primitives where the keyboard is hard (menus, dialogs), styled in `styles/*.css` | accessible menus and dialogs; the look has little in common with shadcn/ui's, so restyling it would be more code than writing them |
 | Icons | lucide-react | the names today's pages use |
-| Fonts | Geist and Geist Mono (`next/font/local`); Noto Sans Ethiopic, subset, by `unicode-range` | as today; no font CDN |
+| Fonts | Barlow and Barlow Condensed (`next/font/local`); Noto Sans Ethiopic, subset, by `unicode-range` | the look (`docs/design.md`, section 16); no font CDN |
 | Server data in the browser | TanStack Query, hydrated from the server's fetch | live invalidation (section 8) |
 | URL state | nuqs | filters, tabs and pages in the URL, typed |
 | Forms | server actions with `useActionState`; Zod only to parse `FormData` | the server validates; no second set of rules in TypeScript |
 | Tables | TanStack Table (headless) | column choice, selection |
-| Maps | MapLibre GL JS, its CSP build, loaded on demand | draws the platform's vector tiles in the Desk and Night styles, the trails and gaps (section 9) |
+| Maps | MapLibre GL JS, its CSP build, loaded on demand | draws the platform's vector tiles in the day and night styles, the trails and gaps (section 9) |
 | Languages | next-intl | English and Amharic |
 | Dates and numbers | `Intl`, in the company's time zone; `lib/format` | no date library |
 | Charts | SVG drawn by server components | no chart library in the browser |
@@ -122,6 +122,12 @@ flowchart LR
 Left out on purpose: React Hook Form (client-side validation rules would
 drift from the server's), a chart library, a global client state store,
 CSS-in-JS.
+
+Installed so far: the framework, styling, Radix, the icons, the fonts,
+next-intl and the test tools. The rest (TanStack Query and Table, nuqs,
+Zod, MapLibre, OpenTelemetry, Sentry, `@kiflet/api`) come with the first
+page that uses them. ESLint stays at 9 until its React rules run on 10,
+and TypeScript at 6.0 until `eslint-config-next` reads a newer one.
 
 ---
 
@@ -149,11 +155,11 @@ app/
     help/  help/new/  help/[id]/  account/  account/password/
   platform/                       /platform: the operator's pages, in the same shell
     page.tsx  tenants/[id]/  billing/  invoices/[id]/  support/  support/[id]/  audit/  health/
-  dev/                            only with the mock payment provider
-    payments/[reference]/  cbebirr/
+  dev/                            the parts and pages with sample data: `pnpm dev`, or DEV_PAGES=1
+    payments/[reference]/  cbebirr/   (later) only with the mock payment provider
   healthz/route.ts                the container's health check
   web-vitals/route.ts             Web Vitals from browsers (section 14)
-middleware.ts                     CSP nonce and headers; to /login without a session cookie
+proxy.ts                          (Next.js 16's name for middleware) CSP nonce and headers; to /login without a session cookie
 ```
 
 - **The paths are today's,** except the operator's, which move from
@@ -288,7 +294,7 @@ sequenceDiagram
 - **On `app.kiflet.et` only:** sign-in, sign-up and the resets, whose
   answers set the cookie, are on the dashboard's host; the public pages
   need no session.
-- **`middleware.ts`** only checks that a session cookie exists, to send
+- **`proxy.ts`** only checks that a session cookie exists, to send
   people without one to sign-in quickly; the API decides whether it is
   valid.
 - **Every server-side call** forwards the cookie, the client's address as
@@ -414,14 +420,14 @@ served from this app's static files.
   extract of Ethiopia and the Djibouti corridor in Protomaps' PMTiles
   format, rebuilt monthly from OpenStreetMap, kept in Garage, served by
   go-pmtiles as `z/x/y` tiles and cached a day by browsers (the backend's
-  architecture, section 13). The Desk and Night styles are built from
+  architecture, section 13). The day and night styles are built from
   `@kiflet/tokens`, so the maps follow the theme without a filter. The
   driver app uses the same tiles and styles.
 - **When:** the backend's phase 5 has them ready before wave 5. The maps
   of earlier waves (the tracking page in wave 1, a driver's page in wave
   4) either wait for them or, until then, use the tiles the Go pages use
   today (`MAP_TILE_URL`, OpenStreetMap's) as a raster source in the same
-  style, dimmed in Night as today's `--map-tiles` filter does; W0 decides
+  style, dimmed at night as today's `--map-tiles` filter does; W0 decides
   (`docs/migration.md`, section 3). OpenStreetMap's own servers are not
   for production apps, so that lasts only until the platform's tiles are
   up.
@@ -465,90 +471,66 @@ served from this app's static files.
 
 ## 11. The design system and `@kiflet/tokens`
 
-The look is "Desk" (light) and "Night" (dark), built today in the Go app's
-`internal/web/static/app.css`.
+The look, by day and by night, is `docs/design.md`'s section 16.
 
-- **`packages/tokens`,** in this repository's pnpm workspace, is published
-  to GitHub Packages as `@kiflet/tokens`. Its sources are design-token
-  JSON (colours for each theme, status colours, type, spacing, radii);
-  Style Dictionary builds:
+- **`packages/tokens`,** in this repository's pnpm workspace, is
+  `@kiflet/tokens`, for this app and the driver app. It isn't published
+  yet: that waits for the driver app to use the package. Its one source is
+  `tokens.json`: every colour with its value by day and by night and what
+  it is for, the status badges, the corners and the fonts. `build.mjs`, a
+  short script of our own (Style Dictionary would be a dependency for
+  three small files), writes `dist/`, which is committed so that a change
+  of colour shows in review:
   - `tokens.css`: CSS variables, with the `prefers-color-scheme` and
     `[data-theme]` blocks;
   - `theme.css`: Tailwind's `@theme`;
-  - `index.ts`: a typed object for React Native (the driver app);
-  - the map's colours (markers, trails, status rings) and the Desk and
-    Night map styles for the platform's vector tiles (section 9).
-- **The starting values** are today's `static/app.css` at the commit the
-  work starts from. From then on the package is the source; the Go CSS
-  keeps its copy, changed only for fixes, until its pages are gone.
-- **A contrast test** in the package checks every text colour on every
-  surface at 4.5:1 or more and every control at 3:1, in both themes, so
-  both apps inherit it.
+  - `index.js` and its types: a typed object for React Native;
+  - later, the map's colours and its day and night styles for the
+    platform's vector tiles (section 9).
+- **Its tests** check that `dist/` is up to date, that every colour is
+  set in both themes, and the contrast of every pair in use: 4.5:1 or more
+  for text, 3:1 for the edges of controls.
+- **`/dev/components`** shows every colour with its use, the type, and
+  every component by day and by night.
+- **Styles** are classes in `styles/components.css` and `styles/road.css`
+  (Tailwind's `components` layer), so a utility on an element still wins.
+  A component's markup carries one class, and its variants are props.
 
-### Base tokens
+### Colours that carry meaning
 
-| Token | Desk (light) | Night (dark) |
-|---|---|---|
-| `--bg` | `#f5f4f0` | `#131312` |
-| `--surface` | `#ffffff` | `#1c1c1b` |
-| `--surface-2` | `#eeede8` | `#262625` |
-| `--surface-3` | `#e4e2db` | `#30302e` |
-| `--border` | `#e2e0d9` | `#2c2c2a` |
-| `--border-strong` | `#d6d3cb` | `#3a3a37` |
-| `--text` | `#1c1b18` | `#ededeb` |
-| `--text-2` | `#45423b` | `#c9c8c3` |
-| `--muted` | `#5f5b53` | `#a3a29c` |
-| `--accent` | `#1c1b18` | `#ededeb` |
-| `--accent-hover` | `#33312c` | `#ffffff` |
-| `--on-accent` | `#fafaf8` | `#131312` |
-| `--good` | `#17663a` | `#81c995` |
-| `--warn` | `#b54708` | `#f4b46a` |
-| `--bad` | `#b42318` | `#f28b82` |
-| `--info` | `#1e40af` | `#8ab4f8` |
-| `--focus` | `#8a867d` | `#8a8984` |
-| `--sidebar` | `#1c1b18` | `#171716` |
-| `--sidebar-text` | `#d9d6ce` | `#c9c8c3` |
-| `--sidebar-mark` / `--sidebar-mark-text` | `#f3f2ee` / `#1c1b18` | `#ededeb` / `#131312` |
+| Token | Day | Night | Use |
+|---|---|---|---|
+| `green` | `#00663a` | `#4fc98a` | the main action, a moving load |
+| `late` | `#ffcf33` | the same | a load is late, and nothing else |
+| `bad` | `#c3231a` | `#ff7d6e` | something is wrong |
+| `road` | `#29322c` | `#050807` | the road, and only the road |
+| `plate` | `#00663a` | the same | a number plate and the road sign, which don't change at night |
 
-Copy them from `static/app.css` rather than from this table, in case they
-changed. It also has `--accent-text`, `--sidebar-strong`, `--sidebar-hover`,
-`--sidebar-line` and the map tiles' Night filter.
+The rest are in `tokens.json`; copy from there, never from here.
 
-### Derived tokens
+### Components
 
-- **Soft tints:** `--good-soft`, `--warn-soft`, `--bad-soft`, `--info-soft`,
-  10% of the colour over `--surface`.
-- **`--ring`:** 50% of `--focus`.
-- **Status,** a background, text and border for each code: pending
-  (transparent, muted), assigned (surface-2, text), in transit
-  (info-soft, info), delayed (warn-soft, warn), arrived and delivered
-  (good-soft, good), issue (bad-soft, bad), cancelled (surface-2, muted,
-  struck through). The maps and the driver app use the same.
-- **Shape:** radius 12 px (cards), 6 px (controls); shadows `--shadow-xs`,
-  `--shadow`, `--shadow-pop`; the sidebar 256 px, the top bar 56 px.
+Built: the shell, the public pages' frame, buttons, fields, checks, status
+badges, panels, figures, notes, tabs and segmented controls, tables (rows
+that become cards on phones), dialogs, menus, the road and its parts, and
+the route's sketch, which stands in for the map until there are tiles.
 
-### Type and icons
+To come with the page that needs them first: banners and the live
+indicator's states (W3), toasts, the town picker, sorting, column choice
+and selection in tables, skeletons, the map.
 
-Geist (variable) and Geist Mono for tracking numbers, plates and codes;
-Noto Sans Ethiopic, subset, loaded by `unicode-range` only when a page has
-Ethiopic text; 14 px base on the dashboard, 16 px on public pages. lucide
-icons, the names of the backend's `internal/web/icons.go`.
-
-### Components to build first
-
-The shell (sidebar, top bar, breadcrumbs, search, bell, live indicator,
-banners), cards, figures (rows of 4, 5 and 6 that wrap at 1100 and
-600 px), status badges, buttons (primary, ghost, danger, small), inputs,
-selects, comboboxes (towns by any name), segmented controls, switches,
-tables with sorting, column choice and selection, tabs with counts,
-toasts, empty states, dialogs, the fill bar, the timeline, the map. A page
-at `/dev/components` (development builds only) shows each in both themes.
+**View props.** A page component takes what it shows as props typed beside
+it (`components/shipments/types.ts`). They describe the view, not the API:
+when `@kiflet/api` has the page's operation, the route maps one to the
+other or the props become its types, and nothing under `/dev` is ever
+mistaken for the contract.
 
 ---
 
 ## 12. Security
 
-- **CSP,** with a nonce per request, set in `middleware.ts`:
+- **CSP,** with a nonce per request, set in `proxy.ts` (built by
+  `lib/security.ts`, which adds the hosts below as they come into use):
 
   ```
   default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic';
@@ -579,7 +561,7 @@ at `/dev/components` (development builds only) shows each in both themes.
   storage, with the backend's sandboxing headers.
 - **Supply chain:** pnpm with a frozen lockfile; `minimumReleaseAge` (a new
   version waits a week); install scripts only for listed packages
-  (`onlyBuiltDependencies`); Dependabot; `pnpm audit` in CI.
+  (`allowBuilds`); Dependabot; `pnpm audit` in CI.
 - **Limits** stay in the backend; this app forwards the client's address
   (section 6).
 
@@ -638,7 +620,14 @@ at `/dev/components` (development builds only) shows each in both themes.
 | Visual | Playwright screenshots | the shell, the overview and a shipment's page in both themes and at phone width |
 | Performance | Lighthouse CI, per-route JavaScript limits | section 13 |
 
-Playwright runs against a published backend image
+Until a page has its API, Playwright opens the production build with its
+sample pages (`DEV_PAGES=1`): every page by day and night, at computer and
+phone width, with no error in the browser, no sideways scrolling and
+nothing from axe; then the headers, the language, the error pages, the
+keyboard in a dialog and what works without JavaScript. A second server
+without the setting checks that production has no `/dev`.
+
+From wave 1, Playwright also runs against a published backend image
 (`ghcr.io/kiflet/backend` at a pinned tag, with `ghcr.io/kiflet/sandbox`
 for the providers), started by the compose file the backend publishes for
 the clients' tests, with the demo data (its migration, phase 0, step 4).
@@ -650,10 +639,11 @@ tests see what the pages do with them.
 
 ## 16. Build and deployment
 
-- `next build` with `output: "standalone"`, in a slim Node LTS image run
+- `next build` with `output: "standalone"`, in Node 24's slim Debian image run
   as a non-root user (`ghcr.io/kiflet/web`), built by CI on every push to
   `main` and tagged with the commit.
-- **Settings:** `API_INTERNAL_URL`; `APP_URL` and `PUBLIC_PAGES_URL` (the
+- **Settings,** each added with the code that reads it. Today only
+  `DEV_PAGES` (never in production). To come: `API_INTERNAL_URL`; `APP_URL` and `PUBLIC_PAGES_URL` (the
   two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
   every replica); `MAP_TILES_URL` (`https://tiles.kiflet.et`, or today's
   tiles until it is up) and a satellite source, if any (section 9);
@@ -676,8 +666,9 @@ tests see what the pages do with them.
 ```
 app/                    routes (section 3)
 components/
-  ui/                   shadcn/ui components, restyled to Desk and Night
-  shell/                sidebar, top bar, banners, search, bell, live indicator
+  ui/                   buttons, fields, tables, tabs, dialogs, menus, status badges
+  road/                 the road, trucks, signs, number plates, the route's sketch
+  shell/                the top bar and the phone's tabs, the public pages' frame, banners
   map/                  the MapLibre map, its layers and store
   live/                 LiveProvider, useLiveHold, what each message invalidates
   shipments/ drivers/ vehicles/ alerts/ billing/ …   feature components
@@ -688,11 +679,12 @@ lib/
   query/                query keys, prefetch and hand-over
 messages/               en.json, am.json
 packages/
-  tokens/               @kiflet/tokens: sources, build, contrast test, map styles
-public/                 fonts, icons
+  tokens/               @kiflet/tokens: source, build, contrast test; later the map styles
+styles/                 components.css, road.css: the components' classes
+scripts/                start.mjs: serves the build as the container does
 tests/                  Playwright
 docs/                   architecture.md, design.md, migration.md
-middleware.ts
+proxy.ts                CSP, headers, the language in the address
 ```
 
 ---
@@ -717,7 +709,7 @@ What this app relies on, where the backend's `docs/migration.md` and
 | Each wave's operations, a wave ahead (the page inventory) | phase 4, its table | each wave |
 | `POST` and `DELETE /api/v1/session` (the cookie both apps read); sign-up, resets and e-mail confirmation; `GET /api/v1/me`; the socket at `/ws` beside `/app/live`, with `api/asyncapi/live.yaml` | phase 4, "W3 and 2" | W3 and wave 2 |
 | Caddy moving each wave's pages in one pull request; one session for both apps; a Go page deleted a week after it moves, once its flows are tested through the API | phase 4, steps 1 to 3; section 8 | each wave |
-| Map tiles at `tiles.kiflet.et`, with the Desk and Night styles | phase 5, step 6 | wave 5 |
+| Map tiles at `tiles.kiflet.et`, with the day and night styles | phase 5, step 6 | wave 5 |
 | An OpenTelemetry collector on the monitoring server | phase 5, step 7 | traces, optional until then |
 
 ### Asked for, not yet in the backend's plan

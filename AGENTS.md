@@ -20,14 +20,41 @@ dashboard (`/app`), the operator's pages (`/platform`) and the public pages
 
 ## State
 
-No app code yet. Until a page has moved here (`docs/migration.md`, the
-page inventory), the Go app in Kiflet/backend is what users see, and it is
-the reference for how the page must behave, except where
+The app builds, with its security headers, the new look
+(`docs/design.md`, section 16), its components, and the first pages drawn
+with sample data under `/dev`. No page is connected to the API or served to
+anyone yet: the backend has no `app` operation. Until a page has moved here
+(`docs/migration.md`, the page inventory), the Go app in Kiflet/backend is
+what users see, and it is the reference for how the page must behave, except where
 `docs/design.md` (section 19) says otherwise. The Go pages have been
 frozen since 2026-11-19: fixes, and only what the pilot needs. A new feature is
 an operation of the backend's API, shown here once its page has moved.
 The backend goes first (its `docs/migration.md`): it builds the
 operations of each wave a wave ahead of this repository.
+
+## Working on it
+
+```bash
+pnpm install
+pnpm dev                     # http://localhost:3000/dev: every page with sample data
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+pnpm build && pnpm test:e2e  # the browser tests, on the production build
+pnpm tokens                  # after a change to packages/tokens/tokens.json
+```
+
+- `app/` holds the routes; what they show is in `components/`, a folder for
+  each part of the product. `components/ui` and `components/road` know
+  nothing about shipments.
+- A page component takes what it shows as props and fetches nothing, so
+  `/dev` can show it with sample data (`app/dev/samples.tsx`) and the real
+  route with the API's. Its props' types describe the view, not the API.
+- A new page gets a `/dev` page and a line in `tests/pages.spec.ts`, which
+  checks it by day and night, at both widths, with axe.
+- The road is only for where a load is; yellow is only for late. Colours,
+  corners and fonts come from `@kiflet/tokens`, never as values in a
+  component.
+- Next.js 16 differs from what you may remember: its guides are in
+  `node_modules/next/dist/docs`.
 
 ## Rules
 
@@ -53,10 +80,11 @@ operations of each wave a wave ahead of this repository.
   codes (statuses, reasons, alert types) come with the API's data as
   `{ code, label }`, in the reader's language; don't keep a list of them
   here.
-- **The look is Desk (light) and Night (dark):** tokens in
-  `packages/tokens`, published as `@kiflet/tokens` for this app and the
-  driver app, with the values of the backend's `static/app.css`; lucide
-  icons; Geist and Noto Sans Ethiopic, self-hosted.
+- **The look** (day and night) is number plates, road signs and the road:
+  tokens in `packages/tokens` (`@kiflet/tokens`, for this app and the
+  driver app); lucide icons; Barlow, Barlow Condensed and Noto Sans
+  Ethiopic, self-hosted. The backend's Go pages keep the older Desk and
+  Night.
 - **Metrics and traces** never carry a company, user or shipment ID as a
   label.
 - Commits and pull requests carry no AI co-author or "Generated with"

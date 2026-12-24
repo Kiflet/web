@@ -33,6 +33,7 @@ Contents:
 18. [Accessibility and keyboard](#18-accessibility-and-keyboard)
 19. [Changes from today's pages](#19-changes-from-todays-pages)
 20. [Open questions](#20-open-questions)
+21. [The design canvas](#21-the-design-canvas)
 
 ---
 
@@ -120,36 +121,28 @@ change it.
 ## 4. The shell
 
 ```
-┌─────────────┬─────────────────────────────────────────────────────────┐
-│ ◼ Kiflet    │ Shipments › ET-20261119-7K3M      [/ Search]  🔔 3  ● │ 56 px
-│ <company>   ├─────────────────────────────────────────────────────────┤
-│             │ ⚠ Your trial ends in 3 days.          [Choose a plan] │ banner
-│ DISPATCH    ├─────────────────────────────────────────────────────────┤
-│ Overview    │                                                         │
-│ Shipments   │  the page                                               │
-│ Drivers     │                                                         │
-│ Vehicles    │                                                         │
-│ Alerts    3 │                                                         │
-│ Reports     │                                                         │
-│ COMPANY     │                                                         │
-│ Team        │                                                         │
-│ Billing     │                                                         │
-│ Settings    │                                                         │
-│ Help        │                                                         │
-│             │                                                         │
-│ Driver app: │                                                         │
-│ <link>      │                                                         │
-│ <user>    ▾ │                                                         │
-└─────────────┴─────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────┐
+│ [ቅ] Kiflet  Overview  Shipments  Drivers  Vehicles  Alerts 3  Reports │ 64 px,
+│             Company               [/ Find]  [+ New shipment]  (DB)    │ green
+├───────────────────────────────────────────────────────────────────────┤
+│ ⚠ Your trial ends in 3 days.                         [Choose a plan]  │ banner
+├───────────────────────────────────────────────────────────────────────┤
+│                                                                       │
+│  the page, up to its full width                                       │
+│                                                                       │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Sidebar,** 256 px, dark in both themes (`--sidebar`): the company, the
-  navigation of section 3 with the alert count, where drivers get the
-  app, and the user's menu at the bottom.
-- **Top bar,** 56 px: breadcrumbs (the page's title alone on phones), the
-  search box (`/` focuses it; Enter searches shipments, as today), the
-  bell with this person's unread count (D13), and the live indicator
-  (section 5).
+- **One bar at the top,** 64 px, green in both themes: Kiflet, the
+  navigation of section 3 with the alert count, the search box (`/`
+  focuses it; Enter searches shipments, as today), **New shipment**, and
+  the person's menu. There is no sidebar: the tables get its 256 px. The
+  company's pages (Team, Billing, Settings) are behind **Company**.
+- **The way back** is a link above the title of a page inside a section,
+  in place of breadcrumbs.
+- **Alerts** carries this person's unread count (D13); there is no bell
+  beside it.
+- **The live indicator** (section 5) is under the page's title.
 - **Banners,** under the top bar, at most two, the most urgent first:
   - the account's standing: trial, trial ended, invoice due, past due,
     read-only, ended, each with its one action (choose a plan, pay,
@@ -160,10 +153,11 @@ change it.
   readers.
 - **A temporary password** hides the navigation and shows only the
   password form (no way around it, as today).
-- **Theme:** the system's, or Desk or Night chosen in the user menu and
+- **Theme:** the system's, or day or night chosen in the person's menu and
   kept in this browser.
-- **Phones (under 900 px):** the sidebar becomes a drawer behind a menu
-  button; the search becomes an icon.
+- **Phones (under 900 px):** the bar keeps Kiflet and the person; the
+  navigation moves to a bar at the bottom, under the thumb: Overview,
+  Shipments, Alerts, Drivers and More.
 
 ---
 
@@ -195,7 +189,7 @@ Each page is built from these, so that a dispatcher learns them once.
 - **The URL holds everything** (`?tab=&q=&driver=&from=&to=&sort=&page=`).
 - **Tables:** a sticky header; columns sort where the API sorts; a row
   opens on click; a ⋯ menu for the rest; checkboxes only where a bulk
-  action exists; references, plates and numbers in Geist Mono with
+  action exists; references, plates and numbers in Barlow Condensed with
   tabular figures; the status as a badge with its word.
 - **Pages of 25,** numbered, with the total, as today (the API's lists
   are numbered pages with `total`).
@@ -298,20 +292,24 @@ same explanation. Viewing, exporting and paying keep working.
 `/app`, the dispatcher's home (FR-027).
 
 ```
-┌──────────┬──────────┬──────────┬──────────┬──────────┐
-│ Active   │ On duty  │ Late or  │ Waiting  │ Delivered│
-│ 38       │ 11 of 14 │ problem 3│ driver 4 │ today 9  │
-├──────────┴──────────┴──────────┼──────────┴──────────┤
-│ MAP                 [Status▾]  │ NEEDS ATTENTION      │
-│                     [Driver▾]  │ ● 7K3M late 40 min   │
-│   ◉  ◉                         │   [Call driver][Open]│
-│        ◉   ○                   │ ● 9QX2 phone offline │
-│ ● online ◐ quiet ○ offline     │ …                    │
-├────────────────────────────────┼──────────────────────┤
-│ BOARD [Active][Attention]      │ RECENT ACTIVITY      │
-│       [Waiting][Delivered]     │ 14:05 4FJ8 delivered │
-│ …                              │ …                    │
-└────────────────────────────────┴──────────────────────┘
+┌───────────────────────────────────────────────────────┐
+│ 14 loads on the road, 3 need you                      │
+│ Thursday 24 December, 14:20  ● Live     [Import a list]│
+├──────────┬──────────┬──────────┬──────────┬───────────┤
+│ 14       │ 17 of 20 │ 3        │ 4        │ 9         │
+│ on the   │ drivers  │ late or  │ waiting  │ delivered │
+│ road     │ on duty  │ trouble  │ driver   │ today     │
+├──────────┴──────────┴──────────┴──┬───────┴───────────┤
+│ THE ROAD              [Road][Map] │ NEEDS YOU         │
+│ Addis Ababa ═▭═══▭═══▭═ Djibouti  │ Breakdown, Awash  │
+│ Addis Ababa ══▭═══▬════ Mekelle   │ [Call Samuel]     │
+│ …                                 │ …                 │
+├───────────────────────────────────┴───────────────────┤
+│ LOADS [Active][On the road][Need you][Waiting]…       │
+│ …                                                     │
+├───────────────────────────────────┬───────────────────┤
+│ JUST NOW                          │ FREE FOR A LOAD   │
+└───────────────────────────────────┴───────────────────┘
 ```
 
 - **Five figures** (AC-027.1), each a link to the list it counts: active;
@@ -319,6 +317,11 @@ same explanation. Viewing, exporting and paying keep working.
   driver; delivered today.
 - **Getting set up** (AC-048.5) for a new company, from the API: add a
   vehicle, add a driver, book the first shipment. Gone once done.
+- **The road:** a lane for each route with loads on it, its trucks where
+  they were last heard from, each a link to its load. The map is its other
+  view.
+- **Free for a load:** drivers on duty with nothing to carry, and where
+  they are.
 - **The map** (FR-028): drivers at their last position, online, quiet or
   offline, with a legend in words; a red ring for a truck carrying a load
   that is late or has a problem; filters by status, driver and region,
@@ -823,29 +826,48 @@ explaining it is the company's call.
   relative in the browser, so the two never disagree.
 - **Phone numbers** show as "0912 345 678"; search accepts every common
   way of writing them.
-- **References** (tracking numbers, plates, invoice numbers) in Geist
-  Mono.
+- **References** (tracking numbers, plates, invoice numbers) in Barlow
+  Condensed.
 
 ---
 
 ## 16. The look
 
-- **Desk (light) and Night (dark)** from `@kiflet/tokens`
-  (`docs/architecture.md`, section 11), the same values as today's
-  `static/app.css`, so a page moved here looks like its Go neighbours.
-- **Type:** Geist, 14 px on the dashboard and 16 px on public pages; Geist
-  Mono with tabular figures for references and numbers in tables; Noto
-  Sans Ethiopic for Ethiopic text, downloaded only when a page has some
-  (names typed in Amharic appear on the dashboard too).
-- **Density:** table rows 44 px; controls 36 px (40 px on touch screens);
-  corners 12 px on cards and 6 px on controls.
-- **Status badges:** pending muted; assigned neutral; in transit blue;
-  delayed amber; arrived and delivered green; issue red; cancelled muted
-  and struck through. Always with the word.
+Chosen on 2026-12-24, in place of Desk and Night. It comes from what
+everyone here already reads: the commercial number plate's green, asphalt,
+and the green road sign with its white line. Every screen of the
+dashboard, the operator's and public pages and the driver app is on the
+design canvas (section 21).
+
+- **Day and night** from `@kiflet/tokens` (`docs/architecture.md`,
+  section 11). The Go pages keep Desk and Night, so until every page has
+  moved a person sees both looks (section 19).
+- **The road** is the one picture this app draws: two lanes with a yellow
+  line, trucks where they were last heard from, white on time, yellow
+  late, red with a problem. It is on the overview (each route), a load (its
+  way so far), a table's row (how far), and down the customer's page (what
+  has happened and what comes next). Nothing else is asphalt.
+- **The road sign** names a route or, on the customer's page, says where
+  the load is. One to a page.
+- **The number plate** is how a vehicle is always written, laid out as on
+  the truck.
+- **Green** is what can be done and what is going well. **Yellow** says
+  late, and nothing else, but for the road's line. **Red** says trouble.
+- **Type:** Barlow, drawn from highway signs and plates, at 16 px;
+  Barlow Condensed for headings, times, plates, references and figures;
+  Noto Sans Ethiopic for Ethiopic text, downloaded only when a page has
+  some (names typed in Amharic appear on the dashboard too).
+- **Density:** controls 44 px, larger on customers' pages; corners
+  10 px on panels and 6 px on controls. Panels have no border or shadow:
+  they are white on a grey-green ground.
+- **Status badges:** an icon and the word, always, and a shape: pending
+  dashed; assigned outlined; in transit solid green; delayed solid
+  yellow; issue solid red; arrived outlined green; delivered soft green;
+  cancelled grey and struck through.
 - **Icons:** lucide, the names of the backend's `internal/web/icons.go`.
 - **Charts:** one series colour and neutrals; status colours only when the
   series is a status.
-- **Maps:** the platform's tiles in the Desk and Night styles
+- **Maps:** the platform's tiles in the day and night styles
   (`docs/architecture.md`, section 9); markers carry a shape and a word as
   well as a colour; a legend in words.
 - **Print** (invoice, waybill, reports): light colours whatever the
@@ -858,7 +880,7 @@ explaining it is the company's call.
 ## 17. Phones and small screens
 
 - **Breakpoints as today:** 1100 px (side columns stack, figures wrap),
-  900 px (the sidebar becomes a drawer), 600 px (tables become cards,
+  900 px (the navigation moves to the bottom), 600 px (tables become cards,
   forms one column).
 - **Public pages** are designed at 360–390 px first.
 - **Tap targets** of 44 px on touch screens.
@@ -889,6 +911,9 @@ a skip link, labels, reduced motion and dark mode).
 
 | Change | Why | When (`docs/migration.md`) |
 |---|---|---|
+| A new look, day and night, in place of Desk and Night (section 16) | the product owner asked for a redesign of the whole front end (2026-12-24) | each page as it moves |
+| One bar at the top in place of the sidebar; on phones, tabs at the bottom in place of a drawer (section 4) | room for the tables; one tap on a phone | W3 |
+| The road above the fleet map on the overview | it says at a glance which routes have trouble, and needs no tiles | wave 6 |
 | The dashboard at `app.kiflet.et` and the public pages at their own address; old links redirect | the backend's plan | W1 |
 | The audit logs and the activity end with **Older** instead of page numbers | the API pages endless feeds by cursor (the backend's plan) | waves 3, 6 and 8 |
 | What changed live is highlighted | a dispatcher notices without staring | W3 |
@@ -917,4 +942,18 @@ a skip link, labels, reduced motion and dark mode).
 | How long sessions last: today 8 hours idle, or 30 days with "Remember me" | the product owner | W3 |
 | The dashboard in Amharic: after the review, which pages first | the product owner | after wave 9 |
 | The Ethiopian calendar or time of day on customer pages in Amharic | the Amharic review (the backend's ROADMAP, "Toward the first paying customer", item 3) | wave 1 |
-| The landing page's redesign | the product owner | wave 9 |
+| Whether the Go pages take the new look too, for as long as they are in use, or keep Desk until each has moved | the product owner | wave 1 |
+| The landing page's words and prices, on the canvas's new page | the product owner | wave 9 |
+
+---
+
+## 21. The design canvas
+
+[Kiflet redesign](https://claude.ai/artifact/96yLdNtfBkvqcDpYVq6AKi), a
+claude.ai Design canvas (private to the product owner until shared), has
+120 screens: the dashboard, the operator's and public pages, the driver
+app, and the look by day and by night. It shows the look and the layout;
+this document says what a page does, and wins where the two differ.
+
+The first screens are built with sample data under `/dev` (README, Running
+it).
