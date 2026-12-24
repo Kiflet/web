@@ -6,6 +6,18 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The app** (milestone W1, but for its deployment): Next.js 16 with
+  strict TypeScript, a pnpm workspace, a content security policy with a
+  nonce for each request and the Go app's other headers, English and
+  Amharic with the language in the address, the cookie or the browser,
+  `/healthz`, the container, CI and Dependabot.
+- **A new look** (W2), in place of Desk and Night: number plates, road
+  signs and the road itself, by day and by night. `@kiflet/tokens` with a
+  test of every contrast, the components at `/dev/components`, and the
+  first pages with sample data under `/dev`: the overview, shipments, a
+  shipment, booking, drivers, alerts, tracking, confirming a delivery,
+  signing in, the landing page and the error pages. All 120 screens are on
+  a design canvas (`docs/design.md`, section 21).
 - **The plan.** `docs/architecture.md` (the Next.js app: routes,
   rendering, sessions, the API client, live updates, maps, languages, the
   Desk and Night design tokens, security, performance, testing,
@@ -22,6 +34,9 @@ What changed in each release, newest first.
 
 ### Changed
 
+- **The design:** one bar at the top in place of the sidebar, tabs at the
+  bottom on phones, and the road on the overview, a shipment and the
+  customer's page (`docs/design.md`, sections 4, 6, 16 and 19).
 - **The plan, in line with the backend's revised plan of 2026-11-19**
   (backend first, after its audit). One API, `/api/v1`, specified in
   `api/openapi/v1.yaml`, with its conventions: errors with the request ID,

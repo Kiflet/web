@@ -1,0 +1,66 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  "/",
+  "/dev",
+  "/dev/components",
+  "/dev/app",
+  "/dev/app/shipments",
+  "/dev/app/shipments/4F2K",
+  "/dev/app/shipments/new",
+  "/dev/app/drivers",
+  "/dev/app/alerts",
+  "/dev/track/on-the-way",
+  "/dev/track/on-the-way?lang=am",
+  "/dev/track/late",
+  "/dev/track/delivered",
+  "/dev/confirm",
+  "/dev/confirm?lang=am",
+  "/dev/login",
+  "/dev/landing",
+  "/nothing-here",
+];
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(theme === "light" ? "by day" : "by night", () => {
+    test.use({ colorScheme: theme });
+
+    for (const path of pages) {
+      test(path, async ({ page }) => {
+        const problems: string[] = [];
+        page.on("pageerror", (error) => problems.push(error.message));
+        page.on("console", (message) => {
+          const missing = path === "/nothing-here" && message.text().includes("404");
+          if (message.type() === "error" && !missing) problems.push(message.text());
+        });
+
+        await page.goto(path);
+        expect(problems, "errors in the browser, blocked scripts included").toEqual([]);
+
+        const sideways = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(sideways, "the page scrolls sideways").toBeLessThanOrEqual(0);
+
+        const tiny = await page.evaluate(() =>
+          [...document.querySelectorAll<SVGTextElement>("svg text")]
+            .filter((text) => text.checkVisibility() && text.getScreenCTM())
+            .map((text) => ({
+              words: text.textContent,
+              size: parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a,
+            }))
+            .filter(({ size }) => size < 11),
+        );
+        expect(tiny, "words in a drawing too small to read").toEqual([]);
+
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(
+          violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
+          "accessibility",
+        ).toEqual([]);
+      });
+    }
+  });
+}

@@ -1,0 +1,67 @@
+{
+  "common": {
+    "language": "ቋንቋ",
+    "trackedWith": "በ{product} የሚከታተል",
+    "call": "በ{name} ይደውሉ"
+  },
+  "start": {
+    "track": "ጭነት ይከታተሉ",
+    "signIn": "ይግቡ"
+  },
+  "track": {
+    "onTheWay": "ወደ {town} በጉዞ ላይ",
+    "delayed": "ወደ {town} በመጓዝ ላይ ዘግይቷል",
+    "arrived": "{town} ደርሷል",
+    "delivered": "{town} ተረክቧል",
+    "booked": "ከ{from} ወደ {town} ተመዝግቧል",
+    "cancelled": "ይህ ጭነት ተሰርዟል።",
+    "expected": "{when} ይደርሳል ተብሎ ይጠበቃል",
+    "deliveredAt": "{when} ተረክቧል",
+    "onTime": "በሰዓቱ",
+    "distanceLeft": "የቀረው ርቀት {km} ኪ.ሜ",
+    "lastSeen": "ለመጨረሻ ጊዜ የታየው፦ {place}፣ {ago}",
+    "agoNow": "አሁን",
+    "agoMinutes": "ከ{count} ደቂቃ በፊት",
+    "agoHours": "ከ{count} ሰዓት በፊት",
+    "agoDays": "{count, plural, one {ትናንት} other {ከ# ቀን በፊት}}",
+    "stepBooked": "ተመዝግቧል",
+    "stepPreparing": "በዝግጅት ላይ",
+    "stepOnTheWay": "በጉዞ ላይ",
+    "stepArrived": "ደርሷል",
+    "stepDelivered": "ተረክቧል",
+    "whenArrives": "ተቀባዩ ለማረጋገጥ ሊንክ ያለው የጽሑፍ መልዕክት ይደርሰዋል።",
+    "showMap": "ካርታውን አሳይ",
+    "mapRough": "ካርታው የጭነት መኪናው ያለበትን ግምታዊ ቦታ ያሳያል እንጂ ትክክለኛውን አይደለም።",
+    "mapLabel": "ከ{from} ወደ {to} ያለው መንገድ ንድፍ",
+    "shipment": "የእርስዎ ጭነት",
+    "number": "ቁጥር",
+    "from": "መነሻ",
+    "to": "መድረሻ",
+    "cargo": "ጭነት",
+    "carrier": "አጓጓዥ",
+    "another": "ሌላ ጭነት ይከታተሉ",
+    "confirm": "ይመልከቱና ያረጋግጡ"
+  },
+  "confirm": {
+    "title": "የእርስዎ ጭነት",
+    "deliveredAt": "{when} ተረክቧል።",
+    "receivedBy": "የተረከበው",
+    "signature": "ፊርማ",
+    "photo": "የርክክብ ፎቶ {number}",
+    "yes": "አዎ፣ በጥሩ ሁኔታ ተረክቤያለሁ",
+    "problem": "ችግር አለ",
+    "whatsWrong": "ችግሩ ምንድን ነው?",
+    "placeholder": "ለምሳሌ፦ 3 ከረጢት ጎድሏል፣ አንድ ካርቶን ተጎድቷል",
+    "report": "ችግሩን አሳውቅ",
+    "full": "ሙሉውን የክትትል ገጽ ይመልከቱ"
+  },
+  "error": {
+    "home": "መነሻ ገጽ",
+    "pageMissing": "ገጹ አልተገኘም",
+    "pageMissingDetail": "የጠየቁት ገጽ የለም ወይም ተዛውሯል።",
+    "internal": "ችግር ተፈጥሯል",
+    "internalDetail": "ጥያቄዎን ማጠናቀቅ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "again": "እንደገና ይሞክሩ",
+    "reference": "በተደጋጋሚ ካጋጠመዎት ይህን ቁጥር ይንገሩን፦ {digest}"
+  }
+}

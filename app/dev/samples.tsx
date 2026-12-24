@@ -1,0 +1,623 @@
+// Made-up people, companies and loads for the pages under /dev.
+import { ImageIcon } from "lucide-react";
+
+import type { Alert } from "@/components/alerts/alert-list";
+import type { AlertRule } from "@/components/alerts/alerts-page";
+import type { DriverSummary } from "@/components/drivers/driver-list";
+import type { OverviewData } from "@/components/overview/overview";
+import type { Plan } from "@/components/public/landing";
+import type { Delivery } from "@/components/public/confirm";
+import type { TrackedShipment } from "@/components/public/tracking";
+import { RouteSketch, type SketchTown } from "@/components/road/route-sketch";
+import type { ShipmentDetail } from "@/components/shipments/shipment-page";
+import type { DriverChoice } from "@/components/shipments/booking";
+import type { ShipmentSummary } from "@/components/shipments/types";
+import type { Coded } from "@/components/ui/status";
+
+export const base = "/dev/app";
+export const now = new Date("2026-12-24T14:20:00+03:00");
+export const person = { name: "Dawit Bekele", initials: "DB" };
+
+const today = (time: string) => `2026-12-24T${time}:00+03:00`;
+const tomorrow = (time: string) => `2026-12-25T${time}:00+03:00`;
+
+export const statuses: Coded[] = [
+  { code: "pending", label: "Pending" },
+  { code: "assigned", label: "Assigned" },
+  { code: "in_transit", label: "In transit" },
+  { code: "delayed", label: "Delayed" },
+  { code: "issue", label: "Issue" },
+  { code: "arrived", label: "Arrived" },
+  { code: "delivered", label: "Delivered" },
+  { code: "cancelled", label: "Cancelled" },
+];
+const status = (code: string) => statuses.find((s) => s.code === code)!;
+
+const load = (
+  day: string,
+  ref: string,
+  rest: Omit<ShipmentSummary, "ref" | "number" | "href" | "driver"> & { driver?: string },
+): ShipmentSummary => ({
+  ...rest,
+  ref,
+  number: `ET-${day}-${ref}`,
+  href: `${base}/shipments/${ref}`,
+  driver: rest.driver ? { name: rest.driver, href: `${base}/drivers` } : undefined,
+});
+
+export const shipments: ShipmentSummary[] = [
+  load("20261223", "4F2K", {
+    from: "Djibouti",
+    to: "Addis Ababa",
+    customer: "Merkato Cement Traders",
+    driver: "Abel Tadesse",
+    plate: "3-AA-47210",
+    status: status("in_transit"),
+    going: "ok",
+    progress: 68,
+    place: "near Awash",
+    due: today("18:30"),
+  }),
+  load("20261223", "8QWM", {
+    from: "Addis Ababa",
+    to: "Mekelle",
+    customer: "Mekelle Steel Works",
+    driver: "Yonas Haile",
+    plate: "3-AA-31842",
+    status: status("delayed"),
+    going: "late",
+    progress: 57,
+    place: "near Woldia",
+    due: today("12:00"),
+    trouble: "2 h 20 min late",
+  }),
+  load("20261223", "7CPD", {
+    from: "Addis Ababa",
+    to: "Dire Dawa",
+    customer: "Dire Dawa Textile Share Co.",
+    driver: "Samuel Worku",
+    plate: "3-OR-20975",
+    status: status("issue"),
+    going: "issue",
+    progress: 44,
+    place: "near Awash",
+    due: today("19:00"),
+    trouble: "Breakdown",
+  }),
+  load("20261224", "2HXR", {
+    from: "Addis Ababa",
+    to: "Hawassa",
+    customer: "Hawassa Agro PLC",
+    driver: "Hana Girma",
+    plate: "3-AA-58316",
+    status: status("in_transit"),
+    going: "ok",
+    progress: 80,
+    place: "near Shashamane",
+    due: today("16:00"),
+  }),
+  load("20261224", "5VNB", {
+    from: "Addis Ababa",
+    to: "Bahir Dar",
+    customer: "Bahir Dar Coffee Union",
+    driver: "Bereket Alemu",
+    plate: "3-AM-11604",
+    status: status("in_transit"),
+    going: "ok",
+    progress: 36,
+    place: "near Fiche",
+    due: today("21:30"),
+  }),
+  load("20261222", "6RDA", {
+    from: "Addis Ababa",
+    to: "Djibouti",
+    customer: "Jimma Coffee Export",
+    driver: "Tigist Mamo",
+    plate: "3-AA-60033",
+    status: status("arrived"),
+    going: "ok",
+    progress: 100,
+    place: "Djibouti",
+    due: today("13:00"),
+  }),
+  load("20261224", "9JTL", {
+    from: "Addis Ababa",
+    to: "Jimma",
+    customer: "Jimma Coffee Export",
+    driver: "Kebede Assefa",
+    plate: "3-OR-18450",
+    status: status("assigned"),
+    going: "ok",
+    place: "Leaves 15:30",
+    due: tomorrow("09:00"),
+  }),
+  load("20261224", "3KYE", {
+    from: "Adama",
+    to: "Addis Ababa",
+    customer: "Adama Flour Mill",
+    status: status("pending"),
+    going: "ok",
+    place: "Pickup tomorrow 07:00",
+    due: tomorrow("12:00"),
+  }),
+];
+
+export const alerts: Alert[] = [
+  {
+    id: "1",
+    kind: "problem",
+    title: "Breakdown near Awash",
+    about:
+      "Samuel Worku, 7CPD to Dire Dawa: “Front axle. Waiting for a mechanic from Awash.”",
+    when: "Today 13:52",
+    call: { name: "Samuel", phone: "0912 555 031" },
+    href: `${base}/shipments/7CPD`,
+  },
+  {
+    id: "2",
+    kind: "late",
+    title: "2 h 20 min late to Mekelle",
+    about: "Yonas Haile, 8QWM: held at a security checkpoint near Woldia.",
+    when: "Due today 12:00",
+    call: { name: "Yonas", phone: "0912 555 042" },
+    href: `${base}/shipments/8QWM`,
+  },
+  {
+    id: "3",
+    kind: "customer",
+    title: "A customer reported a problem",
+    about: "Gondar Malt Factory, 1LGS: “3 sacks are missing”.",
+    when: "Today 12:05",
+    call: { name: "the customer", phone: "0918 555 031" },
+    href: `${base}/shipments/1LGS`,
+  },
+];
+
+const views = (names: [string, number?][], href: string) =>
+  names.map(([label, count], i) => ({
+    label,
+    count,
+    href: i === 0 ? href : `${href}?view=${i}`,
+    current: i === 0,
+  }));
+
+const toLoad = (ref: string) => ({
+  href: `${base}/shipments/${ref}`,
+  label: `Open load ${ref}`,
+});
+
+export const overview: OverviewData = {
+  title: "14 loads on the road, 3 need you",
+  about: (
+    <>
+      <span>Thursday 24 December, 14:20</span>
+      <span className="live">Live</span>
+    </>
+  ),
+  figures: [
+    { value: 14, label: "On the road", href: `${base}/shipments` },
+    { value: 17, of: 20, label: "Drivers on duty", href: `${base}/drivers` },
+    { value: 3, label: "Late or in trouble", href: `${base}/alerts`, needsYou: true },
+    { value: 4, label: "Waiting for a driver", href: `${base}/shipments?view=1` },
+    { value: 9, label: "Delivered today", href: `${base}/shipments?view=3` },
+  ],
+  lanes: [
+    {
+      from: "Addis Ababa",
+      to: "Djibouti",
+      trucks: [
+        { at: 32, back: true, ...toLoad("4F2K") },
+        { at: 58, back: true, ...toLoad("5GQA") },
+        { at: 22, ...toLoad("8HKA") },
+        { at: 96, ...toLoad("6RDA") },
+      ],
+    },
+    {
+      from: "Addis Ababa",
+      to: "Mekelle",
+      trucks: [
+        { at: 14, ...toLoad("2BXN") },
+        { at: 57, going: "late", ...toLoad("8QWM") },
+      ],
+    },
+    {
+      from: "Addis Ababa",
+      to: "Dire Dawa",
+      trucks: [
+        { at: 70, back: true, ...toLoad("9KLP") },
+        { at: 44, going: "issue", ...toLoad("7CPD") },
+      ],
+    },
+    {
+      from: "Addis Ababa",
+      to: "Bahir Dar",
+      trucks: [
+        { at: 36, ...toLoad("5VNB") },
+        { at: 78, ...toLoad("6TYC") },
+      ],
+    },
+    {
+      from: "Addis Ababa",
+      to: "Hawassa",
+      trucks: [
+        { at: 25, back: true, ...toLoad("3MWA") },
+        { at: 80, ...toLoad("2HXR") },
+      ],
+    },
+    { from: "Dire Dawa", to: "Jijiga", trucks: [{ at: 52, ...toLoad("1TBW") }] },
+  ],
+  alerts,
+  views: views(
+    [
+      ["Active", 19],
+      ["On the road", 14],
+      ["Need you", 3],
+      ["Waiting for a driver", 4],
+      ["Delivered today", 9],
+    ],
+    base,
+  ),
+  shipments,
+  activity: [
+    { at: "14:16", who: "Abel Tadesse", what: "passed Awash with 4F2K." },
+    { at: "13:52", who: "Samuel Worku", what: "reported a breakdown." },
+    { at: "13:07", who: "Tigist Mamo", what: "arrived in Djibouti with 6RDA." },
+    { at: "12:31", who: "Dawit Bekele", what: "gave 9JTL to Kebede Assefa." },
+    {
+      at: "11:40",
+      who: "Lemma Desta",
+      what: "delivered 1LGS to Gondar Malt Factory. Signed, 3 photos.",
+    },
+  ],
+  free: [
+    {
+      name: "Ruth Mengistu",
+      href: `${base}/drivers`,
+      plate: "3-AA-52708",
+      place: "Addis Ababa, back since 10:15",
+    },
+    {
+      name: "Mulugeta Abebe",
+      href: `${base}/drivers`,
+      plate: "3-OR-40192",
+      place: "Adama, back since yesterday",
+    },
+  ],
+};
+
+export const shipmentViews = views(
+  [
+    ["On the road", 14],
+    ["Waiting for a driver", 4],
+    ["Need you", 3],
+    ["Delivered", 212],
+    ["Cancelled", 11],
+    ["All", 241],
+  ],
+  `${base}/shipments`,
+);
+
+export const detail: ShipmentDetail = {
+  ...shipments[0]!,
+  towns: {
+    from: { name: "Djibouti", amharic: "ጅቡቲ" },
+    to: { name: "Addis Ababa", amharic: "አዲስ አበባ" },
+  },
+  headline: "On time. 290 km to go.",
+  seen: { place: "near Awash", at: today("14:16") },
+  stops: [
+    { town: "Djibouti", at: 0, about: "Left Wed 06:40" },
+    { town: "Semera", at: 31, about: "Wed 14:05" },
+    { town: "Mille", at: 44, about: "Wed 15:10" },
+    { town: "Awash", at: 68, about: "14:16, now" },
+    { town: "Addis Ababa", at: 100, about: "Due 18:30" },
+  ],
+  people: [
+    { role: "Driver", name: "Abel Tadesse", about: "Battery 64%", phone: "0912 555 028" },
+    {
+      role: "Customer",
+      name: "Merkato Cement Traders",
+      about: "0911 555 014",
+      phone: "0911 555 014",
+    },
+    {
+      role: "Receiver",
+      name: "Sheba Construction PLC",
+      about: "0911 555 077, Kality industrial zone, gate 3",
+      phone: "0911 555 077",
+    },
+  ],
+  cargo: {
+    what: "Steel rebar, 12 mm",
+    weightKg: 18_000,
+    capacityKg: 20_000,
+    pieces: "450 bars",
+    valueSantim: 190_000_000,
+    reference: "PO 8841",
+    note: "Call the gate 30 minutes before.",
+  },
+  trackingHref: "/dev/track/on-the-way",
+};
+
+export const detailViews = views(
+  [["The load"], ["History", 12], ["Documents", 3], ["Charges"]],
+  detail.href,
+);
+
+const road: SketchTown[] = [
+  { name: "Addis Ababa", at: [9.03, 38.74], end: true },
+  { name: "Adama", at: [8.54, 39.27], nameSide: "below" },
+  { name: "Awash", at: [8.983, 40.167], nameSide: "below" },
+  { name: "Mille", at: [11.417, 40.767], nameSide: "left" },
+  { name: "Semera", at: [11.792, 41.009], nameSide: "above" },
+  { name: "Galafi", at: [11.717, 41.833], nameSide: "below" },
+  { name: "Djibouti", at: [11.589, 43.146], end: true },
+];
+
+// The office sees where the phone had no signal; a customer doesn't.
+export function Sketch({
+  label,
+  narrow,
+  silentFrom,
+}: {
+  label: string;
+  narrow?: boolean;
+  silentFrom?: string[];
+}) {
+  return (
+    <RouteSketch
+      label={label}
+      routes={[road]}
+      trucks={[{ route: 0, at: 0.68, back: true }]}
+      trail={{ truck: 0, silentFrom }}
+      box={
+        narrow
+          ? { south: 7.4, north: 13.1, west: 37.6, east: 44.2 }
+          : { south: 7.9, north: 12.5, west: 37.8, east: 44.1 }
+      }
+      width={narrow ? 390 : 860}
+      height={narrow ? 420 : 470}
+    />
+  );
+}
+
+export const booking = {
+  values: {
+    customer: "Jimma Coffee Export",
+    customer_phone: "0917 555 062",
+    receiver: "PK12 logistics yard",
+    receiver_phone: "+253 77 555 018",
+    origin: "Addis Ababa",
+    pickup: "Akaki, Mekanisa road warehouse",
+    destination: "Djibouti",
+    dropoff: "PK12 logistics yard",
+    pickup_at: "2026-12-25T06:00",
+    due_at: "2026-12-26T14:00",
+    cargo: "Green coffee",
+    weight: "7,200",
+    pieces: "120",
+    value: "1,450,000",
+    priority: "normal",
+  },
+  hints: {
+    customer: "Booked 14 loads with you. Filled in from the last one.",
+    due_at: "We suggest this from the distance.",
+  },
+  leaves: "Tomorrow 06:00",
+  due: "Sat 26 Dec 14:00",
+  route: {
+    from: { name: "Addis Ababa", amharic: "አዲስ አበባ" },
+    to: { name: "Djibouti", amharic: "ጅቡቲ" },
+  },
+  distance: "About 890 km, 20 hours of driving",
+  weight: { kg: 7200, capacityKg: 20_000 },
+  text: "Abay Freight: shipment ET-20261224-7WDF from Addis Ababa to Djibouti is booked. Track it: kiflet.et/t/7WDF",
+};
+
+export const choices: DriverChoice[] = [
+  {
+    id: "ruth",
+    name: "Ruth Mengistu",
+    about: "Free, in Addis Ababa. Carries 20,000 kg.",
+    plate: "3-AA-52708",
+  },
+  {
+    id: "mulugeta",
+    name: "Mulugeta Abebe",
+    about: "Free, in Adama. Carries 16,000 kg.",
+    plate: "3-OR-40192",
+  },
+  {
+    id: "hana",
+    name: "Hana Girma",
+    about: "Free from about 16:00, in Hawassa.",
+    plate: "3-AA-58316",
+  },
+  {
+    id: "sisay",
+    name: "Sisay Mulat",
+    about: "In Dire Dawa.",
+    plate: "3-DR-02288",
+    disabledReason: "The truck’s inspection (ቦሎ) ran out on 20 December",
+  },
+];
+
+export const driverViews = views(
+  [
+    ["All", 20],
+    ["On a load", 15],
+    ["Free", 2],
+    ["Quiet", 1],
+    ["Off duty", 3],
+  ],
+  `${base}/drivers`,
+);
+
+const driver = (
+  name: string,
+  rest: Omit<DriverSummary, "name" | "href" | "phone">,
+): DriverSummary => ({
+  name,
+  href: `${base}/drivers/${name.split(" ")[0]!.toLowerCase()}`,
+  phone: "0912 555 028",
+  ...rest,
+});
+
+export const drivers: DriverSummary[] = [
+  driver("Abel Tadesse", {
+    plate: "3-AA-47210",
+    load: { status: status("in_transit"), route: "Djibouti to Addis Ababa" },
+    place: "near Awash",
+    seenAt: today("14:16"),
+    battery: 64,
+  }),
+  driver("Samuel Worku", {
+    plate: "3-OR-20975",
+    load: { status: status("issue"), route: "Addis Ababa to Dire Dawa" },
+    place: "near Awash",
+    seenAt: today("13:58"),
+    battery: 31,
+  }),
+  driver("Yonas Haile", {
+    plate: "3-AA-31842",
+    load: { status: status("delayed"), route: "Addis Ababa to Mekelle" },
+    place: "near Woldia",
+    seenAt: today("14:11"),
+    battery: 78,
+  }),
+  driver("Bereket Alemu", {
+    plate: "3-AM-11604",
+    load: { status: status("in_transit"), route: "Addis Ababa to Bahir Dar" },
+    place: "near Fiche",
+    seenAt: today("11:05"),
+    quiet: true,
+  }),
+  driver("Ruth Mengistu", {
+    plate: "3-AA-52708",
+    place: "Addis Ababa",
+    seenAt: today("14:14"),
+    battery: 83,
+  }),
+];
+
+export const alertViews = views(
+  [["Need you", 3], ["Good to know", 4], ["Handled today", 6], ["All"]],
+  `${base}/alerts`,
+);
+
+export const rules: AlertRule[] = [
+  { code: "problem", label: "A driver reports a problem or a delay", on: true },
+  {
+    code: "late",
+    label: "A load runs late",
+    about: "More than 30 minutes past its due time",
+    on: true,
+  },
+  {
+    code: "quiet",
+    label: "A phone goes quiet",
+    about: "For 2 hours with a load on board",
+    on: true,
+  },
+  {
+    code: "long_stop",
+    label: "A long stop",
+    about: "Over 90 minutes outside a town",
+    on: true,
+  },
+  {
+    code: "wrong_way",
+    label: "Moving the wrong way",
+    about: "20 km further from the drop-off than an hour ago",
+    on: false,
+  },
+];
+
+const onTheWay: TrackedShipment = {
+  number: "ET-20261223-4F2K",
+  company: { name: "Abay Freight", phone: "0911 555 001" },
+  from: "Djibouti",
+  to: "Addis Ababa",
+  cargo: "Steel rebar, 12 mm",
+  step: "on_the_way",
+  expected: today("18:30"),
+  kilometresLeft: 290,
+  seen: { place: "near Awash", at: today("14:16") },
+  times: {
+    booked: "2026-12-22T15:48:00+03:00",
+    preparing: "2026-12-22T16:02:00+03:00",
+    on_the_way: "2026-12-23T06:40:00+03:00",
+  },
+};
+
+export const tracked: Record<string, TrackedShipment> = {
+  "on-the-way": onTheWay,
+  late: {
+    ...onTheWay,
+    number: "ET-20261223-8QWM",
+    from: "Addis Ababa",
+    to: "Mekelle",
+    late: true,
+    expected: today("19:00"),
+    seen: { place: "near Woldia", at: today("14:11") },
+  },
+  delivered: {
+    ...onTheWay,
+    number: "ET-20261221-1LGS",
+    from: "Addis Ababa",
+    to: "Gondar",
+    cargo: "Wheat flour",
+    step: "delivered",
+    times: { ...onTheWay.times, arrived: today("11:05"), delivered: today("11:40") },
+    confirmHref: "/dev/confirm",
+  },
+};
+
+export const delivery: Delivery = {
+  company: "Abay Freight",
+  cargo: "Wheat flour, 15,000 kg",
+  deliveredAt: today("11:40"),
+  receivedBy: "Girma Wolde",
+  signature: (
+    <svg viewBox="0 0 300 110" role="img" aria-label="Girma Wolde" className="max-w-75">
+      <path
+        d="M18 78C34 30 52 18 55 40s-26 58-10 44 28-50 42-38-10 40 6 34 22-32 34-26-4 28 10 24 14-22 26-20 2 20 14 18 20-26 30-24 0 18 12 16 26-14 56-22"
+        className="fill-none stroke-ink"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  photos: [0, 1].map((i) => (
+    <div
+      key={i}
+      className="grid aspect-4/3 place-items-center rounded-control bg-sunk text-mute"
+    >
+      <ImageIcon aria-hidden className="size-8" />
+    </div>
+  )),
+  trackingHref: "/dev/track/delivered",
+};
+
+export const landing: {
+  plans: Plan[];
+  trialDays: number;
+  vatPercent: number;
+  supportEmail: string;
+} = {
+  plans: [
+    { code: "starter", name: "Starter", monthlySantim: 250_000, drivers: 10, texts: 500 },
+    {
+      code: "business",
+      name: "Business",
+      monthlySantim: 900_000,
+      drivers: 50,
+      texts: 3000,
+      popular: true,
+    },
+    { code: "enterprise", name: "Enterprise", drivers: 500, texts: 10_000 },
+  ],
+  trialDays: 14,
+  vatPercent: 15,
+  supportEmail: "support@example.com",
+};

@@ -1,0 +1,244 @@
+/* The pieces drawn from the road: the sign a route is written on, the plate
+   that names a truck, and the road that shows how far a load has come
+   (components/road). They mean those things and are never decoration. */
+@layer components {
+  .sign {
+    min-width: 0;
+    padding: 22px 26px;
+    border-radius: 14px;
+    background: var(--plate);
+    box-shadow:
+      inset 0 0 0 4px var(--plate),
+      inset 0 0 0 6.5px #fff;
+    color: #fff;
+
+    a {
+      color: #fff;
+    }
+  }
+  .sign-late {
+    background: var(--late);
+    box-shadow:
+      inset 0 0 0 4px var(--late),
+      inset 0 0 0 6.5px var(--on-late);
+    color: var(--on-late);
+  }
+  .sign-towns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    font: 600 2.75rem/1.05 var(--font-head);
+
+    > svg {
+      width: 44px;
+      height: 30px;
+      flex: none;
+    }
+  }
+
+  .plate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding-right: 7px;
+    border: 1.5px solid var(--plate);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--plate);
+    font: 600 1.0625rem/1 var(--font-head);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+
+    > .plate-code {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      width: 18px;
+      background: var(--plate);
+      color: #fff;
+      font-size: 0.9375rem;
+      letter-spacing: 0;
+    }
+    > .plate-region {
+      display: grid;
+      font-size: 0.6875rem;
+      line-height: 11px;
+      letter-spacing: 0;
+      text-align: center;
+    }
+    > :last-child:first-child {
+      padding-left: 7px;
+    }
+  }
+  .plate-large {
+    gap: 10px;
+    height: 48px;
+    padding-right: 12px;
+    border-width: 2.5px;
+    border-radius: 7px;
+    font-size: 2rem;
+
+    > .plate-code {
+      width: 32px;
+      font-size: 1.5625rem;
+    }
+    > .plate-region {
+      font-size: 0.9375rem;
+      line-height: 17px;
+    }
+  }
+
+  .road {
+    position: relative;
+    height: 52px;
+    border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 36px) 0 50% /
+        100% 2px no-repeat,
+      var(--road);
+  }
+  .road-truck {
+    position: absolute;
+    left: var(--at);
+    display: grid;
+    place-items: center;
+    height: 26px;
+    transform: translateX(-50%);
+
+    > svg {
+      width: 46px;
+      height: 16px;
+    }
+    &.there {
+      bottom: 0;
+    }
+    &.back {
+      top: 0;
+
+      > svg {
+        transform: scaleX(-1);
+      }
+    }
+  }
+  .truck {
+    display: block;
+    fill: var(--truck);
+  }
+  .truck-late {
+    fill: var(--truck-late);
+  }
+  .truck-issue {
+    fill: var(--truck-issue);
+  }
+  .truck path[stroke] {
+    fill: none;
+    stroke: #29322c;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) 104px;
+    align-items: center;
+    gap: 14px;
+
+    > b {
+      font: 600 1.125rem/1.15 var(--font-head);
+    }
+    > b:first-child {
+      text-align: right;
+    }
+  }
+
+  .progress {
+    position: relative;
+    min-width: 110px;
+    height: 14px;
+    border-radius: 3px;
+    background:
+      linear-gradient(90deg, var(--road) 0 var(--at), transparent var(--at)), var(--sunk);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 6px auto 6px 3px;
+      width: calc(var(--at) - 6px);
+      background: repeating-linear-gradient(
+        90deg,
+        var(--line) 0 6px,
+        transparent 6px 12px
+      );
+    }
+  }
+
+  /* The road down the page: a customer's steps, with the truck beside the one
+     the load is at. */
+  .steps {
+    position: relative;
+    padding-left: 84px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 60px;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(180deg, var(--line) 0 16px, transparent 16px 32px) 50%
+          0 / 2px 100% no-repeat,
+        var(--road);
+    }
+    > li {
+      position: relative;
+      min-height: 84px;
+      padding-top: 6px;
+    }
+    > li:last-child {
+      min-height: 72px;
+    }
+    .truck {
+      position: absolute;
+      top: 34px;
+      left: -39px;
+      width: 58px;
+      height: 20px;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+
+  @media (width < 56.25rem) {
+    .sign {
+      padding: 18px 20px;
+    }
+    .sign-towns {
+      font-size: 2rem;
+    }
+    .road-truck > svg {
+      width: 36px;
+      height: 13px;
+    }
+    .lane {
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+
+      > .road {
+        grid-row: 2;
+        grid-column: 1 / -1;
+      }
+      > b:first-child {
+        text-align: left;
+      }
+      > b:last-child {
+        text-align: right;
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .road,
+    .progress,
+    .steps::before {
+      border: 1px solid;
+    }
+  }
+}

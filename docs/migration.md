@@ -123,7 +123,7 @@ flowchart LR
 |---|---|---|
 | W0 | 1 week | the decisions below |
 | W1 | 1 week | the empty app deployed behind Caddy |
-| W2 | 1.5 weeks | `@kiflet/tokens` published; the components page |
+| W2 | 1.5 weeks | the new look: `@kiflet/tokens`, the components page, the first pages with sample data |
 | Wave 1 | 1 week | the public tracking and confirmation pages moved; the performance gate |
 | W3 and wave 2 | 2.5 weeks | the shell, sessions and live updates; sign-in moved; the session gate |
 | Wave 3 | 1 week | account, help, audit log, reports |
@@ -165,44 +165,51 @@ for codes sent with the data; the map tiles; and the freeze, since
 
 ## 4. W1: the empty app
 
-1. `create-next-app` with TypeScript, the App Router, ESLint and Tailwind;
-   Prettier; `strict`; the `@/` alias; a pnpm workspace with
-   `packages/tokens`; `.npmrc` for GitHub Packages; pnpm's
-   `minimumReleaseAge` and `onlyBuiltDependencies`.
-2. shadcn/ui, lucide-react, next-intl, TanStack Query and Table, nuqs,
-   Zod, `@kiflet/api` once published.
-3. `middleware.ts` with the CSP and headers (`docs/architecture.md`,
-   section 12); `/healthz`; OpenTelemetry and the Sentry SDK wired.
-4. A `Dockerfile` (standalone output, non-root, health check) and a
-   `compose.yml` to run it against a local backend.
-5. CI (`.github/workflows/ci.yml`): frozen install, lint, type check, unit
-   tests, build, Playwright against the backend's published image and the
-   compose file it publishes for the clients' tests, with the demo data
-   (its phase 0), the image to `ghcr.io/kiflet/web` on `main`. Dependabot
-   for npm and Actions.
-6. Deployed beside the backend on `app.kiflet.et` and the public pages'
-   address, with Caddy sending `/_next/*` here and nothing else yet.
+- [x] Next.js with TypeScript (`strict`), the App Router, ESLint, Prettier
+      and Tailwind; the `@/` alias; a pnpm workspace with
+      `packages/tokens`; pnpm's `minimumReleaseAge` and `allowBuilds`.
+- [x] lucide-react, Radix and next-intl. TanStack Query and Table, nuqs
+      and Zod come with the first page that uses each.
+- [x] `proxy.ts` with the CSP and headers (`docs/architecture.md`, section
+      12); `/healthz`.
+- [x] A `Dockerfile` (standalone output, non-root, health check) and a
+      `compose.yml`.
+- [x] CI: frozen install, lint, formatting, types, unit tests, `pnpm
+      audit`, the browser tests on the production build, the container
+      started and checked, and its image to `ghcr.io/kiflet/web` on
+      `main`. Dependabot for npm, Docker and Actions.
+- [ ] `@kiflet/api`, with `.npmrc` for GitHub Packages: this repository's
+      CI needs read access to the package first.
+- [ ] Playwright against the backend's published image and the compose
+      file it publishes for the clients' tests, with the demo data (its
+      phase 0): with the first page that calls the API.
+- [ ] OpenTelemetry and the Sentry SDK: after W0's choice.
+- [ ] Deployed beside the backend on `app.kiflet.et` and the public pages'
+      address, with Caddy sending `/_next/*` here and nothing else yet.
 
 **Done when** the image builds in CI and serves an empty page with every
-header in place, on staging.
+header in place, on staging. The staging part is left.
 
 ## 5. W2: the design system and `@kiflet/tokens`
 
-1. `packages/tokens`: the token sources from the backend's
-   `internal/web/static/app.css` (`:root`, the dark-mode query, the
-   `[data-theme]` blocks, the derived block), the build (CSS variables,
-   Tailwind's `@theme`, a TypeScript object, the Desk and Night map
-   styles for the platform's tiles), and the contrast
-   test. Published as `@kiflet/tokens`; Kiflet/mobile's M1 uses it.
-2. Geist, Geist Mono and Noto Sans Ethiopic (subset) self-hosted; 14 px on
-   the dashboard, 16 px on public pages.
-3. The components of `docs/architecture.md`, section 11, restyled to the
-   tokens, with the `/dev/components` page in both themes.
-4. Side by side with the Go app's pages (the backend's `make run` and the
-   demo data) in both themes and at phone width.
+The plan was to copy Desk and Night. The product owner asked for a new
+look for the whole front end instead (2026-12-24), so this milestone
+designed one (`docs/design.md`, sections 16 and 21).
 
-**Done when** the components page matches today's pages in both themes,
-and the package is published.
+- [x] `packages/tokens`: the source, the build (CSS variables, Tailwind's
+      `@theme`, a typed object) and the contrast test.
+- [x] Barlow, Barlow Condensed and Noto Sans Ethiopic (subset),
+      self-hosted.
+- [x] The components (`docs/architecture.md`, section 11), with
+      `/dev/components` by day and by night.
+- [x] The first pages, drawn with sample data under `/dev`: the overview,
+      the list of shipments, a shipment, booking, drivers, alerts,
+      tracking, confirming a delivery, signing in, the landing page and
+      the error pages.
+- [ ] The rest of the canvas's screens, each in its wave.
+- [ ] `@kiflet/tokens` published, once the driver app takes its colours
+      from the package.
+- [ ] The map styles, with the platform's tiles.
 
 ## 6. W3: the shell, sessions and live updates
 
@@ -430,7 +437,7 @@ flows those tests covered are tested through the API (the backend's
 | Rules creeping into TypeScript | `actions`, `disabled_reason` and labels from the API; no client-side validation library; review checks for status or role logic |
 | The API late, holding up a wave | phases 1 and 2 before any wave; the backend builds a wave ahead; a change across the repositories lands in the backend first |
 | An `app` operation changed under this app | `@kiflet/api` pinned and moved on by pull request; expand and contract; the `api-break` label in the backend's CI |
-| Two looks during the move | one token package; side-by-side checks in W2 |
+| Two looks during the move: the Go pages keep Desk, these have the new one | whole waves move together, so a person crosses between looks at a section, not within a task; the Go pages can take the new colours and type in their one stylesheet if the product owner wants that (`docs/design.md`, section 20) |
 | A slow public page on cheap phones | the budget gate in wave 1, and its fallback |
 | Session or cross-origin mismatches between the apps | one cookie, set by the backend and passed through unchanged; the cross-origin check, with no tokens to keep in step; the session gate in W3 |
 | A Go page's JSON or file route sent here by a Caddy change | the search before each move (section 1); a smoke test of every remaining Go page after each Caddy change |
