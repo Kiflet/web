@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+
+const production = "http://127.0.0.1:3101";
+
+test("every page has the security headers, with a nonce of its own", async ({
+  request,
+}) => {
+  const [one, two] = await Promise.all([request.get("/"), request.get("/")]);
+  const headers = one.headers();
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["strict-transport-security"]).toContain("max-age=31536000");
+  expect(headers["x-powered-by"]).toBeUndefined();
+
+  const nonce = (policy = "") => /'nonce-([^']+)'/.exec(policy)?.[1];
+  const first = nonce(headers["content-security-policy"]);
+  expect(first).toBeTruthy();
+  expect(nonce(two.headers()["content-security-policy"])).not.toBe(first);
+  expect(await one.text()).toContain(`nonce="${first}"`);
+});
+
+test("production has no sample pages", async ({ request }) => {
+  for (const path of ["/dev", "/dev/app", "/dev/track/late"]) {
+    expect((await request.get(production + path)).status(), path).toBe(404);
+  }
+  expect((await request.get(`${production}/healthz`)).status()).toBe(200);
+});
+
+test("the language is asked for once, then remembered", async ({ page }) => {
+  await page.goto("/dev/track/on-the-way");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "አማርኛ" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "am");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("በጉዞ ላይ");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "am");
+});
+
+test("a page that fails says so, in the reader's language", async ({ page }) => {
+  await page.goto("/dev/broken");
+  await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  await expect(page.getByText(/tell us this number: \d+/)).toBeVisible();
+  await page.goto("/dev/broken?lang=am");
+  await expect(page.getByRole("heading", { name: "ችግር ተፈጥሯል" })).toBeVisible();
+});
+
+test("a dialog takes the keyboard, and Escape gives it back", async ({ page }) => {
+  await page.goto("/dev/components");
+  const open = page.getByRole("button", { name: "Cancel the load" }).first();
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Cancel 4F2K?" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(dialog.locator(":focus")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test("the section a page is in is marked", async ({ page, isMobile }) => {
+  await page.goto("/dev/app/shipments/4F2K");
+  const main = page.getByRole("navigation", { name: "Main" });
+  await expect(main.locator("[aria-current=page]").filter({ visible: true })).toHaveText(
+    "Shipments",
+  );
+  expect(await main.filter({ visible: true }).count()).toBe(1);
+  await expect(page.getByRole("link", { name: "New shipment" })).toBeVisible({
+    visible: !isMobile,
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a customer can follow a load, see the map and change the language", async ({
+    page,
+  }) => {
+    await page.goto("/dev/track/on-the-way");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "On the way to Addis Ababa",
+    );
+    await page.getByText("Show the map").click();
+    await expect(page.getByRole("img", { name: /sketch of the route/ })).toBeVisible();
+    await page.getByRole("link", { name: "አማርኛ" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("በጉዞ ላይ");
+  });
+
+  test("a receiver can say what is wrong", async ({ page }) => {
+    await page.goto("/dev/confirm");
+    await expect(page.getByRole("button", { name: /good order/ })).toBeVisible();
+    await page.getByText("There is a problem").click();
+    await expect(page.getByLabel("What's wrong?")).toBeVisible();
+  });
+});

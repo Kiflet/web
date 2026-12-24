@@ -1,0 +1,67 @@
+{
+  "common": {
+    "language": "Language",
+    "trackedWith": "Tracked with {product}",
+    "call": "Call {name}"
+  },
+  "start": {
+    "track": "Track a shipment",
+    "signIn": "Sign in"
+  },
+  "track": {
+    "onTheWay": "On the way to {town}",
+    "delayed": "Delayed on the way to {town}",
+    "arrived": "Arrived in {town}",
+    "delivered": "Delivered in {town}",
+    "booked": "Booked, from {from} to {town}",
+    "cancelled": "This shipment was cancelled.",
+    "expected": "Expected {when}",
+    "deliveredAt": "Delivered {when}",
+    "onTime": "On time",
+    "distanceLeft": "{km} km to go",
+    "lastSeen": "Last seen {place}, {ago}",
+    "agoNow": "just now",
+    "agoMinutes": "{count} min ago",
+    "agoHours": "{count} h ago",
+    "agoDays": "{count, plural, one {yesterday} other {# days ago}}",
+    "stepBooked": "Booked",
+    "stepPreparing": "Preparing",
+    "stepOnTheWay": "On the way",
+    "stepArrived": "Arrived",
+    "stepDelivered": "Delivered",
+    "whenArrives": "The receiver gets a text with a link to confirm it.",
+    "showMap": "Show the map",
+    "mapRough": "The map shows roughly where the truck is, not its exact position.",
+    "mapLabel": "A sketch of the route from {from} to {to}",
+    "shipment": "Your shipment",
+    "number": "Number",
+    "from": "From",
+    "to": "To",
+    "cargo": "Cargo",
+    "carrier": "Carrier",
+    "another": "Track another shipment",
+    "confirm": "See it and confirm"
+  },
+  "confirm": {
+    "title": "Your delivery",
+    "deliveredAt": "Delivered {when}.",
+    "receivedBy": "Received by",
+    "signature": "Signature",
+    "photo": "Delivery photo {number}",
+    "yes": "Yes, I received it in good order",
+    "problem": "There is a problem",
+    "whatsWrong": "What's wrong?",
+    "placeholder": "e.g. 3 bags missing, one carton damaged",
+    "report": "Report the problem",
+    "full": "See the full tracking page"
+  },
+  "error": {
+    "home": "Home",
+    "pageMissing": "Page not found",
+    "pageMissingDetail": "The page you asked for doesn't exist or has moved.",
+    "internal": "Something went wrong",
+    "internalDetail": "We couldn't complete that. Please try again.",
+    "again": "Try again",
+    "reference": "If it keeps happening, tell us this number: {digest}"
+  }
+}

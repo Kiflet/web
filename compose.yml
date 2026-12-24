@@ -1,0 +1,13 @@
+# The production image on http://localhost:3000, with the sample pages under
+# /dev: `docker compose up --build`.
+services:
+  web:
+    build: .
+    image: kiflet-web
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DEV_PAGES: "1"
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
