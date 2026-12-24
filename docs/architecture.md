@@ -1,16 +1,22 @@
 # Kiflet web: architecture
 
 The Next.js app that serves everything Kiflet shows in a browser: the
-public pages (landing, sign-in and sign-up, shipment tracking, delivery
-confirmation), the company dashboard (`/app`) and the operator's pages
+public pages (landing, shipment tracking, delivery confirmation), signing
+in and up, the company dashboard (`/app`) and the operator's pages
 (`/platform`).
 
 It holds no business rules and no database. Everything it shows and
-changes goes through the Go backend's web API. The whole system,
+changes goes through the backend's one API, `/api/v1`. The whole system,
 including the backend's modules, RabbitMQ, Redis and deployment, is in
 [Kiflet/backend `docs/architecture.md`](https://github.com/Kiflet/backend/blob/main/docs/architecture.md).
-This document covers this repository's part. `docs/migration.md` is the
-plan for building it from the pages the Go app renders today.
+This document covers this repository's part: `docs/design.md` is what
+people see and do, and `docs/migration.md` is the plan for building it
+from the pages the Go app renders today. The backend comes first: its
+plan, revised on 2026-11-19 after its audit (`docs/audit-2026-11-19.md`
+there), decides the hosts, the paths, the API and its conventions,
+cross-site requests, lists, the words for codes and the map tiles, and
+this follows it. What this app needs beyond that plan is marked "asked
+for" in section 18.
 
 Contents:
 
@@ -18,17 +24,20 @@ Contents:
 2. [Stack](#2-stack)
 3. [Routes](#3-routes)
 4. [Rendering and data](#4-rendering-and-data)
-5. [Signing in and sessions](#5-signing-in-and-sessions)
-6. [The API client](#6-the-api-client)
-7. [Live updates](#7-live-updates)
-8. [Maps](#8-maps)
-9. [Languages](#9-languages)
-10. [The design system](#10-the-design-system)
-11. [Security](#11-security)
-12. [Performance](#12-performance)
-13. [Testing](#13-testing)
-14. [Build and deployment](#14-build-and-deployment)
-15. [Repository layout](#15-repository-layout)
+5. [Changes: server actions](#5-changes-server-actions)
+6. [Signing in, sessions and cross-site requests](#6-signing-in-sessions-and-cross-site-requests)
+7. [The API client and its conventions](#7-the-api-client-and-its-conventions)
+8. [Live updates](#8-live-updates)
+9. [Maps](#9-maps)
+10. [Languages and formatting](#10-languages-and-formatting)
+11. [The design system and `@kiflet/tokens`](#11-the-design-system-and-kiflettokens)
+12. [Security](#12-security)
+13. [Performance](#13-performance)
+14. [Observability](#14-observability)
+15. [Testing](#15-testing)
+16. [Build and deployment](#16-build-and-deployment)
+17. [Repository layout](#17-repository-layout)
+18. [What this needs from the backend](#18-what-this-needs-from-the-backend)
 
 ---
 
@@ -37,31 +46,54 @@ Contents:
 ```mermaid
 flowchart LR
   B["Browser<br/>dispatcher, admin, operator,<br/>customer on a phone"]
-  C["Caddy<br/>app.kiflet.et"]
+  C["Caddy<br/>app.kiflet.et and<br/>the public pages' host"]
   subgraph Web["Kiflet/web (this repository)"]
-    NX["Next.js server<br/>server components, server actions"]
+    NX["Next.js server<br/>2+ replicas"]
   end
   subgraph Backend["Kiflet/backend"]
-    API["api<br/>/api/web/*"]
-    RT["realtime<br/>/ws"]
+    API["/api/v1/*"]
+    WS["/ws (live)"]
+    GO["pages not yet moved"]
   end
-  PKG[["@kiflet/api<br/>generated TypeScript client"]]
+  T["tiles.kiflet.et<br/>vector map tiles"]
+  F[("files.kiflet.et<br/>Garage")]
+  PKG[["@kiflet/api<br/>published by Kiflet/backend"]]
 
-  B -- "pages" --> C --> NX
-  B -- "/api/web/* from the browser, same origin" --> C --> API
-  B -- "/ws" --> C --> RT
-  NX -- "/api/web/* server side, with the user's cookie" --> API
-  PKG -. "types and client,<br/>published by Kiflet/backend" .-> NX
+  B -- "moved pages, /_next/*" --> C --> NX
+  B -- "/api/*" --> C --> API
+  B -- "/ws" --> C --> WS
+  B -- "every other path" --> C --> GO
+  NX -- "server side, private network:<br/>/api/v1/* with the cookie,<br/>client address, traceparent" --> API
+  B -. "map tiles" .-> T
+  B -. "media, by short-lived links" .-> F
+  PKG -. "types and client" .-> NX
 ```
 
-- **One origin.** Caddy serves this app at `app.kiflet.et` and sends
-  `/api/*` and `/ws` on the same host to the backend. The browser never
-  calls another origin, so there is no CORS, and the session cookie the
-  backend sets works for both.
-- **The contract** is `api/openapi/web.yaml` in Kiflet/backend, published
-  as the `@kiflet/api` package. This app depends on a version of it; a
-  change in the API that breaks this app shows up as a type error when the
-  package is updated.
+- **Two hosts, each one origin** (the backend's architecture, sections 3
+  and 10):
+  - `app.kiflet.et`: the dashboard, the operator's pages, signing in and
+    up, password resets;
+  - the public pages' address, `track.kiflet.et` or `kiflet.et/track`
+    (still to decide in the backend's plan; the short form matters in an
+    SMS): tracking, finding shipments by phone, confirming a delivery; the
+    landing page on `kiflet.et`.
+
+  On each, Caddy sends `/api/*`, `/ws` and the paths not yet moved to the
+  backend. The browser calls the API only on the page's own origin, so
+  there is no CORS, and the backend's session cookie (`session`,
+  host-only, set on `app.kiflet.et`) works for both apps. The browser also
+  loads stored files from `files.kiflet.et`, by short-lived links, and map
+  tiles from `tiles.kiflet.et`. `api.kiflet.et` is the same API for
+  companies' own systems; this app doesn't use it. Today everything is on
+  one host; its addresses redirect to the new ones, so links already sent
+  by SMS and e-mail keep working (`docs/migration.md`, section 1).
+- **Server-side calls** go straight to the backend on the private network
+  (`API_INTERNAL_URL`), not back through Caddy.
+- **The contract** is `api/openapi/v1.yaml` in Kiflet/backend, the one
+  specification for every client, published as the `@kiflet/api` package;
+  this app pins a version. It calls the operations tagged `app` (the
+  session only) and `public` (API keys too), never the `driver` ones. A
+  breaking change shows up as a type error when the package is updated.
 
 ---
 
@@ -69,195 +101,389 @@ flowchart LR
 
 | Concern | Choice | Why |
 |---|---|---|
-| Framework | Next.js (App Router), React Server Components | server rendering for small public pages and fast dashboards; server actions for forms |
+| Framework | Next.js (App Router, the current major), React 19, server components | server rendering for small public pages and fast first views; server actions for forms |
 | Language | TypeScript, `strict` | the API's types come generated |
-| Package manager | pnpm | |
-| Styling | Tailwind CSS with the Desk and Night tokens (section 10) | the design is token-based already |
-| Components | shadcn/ui (new-york style), Radix primitives | the Desk design is shadcn/ui's new-york style on Kiflet's palette |
-| Icons | lucide-react | the icons the design and today's pages use |
-| Fonts | Geist and Geist Mono, self-hosted (`next/font/local`) | as today; no request to a font CDN |
-| Data in client components | TanStack Query | caching, refetch on live messages |
-| Forms | React Hook Form with Zod, submitted through server actions | field errors from the API mapped onto fields |
-| Tables | TanStack Table | sorting, column choice, bulk selection on the shipment list |
-| Maps | MapLibre GL JS | vector-capable, themeable; same OpenStreetMap tiles as today |
+| Packages | a pnpm workspace (`packages/tokens`); lockfile; `minimumReleaseAge`; `onlyBuiltDependencies` | section 12 |
+| Styling | Tailwind CSS v4, the tokens as `@theme` variables | the design is token-based already |
+| Components | shadcn/ui on Radix primitives, restyled to Desk and Night | accessible menus, dialogs, tabs |
+| Icons | lucide-react | the names today's pages use |
+| Fonts | Geist and Geist Mono (`next/font/local`); Noto Sans Ethiopic, subset, by `unicode-range` | as today; no font CDN |
+| Server data in the browser | TanStack Query, hydrated from the server's fetch | live invalidation (section 8) |
+| URL state | nuqs | filters, tabs and pages in the URL, typed |
+| Forms | server actions with `useActionState`; Zod only to parse `FormData` | the server validates; no second set of rules in TypeScript |
+| Tables | TanStack Table (headless) | column choice, selection |
+| Maps | MapLibre GL JS, its CSP build, loaded on demand | draws the platform's vector tiles in the Desk and Night styles, the trails and gaps (section 9) |
 | Languages | next-intl | English and Amharic |
-| Dates | `Intl.DateTimeFormat` with the company's time zone (Africa/Addis_Ababa) | no date library needed |
-| Tests | Vitest and Testing Library; Playwright | section 13 |
-| Errors and traces | OpenTelemetry (`@vercel/otel`) to the backend's collector; Sentry optional | one trace from the browser's request through the backend |
+| Dates and numbers | `Intl`, in the company's time zone; `lib/format` | no date library |
+| Charts | SVG drawn by server components | no chart library in the browser |
+| Tests | Vitest, Testing Library, Playwright, axe, Lighthouse CI | section 15 |
+| Traces and errors | OpenTelemetry's Node SDK; the Sentry SDK, to Sentry or GlitchTip | section 14 |
+
+Left out on purpose: React Hook Form (client-side validation rules would
+drift from the server's), a chart library, a global client state store,
+CSS-in-JS.
 
 ---
 
 ## 3. Routes
 
-Route groups keep the three audiences apart, each with its own layout.
-
 ```
 app/
-  (public)/                     layout: public header and footer, no session needed
-    page.tsx                    landing
-    login/  signup/  signup/verify/  forgot/  reset/[token]/  reset/phone/  verify-email/[token]/
+  (public)/                       public layout; no session needed
+    page.tsx                      landing
+    login/  signup/  signup/verify/  forgot/  reset/[token]/  reset/phone/
+    verify-email/[token]/         the e-mailed link, a GET, as today
     track/  track/[number]/  track/phone/  track/mine/
-    c/[token]/                  delivery confirmation
-  (dashboard)/app/              layout: the shell (sidebar, top bar), needs a staff session
-    page.tsx                    overview
-    shipments/  shipments/new/  shipments/import/  shipments/[id]/  shipments/[id]/edit/  shipments/[id]/waybill/
-    drivers/  drivers/new/  drivers/[id]/  drivers/[id]/edit/  drivers/message/
+    c/[token]/                    delivery confirmation
+  app/                            /app: the shell; needs a staff session
+    layout.tsx                    the shell, from GET /api/v1/me
+    page.tsx                      overview
+    shipments/  shipments/new/  shipments/import/
+    shipments/[id]/  shipments/[id]/edit/  shipments/[id]/waybill/
+    drivers/  drivers/new/  drivers/message/  drivers/[id]/  drivers/[id]/edit/
     vehicles/  vehicles/new/  vehicles/[id]/  vehicles/[id]/edit/
-    alerts/  alerts/recipients/
-    reports/
+    alerts/  alerts/recipients/  reports/
     team/  team/new/  team/[id]/edit/
     settings/  settings/api/  settings/webhooks/  settings/webhooks/[id]/  settings/sms/
-    billing/  billing/invoices/[id]/  billing/payments/[id]/
-    help/  help/new/  help/[id]/
-    account/  account/password/
-    audit/
-  (operator)/platform/          layout: the shell, needs the operator role
-    page.tsx  billing/  invoices/[id]/  support/  support/[id]/  audit/  health/  tenants/[id]/
-  (dev)/dev/                    built only with NEXT_PUBLIC_DEV_PAYMENTS=true
+    audit/  billing/  billing/invoices/[id]/  billing/payments/[id]/
+    help/  help/new/  help/[id]/  account/  account/password/
+  platform/                       /platform: the operator's pages, in the same shell
+    page.tsx  tenants/[id]/  billing/  invoices/[id]/  support/  support/[id]/  audit/  health/
+  dev/                            only with the mock payment provider
     payments/[reference]/  cbebirr/
-middleware.ts                   CSP nonce, redirect to /login without a session cookie
+  healthz/route.ts                the container's health check
+  web-vitals/route.ts             Web Vitals from browsers (section 14)
+middleware.ts                     CSP nonce and headers; to /login without a session cookie
 ```
 
-The paths are the ones the Go app serves today, so links already sent by
-SMS and email (`/track/{number}`, `/c/{token}`, `/reset/{token}`) keep
-working when Caddy moves them here.
+- **The paths are today's,** except the operator's, which move from
+  `/app/platform/` to `/platform/` (the backend's architecture, section
+  10). The old addresses redirect, and sign-in's `next` accepts both.
+- **Which host serves what:** tracking (`/track/…`) and confirmation
+  (`/c/…`) on the public pages' address, the landing page on `kiflet.et`,
+  everything else on `app.kiflet.et`. Caddy maps each host to these routes, so the
+  routes don't change with the choice of public address.
+- **Links the backend sends** keep resolving: `/track/{number}`,
+  `/c/{token}`, `/reset/{token}`, `/verify-email/{token}`, `/app/billing`,
+  `/app/billing/invoices/{id}`, `/app/billing/payments/{id}` (the payment
+  providers' return address), `/app/alerts`, `/app/shipments/{id}`,
+  `/app/drivers/{id}`, `/app/vehicles/{id}`, `/app/help/{id}`, and
+  `/app/platform/support/{id}` (redirected to `/platform/support/{id}`).
+  The backend builds them on the new hosts once they exist; links on the
+  old host redirect.
+- **`/app/live` and `/app/api/*`** belong to the Go app until it serves no
+  pages (`docs/migration.md`, section 1).
 
 ---
 
 ## 4. Rendering and data
 
-- **Server components by default.** A page fetches what it shows on the
-  server, with the user's session cookie forwarded to the API, and renders
-  HTML. No loading spinner for the first view.
-- **Client components only where needed:** the map, the live socket,
-  filters that change the URL, tables with selection, the signature view,
-  menus and dialogs.
-- **Forms are server actions.** The action calls the API; on a validation
-  error it returns the API's field errors to the form; on success it
-  revalidates the affected paths and redirects, as the Go app's
-  post-redirect-get does today.
-- **What the user may do comes from the API.** Each resource carries
-  `actions` (for example `["assign", "cancel"]`) and the page shows only
-  those buttons. This app never decides a role's rights or a shipment's
-  next status itself.
-- **Caching:** dashboard data is per user and live, so server fetches use
-  `cache: "no-store"`. Public tracking pages may be cached by Caddy for a
-  few seconds per tracking number.
-- **Errors:** an API `401` sends the user to `/login?next=…`; `403` and
-  `404` render the not-found page (a company never learns another's IDs
-  exist); `5xx` renders the error page with the request ID to quote.
+Three patterns, chosen per page in `docs/migration.md`'s inventory:
+
+| Pattern | For | How |
+|---|---|---|
+| A. Rendered on the server | pages that don't change while open: forms, settings, reports, account, the public pages | a server component fetches with the person's cookie and renders HTML; after a change, the server action revalidates and redirects |
+| B. Rendered on the server, then live | pages that change while open: the overview, the shipment list, a shipment, drivers, alerts | the server component prefetches into a TanStack Query cache and hands it over (`HydrationBoundary`); client components read the same keys with `useQuery`; live messages invalidate keys (section 8) |
+| C. Positions | the maps | live position messages move markers in a small map store, without fetching |
+
+Query keys, shared by the prefetch, the components and the live
+invalidation:
+
+| Key | What |
+|---|---|
+| `['me']` | the person, company, role, standing, unread count |
+| `['overview']` | figures, needs attention, the board, activity |
+| `['map', 'fleet']` | drivers' last positions and active loads |
+| `['shipments', filters]` | a page of the list, with tab counts |
+| `['shipment', id]` and `['shipment', id, part]` | a shipment; its events, trail, positions, documents, charges |
+| `['drivers', filters]`, `['driver', id]` | |
+| `['alerts', filters]`, `['alerts', 'unread']` | |
+| `['billing']`, `['invoice', id]`, `['payment', id]` | |
+
+- **Nothing is cached across people:** every server fetch with a session
+  is `no-store`.
+- **Fetches run in parallel;** slow parts sit behind `Suspense`, so the
+  shell and the first content stream first.
+- **The API's answers become pages:**
+
+  | Answer | Here |
+  |---|---|
+  | 401 | to `/login?next=…` |
+  | 403, `credential_change_required` | to `/app/account/password` |
+  | 403, `company_page` (the operator) | to `/platform` |
+  | 403, otherwise | "You don't have access to this page" |
+  | 404 | not found (another company's IDs look like nothing) |
+  | a refusal with `fields` | each message beside its field, all at once |
+  | 412, `version_mismatch`, on an edit | the conflict view, from the current record the answer carries (`docs/design.md`, section 5) |
+  | 429 | "Too many requests", after `Retry-After` |
+  | 5xx | the error page, with the request ID (`request_id`, `X-Request-Id`) to quote |
 
 ---
 
-## 5. Signing in and sessions
+## 5. Changes: server actions
+
+- **Every change is a server action** calling the API. A refusal returns
+  the field errors, the message and the submitted values (React clears an
+  uncontrolled form after an action, so the values come back to refill
+  it). Success revalidates what changed and redirects, or returns the
+  toast's words.
+- **Creates carry an `Idempotency-Key`,** made when the form renders, so a
+  submit retried after a dropped connection books one shipment, not two:
+  the backend answers a replay with its first response.
+- **Edits carry `If-Match`** with the version the form was rendered from;
+  a `412` `version_mismatch` brings the current record for the conflict
+  view.
+- **Straight from the browser** to `/api/v1` (same origin, with the
+  cookie, which the backend's cross-origin check accepts; section 6), and
+  not through this server:
+  - uploads: shipment documents (up to 10 MB) and CSV imports, so large
+    bodies don't pass through Next.js;
+  - downloads: CSVs, the data export (a form posting to the API),
+    documents and delivery media.
+- **Releases and open pages.** A server action's ID belongs to a build.
+  Every replica runs the same build with the same
+  `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`; a page left open across a release
+  that calls an action that no longer exists shows "Kiflet was updated.
+  Reload the page." and keeps what was typed.
+- **`app` operations change by expand and contract** (the backend's
+  architecture, section 11): the new shape is added, this app moves to
+  it, and the old one goes a release later. Neither app has to be
+  released at the same moment as the other, and the previous image of
+  this app keeps working for a release. In the backend's CI a breaking
+  change to an `app` operation needs the `api-break` label, and one to a
+  `public` operation fails.
+
+---
+
+## 6. Signing in, sessions and cross-site requests
 
 ```mermaid
 sequenceDiagram
   participant B as Browser
   participant NX as Next.js
-  participant API as backend /api/web
-  B->>NX: POST /login (server action: email or phone, password)
-  NX->>API: POST /api/web/session
-  API-->>NX: 201, Set-Cookie: kiflet_session (HttpOnly, Secure, SameSite=Lax), csrf token
-  NX-->>B: Set-Cookie passed through, redirect to /app
+  participant API as backend /api/v1
+  B->>NX: POST /login (server action: phone or e-mail, password, remember)
+  NX->>API: POST /api/v1/session (X-Forwarded-For: the client's address)
+  API-->>NX: 201, Set-Cookie: the session (HttpOnly)
+  NX-->>B: the same Set-Cookie header, unchanged, and a redirect to next
   B->>NX: GET /app
-  NX->>API: GET /api/web/me (cookie forwarded)
-  API-->>NX: user, company, role, permissions, language, theme
+  NX->>API: GET /api/v1/me (cookie forwarded)
+  API-->>NX: person, company, role, navigation, standing, counts, time zone
   NX-->>B: the overview, rendered
 ```
 
-- The backend owns sessions (Postgres, cached in Redis). This app stores
-  nothing about the user beyond what each request asks the API.
-- **CSRF:** the API checks a token sent in the `X-CSRF-Token` header on
-  every change. Server actions add it from the cookie; client-side calls
-  do the same through the API client.
-- `middleware.ts` only checks that a session cookie is present before
-  rendering a dashboard route, for a quick redirect; the API decides
-  whether it is valid.
-- Signing out calls `DELETE /api/web/session` and clears the cookie.
+- **The backend owns sessions:** tokens stored hashed in Postgres; a web
+  session ends after 8 hours idle, or 30 days with "Remember me"; the
+  backend notes activity on its side, at most once a minute, so no
+  ordinary response needs to refresh the cookie (a server component
+  couldn't set one).
+- **The cookie passes through unchanged.** Sign-in, the end of sign-up,
+  and password resets get a `Set-Cookie` from the backend; the server
+  action copies it to its own response as it came (`lib/api/cookies.ts`),
+  so the cookie's name and attributes are the backend's alone. Sign-out
+  calls `DELETE /api/v1/session` and passes on the clearing header the
+  same way.
+- **`next`** must be a local path under `/app` or `/platform`, as the Go
+  app's `safeNext` requires of `/app`.
+- **On `app.kiflet.et` only:** sign-in, sign-up and the resets, whose
+  answers set the cookie, are on the dashboard's host; the public pages
+  need no session.
+- **`middleware.ts`** only checks that a session cookie exists, to send
+  people without one to sign-in quickly; the API decides whether it is
+  valid.
+- **Every server-side call** forwards the cookie, the client's address as
+  Caddy gave it in `X-Forwarded-For` (never adding this server's own),
+  `Accept-Language` and `traceparent`, and never the browser's `Origin`
+  or `Sec-Fetch-*` headers (below). Without the address, every person
+  would appear to come from this server, and the backend's per-address
+  sign-in limit (30 a minute) would lock everyone out.
+- **Cross-site requests: the backend's cross-origin check, and no CSRF
+  tokens** (its architecture, section 12; decided on 2026-11-19, its
+  audit's A2). Every request the session cookie authenticates goes through
+  Go's `http.CrossOriginProtection`, which refuses a change whose
+  `Sec-Fetch-Site` or `Origin` shows another site, and the cookie is
+  `SameSite=Lax`, so other sites' forms don't carry it.
+  - **The browser's own calls** (uploads, client components' changes) are
+    same-origin, and pass.
+  - **Server actions** are checked first by Next.js, which refuses one
+    whose `Origin` doesn't match the host. Their calls to the API come
+    from this server with neither header, as a server's requests do, and
+    the check lets them through as requests from outside a browser.
+    Forwarding the browser's `Origin` would get them refused, since the
+    API's host on the private network isn't `app.kiflet.et`.
+  - **A request with an `Authorization` header** is authenticated by it
+    alone, never by the cookie; this app sends none.
+- **The live socket** checks the origin and re-checks the session every
+  30 s, as `/app/live` does today.
 
 ---
 
-## 6. The API client
+## 7. The API client and its conventions
 
-- `@kiflet/api` provides the types (`openapi-typescript`) and a client
-  (`openapi-fetch`). `lib/api/server.ts` makes a client for server
-  components and actions (base URL `API_INTERNAL_URL`, the cookie and
-  CSRF headers from the request); `lib/api/browser.ts` one for client
-  components (same origin, `credentials: "same-origin"`).
-- Errors have one shape, `{ error: { code, message, fields } }`, turned
-  into a typed `ApiError` by both clients.
-- No hand-written types for API data. A missing field is a change in
+- **`@kiflet/api`** provides the types (openapi-typescript) and a client
+  (openapi-fetch), published to GitHub Packages with every change to the
+  specification merged to the backend's `main` (its migration, phase 2,
+  step 2). This app pins a version and moves to the next in the pull
+  request whose code needs it. A change across the two repositories lands
+  in the backend first.
+- **`lib/api/server.ts`** (`server-only`): the base URL
+  `API_INTERNAL_URL`, the forwarded headers of section 6, a 10 s timeout,
+  one retry of a `GET` on a connection error.
+- **`lib/api/browser.ts`:** same origin, `credentials: "same-origin"`, an
+  `Idempotency-Key` on every create.
+- **No hand-written types for API data.** A missing field is a change in
   Kiflet/backend first, then a new package version here.
 
+The conventions every operation follows, all of them the backend's plan
+(its architecture, section 11; its migration, phase 2, step 4), and what
+this app does with each:
+
+| Convention | Shape | Here |
+|---|---|---|
+| Errors | `{ "error": { "code", "message", "fields", "request_id" } }`: `code` stable, in lowercase snake case (`not_found`, `version_mismatch`, `plan_limit`); `message` in the reader's language; `fields` lists every invalid field at once (`{ "stops.1.phone": "message" }`) | each message beside its field; the request ID on the error page |
+| What a person may do | `actions` on each record (`["assign", "cancel"]`), and a `disabled_reason` (a code and its words) on each option that can't be chosen | the buttons and choices shown, a disabled one with its reason; nothing worked out here |
+| Codes and their words | `{ "code", "label" }`, the label in the reader's language and for the reader's audience (the office, or a customer) | shown as sent; no list of words here (section 10) |
+| Who is signed in | `GET /api/v1/me`: the person, company, role, navigation, standing, counts, the company's time zone | the shell (section 3) |
+| Lists | `?page=&per_page=` (at most 100) with `total`; a cursor (`?after=`) only for endless feeds: activity, the audit log, positions | numbered pages; **Older** on the feeds (`docs/design.md`, section 5) |
+| IDs | UUIDs; a shipment also by its tracking number | |
+| Times and money | RFC 3339 in UTC, the company's time zone in `me`; whole santim, as integers | `lib/format` (section 10) |
+| Enums | open | a value this build doesn't know shows with its label, never as an error |
+| Creating | `Idempotency-Key`, kept 24 hours: a replay gets the first response, and the same key with another body `422` `idempotency_key_reused` | made when the form renders (section 5) |
+| Editing | the record's `version` as its `ETag`; `If-Match` checked when sent; a mismatch is `412` `version_mismatch` with the current record | the conflict view |
+| Every answer | `X-Request-Id`; `429` with `Retry-After` when a limit is reached | the error pages (section 4) |
+
 ---
 
-## 7. Live updates
+## 8. Live updates
 
-Today's dashboard refetches marked parts of a page when a WebSocket
-message says something changed (`data-live-region`, `static/app.js`).
-This app does the same with React:
+`LiveProvider`, in the `/app` layout, opens `wss://app.kiflet.et/ws`. The
+backend serves the live socket at `/ws` as well as today's `/app/live`,
+with the same checks, from W3 (its migration, phase 4), so Caddy can send
+`/app/*` here and `/ws` there. It runs in the backend's `web` role until
+the Go pages are gone, then in a `realtime` role of its own (its phase
+5).
 
-- `LiveProvider` (client component, in the dashboard layout) opens
-  `wss://app.kiflet.et/ws`, reconnects with backoff, and shows the "Live"
-  dot in the shell.
-- Messages name what changed: `{ "type": "shipment", "id": "…" }`,
-  `{ "type": "alerts" }`, `{ "type": "position", "driver_id", "lat",
-  "lng", "at", … }`.
-- Components subscribe by type. A shipment message invalidates the
-  matching TanStack Query keys (or calls `router.refresh()` on server-
-  rendered pages); position messages move markers on the map without a
+Messages are one JSON document per frame, `{ "type", "data" }`, from the
+server only, described in `api/asyncapi/live.yaml`. A message names what
+changed (a shipment, the alerts, a position) and its IDs, goes only to
+the roles that may receive it, and carries nothing its reader couldn't
+read anyway; positions come coalesced, one message per company every 5 s
+(the backend's architecture, sections 8 and 15; its migration, phase 1,
+step 10). This app treats each message as "fetch these keys again",
+except positions, which move markers. Today's messages, and what this app
+does with each (`live.yaml` fixes their final shapes):
+
+| `type` | `data` | What this app does |
+|---|---|---|
+| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the overview and the fleet map after 1 s, once for a burst |
+| `location` | `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the marker in the map store; the driver's "last seen" |
+| `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
+| `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only (the backend's phase 1, step 10; today every staff member's socket gets them) |
+
+- **What is in use waits** (`useLiveHold`): while a part of the page has a
+  focused field, a menu or dialog opened from it, or selected rows, the
+  invalidations of its keys queue, and run 5 s after it is free.
+- **Reconnecting:** backoff from 1 s to 30 s, with jitter; on reconnect,
+  every query on screen is fetched again, since the socket doesn't replay
+  what was missed. The shell's indicator shows the state.
+- **Without WebSockets** (a proxy that blocks them), after three failed
+  attempts in a row the live queries poll every 30 s until the socket
+  connects.
+- **A hidden tab** keeps its socket (critical alerts need it); its queries
+  refetch when it comes back after a minute or more.
+- **Best effort:** whatever the socket did, a page is right after its next
   fetch.
-- Live updates are best effort: a page that missed messages catches up on
-  its next fetch, and refetches when the tab becomes visible again.
 
 ---
 
-## 8. Maps
+## 9. Maps
 
-One `Map` client component on MapLibre GL, used by:
+One `Map` client component on MapLibre GL JS, loaded with `next/dynamic`
+only where a map shows. It uses MapLibre's CSP build, with its worker
+served from this app's static files.
 
 | Map | Where | Draws |
 |---|---|---|
-| Fleet | overview | drivers at their last position (online, quiet, offline), destinations of active loads, a straight line from pickup; picking a load fetches `GET /api/web/shipments/{id}/trail` and draws the road taken, gaps dashed |
-| Shipment | a shipment's page | pickup, destination with its tolerance circle, the trail with gaps dashed and their length, the truck, the delivery point |
-| Driver | a driver's page | last position, moved live |
-| Tracking | public tracking page | rough position only (privacy, as today), destination; no trail |
-| Pin picker | booking form | a dropped pin for an address the town list doesn't know |
+| Fleet | overview | drivers at their last position (online, quiet, offline), a ring for loads late or with a problem, dashed lines from origin to destination; a driver's routes on selection |
+| Shipment | a shipment's page | pickup; drop-off with its tolerance circle; the newest 2,000 positions, gaps over 20 minutes dashed with their length; the truck; where the delivery was recorded |
+| Driver | a driver's page | the last position, moving live |
+| Tracking | public tracking page | the rough position and the destination, no trail; loaded when scrolled into view, and only on a tap when the phone asks to save data |
+| Pin picker | booking form | a dropped pin for the drop-off |
 
-Colours come from the theme tokens (routes and the truck in `info`,
-drop-off in `bad`, delivery in `good`, start in `muted`); in Night the
-raster tiles are darkened with the same filter as today
-(`invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85)`). The
-tile URL and credit come from the API's config, as the Go app's do.
-
----
-
-## 9. Languages
-
-- next-intl with `messages/en.json` and `messages/am.json`. A test checks
-  that both files have the same keys, as `internal/text`'s test does in the
-  backend today.
-- **Public pages** (tracking, confirmation, sign-in for drivers and
-  customers) are in both languages from the first release, as now. Their
-  words come from the backend's `internal/text/en.go` and `am.go`
-  (`track.*`, `confirm.*` and so on), copied into the message files with
-  the same keys.
-- **The dashboard** is English until a native speaker has reviewed the
-  Amharic (the backend's ROADMAP, item W1). The language switch in
-  settings waits for it.
-- The SMS and email texts stay in the backend; this app only previews them
-  through the API (the SMS preview in Settings).
+- **Tiles:** the platform's own vector tiles at `tiles.kiflet.et`: an
+  extract of Ethiopia and the Djibouti corridor in Protomaps' PMTiles
+  format, rebuilt monthly from OpenStreetMap, kept in Garage, served by
+  go-pmtiles as `z/x/y` tiles and cached a day by browsers (the backend's
+  architecture, section 13). The Desk and Night styles are built from
+  `@kiflet/tokens`, so the maps follow the theme without a filter. The
+  driver app uses the same tiles and styles.
+- **When:** the backend's phase 5 has them ready before wave 5. The maps
+  of earlier waves (the tracking page in wave 1, a driver's page in wave
+  4) either wait for them or, until then, use the tiles the Go pages use
+  today (`MAP_TILE_URL`, OpenStreetMap's) as a raster source in the same
+  style, dimmed in Night as today's `--map-tiles` filter does; W0 decides
+  (`docs/migration.md`, section 3). OpenStreetMap's own servers are not
+  for production apps, so that lasts only until the platform's tiles are
+  up.
+- **Satellite** (AC-028.7): `MAP_SATELLITE_URL`, offered only when the
+  backend sets a source whose licence covers this use (`docs/design.md`,
+  section 20).
+- **Without WebGL,** the map says so; the same information is in the lists
+  beside it.
 
 ---
 
-## 10. The design system
+## 10. Languages and formatting
 
-The look is the "Desk" design (light) and "Night" (dark), made on the Claude
-Design canvas and built in the Go app's `internal/web/static/app.css`. Its
-tokens become CSS variables in `app/globals.css` and Tailwind theme colours
-with the same names, so the two apps can be compared side by side during the
-migration.
+- **next-intl,** with `messages/en.json` and `messages/am.json`; a test
+  checks they have the same keys.
+- **Customer pages** are in both languages. The language is the first of
+  `?lang=`, the `lang` cookie, the company's language, the browser's, and
+  English, as today. The switch sets the `lang` cookie with today's name
+  and lifetime (a year).
+- **Words for codes** (statuses, reasons, moves, alert types, roles,
+  invoice and payment states) come with the API's data as `{ "code",
+  "label" }`, in the reader's language and for the reader's audience, from
+  the backend's one catalogue in `internal/platform/text` (its migration,
+  phase 1, step 9). This app keeps no list of them, and shows a code it
+  doesn't know by its label (`docs/design.md`, section 15). The public
+  pages' calls ask for the customer's language with `?lang=`; the
+  dashboard's send `Accept-Language`.
+- **The dashboard** is in English until the Amharic is reviewed (the
+  backend's ROADMAP, "Toward the first paying customer", item 3; its
+  first audit's W1). Then the words for codes come in Amharic from the
+  same catalogue, and the dashboard's own words from `messages/am.json`.
+- **Text messages and e-mails** stay in the backend; Settings previews them
+  through the API.
+- **`lib/format`:** dates and times in the company's time zone, relative
+  times (rendered exact on the server and made relative in the browser),
+  money from santim, distances, weights, phone numbers. If the review asks
+  for the Ethiopian calendar, it is added here (`Intl`'s `ethiopic`
+  calendar).
+
+---
+
+## 11. The design system and `@kiflet/tokens`
+
+The look is "Desk" (light) and "Night" (dark), built today in the Go app's
+`internal/web/static/app.css`.
+
+- **`packages/tokens`,** in this repository's pnpm workspace, is published
+  to GitHub Packages as `@kiflet/tokens`. Its sources are design-token
+  JSON (colours for each theme, status colours, type, spacing, radii);
+  Style Dictionary builds:
+  - `tokens.css`: CSS variables, with the `prefers-color-scheme` and
+    `[data-theme]` blocks;
+  - `theme.css`: Tailwind's `@theme`;
+  - `index.ts`: a typed object for React Native (the driver app);
+  - the map's colours (markers, trails, status rings) and the Desk and
+    Night map styles for the platform's vector tiles (section 9).
+- **The starting values** are today's `static/app.css` at the commit the
+  work starts from. From then on the package is the source; the Go CSS
+  keeps its copy, changed only for fixes, until its pages are gone.
+- **A contrast test** in the package checks every text colour on every
+  surface at 4.5:1 or more and every control at 3:1, in both themes, so
+  both apps inherit it.
 
 ### Base tokens
 
@@ -284,121 +510,221 @@ migration.
 | `--sidebar-text` | `#d9d6ce` | `#c9c8c3` |
 | `--sidebar-mark` / `--sidebar-mark-text` | `#f3f2ee` / `#1c1b18` | `#ededeb` / `#131312` |
 
-Copy them from the backend's `static/app.css` at the commit the migration
-starts from rather than from this table, in case they changed since.
+Copy them from `static/app.css` rather than from this table, in case they
+changed. It also has `--accent-text`, `--sidebar-strong`, `--sidebar-hover`,
+`--sidebar-line` and the map tiles' Night filter.
 
-### Derived tokens (both themes)
+### Derived tokens
 
-- Soft tints: `--good-soft`, `--warn-soft`, `--bad-soft`, `--info-soft` are
-  10% of the colour over `--surface` (`color-mix`).
-- `--ring`: 50% of `--focus`.
-- Status badges, background and text: pending (transparent, muted),
-  assigned (surface-2, text), in transit (info-soft, info), delayed
-  (warn-soft, warn), arrived and delivered (good-soft, good), issue
-  (bad-soft, bad), cancelled (surface-2, muted, struck through).
-- Radius 12px (cards), 6px (controls); shadows `--shadow-xs`, `--shadow`,
-  `--shadow-pop`.
-
-Night's every text colour is at least 4.5:1 on every surface (WCAG AA). A
-test in this repository checks the pairs with the same formula.
+- **Soft tints:** `--good-soft`, `--warn-soft`, `--bad-soft`, `--info-soft`,
+  10% of the colour over `--surface`.
+- **`--ring`:** 50% of `--focus`.
+- **Status,** a background, text and border for each code: pending
+  (transparent, muted), assigned (surface-2, text), in transit
+  (info-soft, info), delayed (warn-soft, warn), arrived and delivered
+  (good-soft, good), issue (bad-soft, bad), cancelled (surface-2, muted,
+  struck through). The maps and the driver app use the same.
+- **Shape:** radius 12 px (cards), 6 px (controls); shadows `--shadow-xs`,
+  `--shadow`, `--shadow-pop`; the sidebar 256 px, the top bar 56 px.
 
 ### Type and icons
 
-Geist (100–900, variable) and Geist Mono for tracking numbers, plates and
-codes; Noto Sans Ethiopic for Amharic; 14px base in the dashboard, 15px on
-public pages. lucide icons, the same names as the Go app's
-`internal/web/icons.go`.
+Geist (variable) and Geist Mono for tracking numbers, plates and codes;
+Noto Sans Ethiopic, subset, loaded by `unicode-range` only when a page has
+Ethiopic text; 14 px base on the dashboard, 16 px on public pages. lucide
+icons, the names of the backend's `internal/web/icons.go`.
 
 ### Components to build first
 
-The shell (sidebar with company and user, top bar with breadcrumbs, search
-and the alert bell), cards, KPI tiles (rows of 4, 5 and 6 that wrap at 1100
-and 640px), badges with status colours, buttons (primary, ghost, danger,
-small), inputs, selects, segmented controls, switches, tables with sorting
-and selection, tabs with counts, toasts, empty states, dialogs, the
-progress bar, the timeline (activity), and the map.
+The shell (sidebar, top bar, breadcrumbs, search, bell, live indicator,
+banners), cards, figures (rows of 4, 5 and 6 that wrap at 1100 and
+600 px), status badges, buttons (primary, ghost, danger, small), inputs,
+selects, comboboxes (towns by any name), segmented controls, switches,
+tables with sorting, column choice and selection, tabs with counts,
+toasts, empty states, dialogs, the fill bar, the timeline, the map. A page
+at `/dev/components` (development builds only) shows each in both themes.
 
 ---
 
-## 11. Security
+## 12. Security
 
-- **CSP** with a nonce per request, set in `middleware.ts`:
-  `script-src 'self' 'nonce-…' 'strict-dynamic'`, no `unsafe-inline` for
-  scripts, `connect-src 'self'` plus the tile server, `img-src 'self'
-  data: blob:` plus the tiles, `frame-ancestors 'none'`. As strict as the
-  Go app's `script-src 'self'`.
-- Other headers as today: HSTS, `X-Content-Type-Options`,
-  `Referrer-Policy: strict-origin-when-cross-origin`, a narrow
-  `Permissions-Policy`.
-- No secrets in client bundles: only `NEXT_PUBLIC_*` reach the browser,
-  and none of them is a secret.
-- Nothing from the API is rendered as HTML (`dangerouslySetInnerHTML` is
-  banned by lint), except the SMS preview, which the API returns as text.
-- Uploads (shipment documents, CSV imports) go to presigned URLs from the
-  API or through the API; this app never stores files.
+- **CSP,** with a nonce per request, set in `middleware.ts`:
+
+  ```
+  default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic';
+  style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:
+  https://files.kiflet.et; font-src 'self';
+  connect-src 'self' wss://app.kiflet.et https://tiles.kiflet.et <a satellite source, if any>;
+  worker-src 'self'; frame-ancestors 'none'; base-uri 'self';
+  object-src 'none'; form-action 'self' <the payment providers' checkout origins>
+  ```
+
+  As strict for scripts as the Go app's `script-src 'self'`. A nonce
+  makes every page rendered per request, which these pages are anyway.
+  `form-action` names the providers' checkouts because paying an invoice
+  is a form that ends at the provider, as today. MapLibre fetches its
+  tiles, so the map's hosts are in `connect-src`; until `tiles.kiflet.et`
+  is up, the host of the tiles in use takes its place (section 9).
+- **Cross-site requests:** the backend's cross-origin check, with no
+  tokens (section 6).
+- **Other headers as today:** HSTS, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options:
+  DENY`, `Permissions-Policy` allowing only geolocation (the pin picker's
+  "use my location").
+- **No secrets in the browser:** only `NEXT_PUBLIC_*` reach it, and none
+  is a secret; server modules import `server-only`.
+- **No HTML from data:** `dangerouslySetInnerHTML` is refused by lint.
+- **Files** go to the backend, which checks their type and size and stores
+  them; media come back from the backend, or a short-lived link to
+  storage, with the backend's sandboxing headers.
+- **Supply chain:** pnpm with a frozen lockfile; `minimumReleaseAge` (a new
+  version waits a week); install scripts only for listed packages
+  (`onlyBuiltDependencies`); Dependabot; `pnpm audit` in CI.
+- **Limits** stay in the backend; this app forwards the client's address
+  (section 6).
 
 ---
 
-## 12. Performance
+## 13. Performance
 
-| Page | Budget on a mid-range phone over 3G |
+| Page | Budget, on a mid-range Android phone over a slow 3G profile |
 |---|---|
-| Public tracking and confirmation | under 100 KB of JavaScript, largest content shown within 2.5 s |
-| Sign-in | under 100 KB of JavaScript |
-| Dashboard pages | under 250 KB of JavaScript on first load, the map loaded only where shown |
+| Tracking, confirmation | 130 KB of JavaScript (gzipped) at most, React and Next.js's runtime being about 100 KB of it; the main content within 2.5 s; everything but the map works without JavaScript |
+| Sign-in, sign-up | 130 KB |
+| Dashboard pages | 300 KB on first load, the map's code (about 250 KB) loaded only where a map shows; the first view within 3 s (AC-027.6) |
 
-Checked in CI with Lighthouse CI on the public pages and bundle-size limits
-on the rest.
+- **A page's server time** is the slowest of its API calls, made in
+  parallel, plus rendering; the shell streams first.
+- **Checked in CI:** Lighthouse CI on the public pages, a JavaScript limit
+  per route on the rest.
+- **The fallback** if the public pages can't meet their budget with React:
+  route handlers that return plain HTML for tracking and confirmation,
+  with a small script for the map. Wave 1 decides (`docs/migration.md`).
 
 ---
 
-## 13. Testing
+## 14. Observability
+
+- **Traces:** OpenTelemetry's Node SDK; a span for each request and each
+  API call, with `traceparent` sent on, so one trace runs from this
+  server through the backend (the backend's architecture, section 14),
+  exported to the OpenTelemetry collector on the backend's monitoring
+  server (its migration, phase 5, step 7). Until it exists, traces are
+  off.
+- **Logs:** JSON to stdout, with the request ID, without personal data;
+  collected into Loki with the backend's.
+- **Browser errors:** the Sentry SDK, sending to Sentry or to GlitchTip
+  (decided with the driver app in W0). Neither is in the backend's
+  monitoring, so GlitchTip would be a new service in its `deployments/`.
+  Names, phone numbers, e-mails and
+  addresses removed before sending; source maps uploaded at build, never
+  served.
+- **Web Vitals** from a sample of browsers to `POST /web-vitals`, recorded
+  as metrics by route pattern.
+- **No third-party analytics.**
+- **Metric labels** are route patterns and other short fixed lists, never
+  a company, person or shipment.
+
+---
+
+## 15. Testing
 
 | Kind | Tool | What |
 |---|---|---|
-| Unit | Vitest, Testing Library | components, formatting, the API error mapping, the token contrast test, the en/am key test |
-| End to end | Playwright | the web sections of Kiflet/backend's `docs/E2E_TEST_GUIDE.md`: sign-up, booking, assigning, the overview, a shipment's page, alerts, settings, billing, the operator; public tracking and confirmation on a phone viewport; both themes |
+| Unit | Vitest, Testing Library | components; `lib/format`; the error mapping; passing on `Set-Cookie` (against the backend's real header); the live hold; the en/am keys |
+| Tokens | Vitest in `packages/tokens` | contrast in both themes; every token defined in both |
+| End to end | Playwright | each page's steps from the backend's `docs/E2E_TEST_GUIDE.md`, for each role that can open it; read-only standing; a person moving between a Go page and a page here (one session, links both ways, signing out from either) |
 | Accessibility | axe in Playwright | no serious violations on any page |
-| Visual | Playwright screenshots | the shell, a shipment's page and the overview in both themes |
+| Visual | Playwright screenshots | the shell, the overview and a shipment's page in both themes and at phone width |
+| Performance | Lighthouse CI, per-route JavaScript limits | section 13 |
 
-Playwright runs against the backend started from Kiflet/backend's compose
-files at a pinned image tag, with the demo data (`seed`).
-
----
-
-## 14. Build and deployment
-
-- `next build` with `output: "standalone"`, in a small Node image
-  (`ghcr.io/kiflet/web`), built by CI on every push to `main` and tagged
-  with the commit.
-- Settings: `API_INTERNAL_URL` (the backend's address on the private
-  network), `PUBLIC_URL`, `NEXT_PUBLIC_DEV_PAYMENTS`, the OpenTelemetry
-  endpoint. No secrets.
-- Deployed by Kiflet/backend's `deployments/` compose files, two or more
-  replicas behind Caddy, with a health check (`/api/health` in this app,
-  which returns 200 when the server is up).
-- Static assets are served with long cache lifetimes (their names carry a
-  hash); pages with `no-store` where they show per-user data.
+Playwright runs against a published backend image
+(`ghcr.io/kiflet/backend` at a pinned tag, with `ghcr.io/kiflet/sandbox`
+for the providers), started by the compose file the backend publishes for
+the clients' tests, with the demo data (its migration, phase 0, step 4).
+That is this side of the contract test: the backend validates every
+response its own API tests receive against the specification, and these
+tests see what the pages do with them.
 
 ---
 
-## 15. Repository layout
+## 16. Build and deployment
+
+- `next build` with `output: "standalone"`, in a slim Node LTS image run
+  as a non-root user (`ghcr.io/kiflet/web`), built by CI on every push to
+  `main` and tagged with the commit.
+- **Settings:** `API_INTERNAL_URL`; `APP_URL` and `PUBLIC_PAGES_URL` (the
+  two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
+  every replica); `MAP_TILES_URL` (`https://tiles.kiflet.et`, or today's
+  tiles until it is up) and a satellite source, if any (section 9);
+  `OTEL_EXPORTER_OTLP_ENDPOINT`; the Sentry DSN;
+  `NEXT_PUBLIC_DEV_PAYMENTS`.
+- **Deployed** by Kiflet/backend's `deployments/` compose files: two or more
+  replicas behind Caddy, restarted one at a time; one image per release, so
+  every replica serves the same assets and server actions; a health check
+  on `GET /healthz`, called only by the container runtime.
+- **Caddy** sends `/_next/*` here on both hosts from the first
+  deployment, then each wave's pages as they move (`docs/migration.md`,
+  section 1).
+- **Caching:** `/_next/static/*` for a year (the names carry a hash);
+  pages `no-store`.
+
+---
+
+## 17. Repository layout
 
 ```
 app/                    routes (section 3)
 components/
   ui/                   shadcn/ui components, restyled to Desk and Night
-  shell/                sidebar, top bar, breadcrumbs, search, bell
-  map/                  the MapLibre map and its layers
-  live/                 LiveProvider and hooks
-  shipments/ drivers/ vehicles/ alerts/ …   feature components
+  shell/                sidebar, top bar, banners, search, bell, live indicator
+  map/                  the MapLibre map, its layers and store
+  live/                 LiveProvider, useLiveHold, what each message invalidates
+  shipments/ drivers/ vehicles/ alerts/ billing/ …   feature components
 lib/
-  api/                  server and browser clients over @kiflet/api, ApiError
-  i18n/                 next-intl setup
-  format/               dates, distances, money (ETB), phone numbers
+  api/                  server.ts, browser.ts, cookies.ts, errors.ts
+  format/               dates, money, distances, weights, phone numbers
+  i18n/                 next-intl, the public pages' choice of language
+  query/                query keys, prefetch and hand-over
 messages/               en.json, am.json
-styles/ or app/globals.css   the tokens
-public/                 fonts, icons, images
+packages/
+  tokens/               @kiflet/tokens: sources, build, contrast test, map styles
+public/                 fonts, icons
 tests/                  Playwright
-docs/                   this file, migration.md
+docs/                   architecture.md, design.md, migration.md
+middleware.ts
 ```
+
+---
+
+## 18. What this needs from the backend
+
+### In the backend's plan
+
+What this app relies on, where the backend's `docs/migration.md` and
+`docs/architecture.md` have it, and when this app needs it.
+
+| Change in Kiflet/backend | Where in its plan | Needed by (`docs/migration.md`) |
+|---|---|---|
+| Images published to `ghcr.io/kiflet/backend` and `ghcr.io/kiflet/sandbox`, and a compose file that starts a given tag with the demo data, for the clients' CI | phase 0, step 4 (audit G2) | W1 |
+| `app.kiflet.et`, the public pages' address, `files.kiflet.et` and `tiles.kiflet.et`; links already sent redirecting | phase 0, step 3; "Still to decide", 3 | W1: the Go app served on them before any page moves |
+| One catalogue of the words for codes, for the office, customers and drivers, in English and Amharic | phase 1, step 9 (audit D8) | wave 1 |
+| A `version` on every record people edit, and `idempotency_keys` | phase 1, steps 7 and 8 (audit D7) | wave 2, the first forms |
+| Live messages only to the roles that may receive them | phase 1, step 10 (audit P1) | W3 |
+| `api/openapi/v1.yaml`, each operation tagged `app`, `public` or `driver`; `@kiflet/api` published with every change merged to `main`; oasdiff in CI | phase 2, steps 1 and 2 (audit A1) | W1 for the package, wave 1 for its operations |
+| The conventions of section 7: errors, `{ code, label }`, `actions` and `disabled_reason`, numbered pages, `Idempotency-Key`, `ETag` and `If-Match`, `X-Request-Id`, `429` | phase 2, step 4; architecture, section 11 | wave 1 |
+| The cross-origin check on every request the cookie authenticates, in place of today's exemption for all of `/api/` | phase 2, step 5 (audit A2) | wave 1 |
+| Each wave's operations, a wave ahead (the page inventory) | phase 4, its table | each wave |
+| `POST` and `DELETE /api/v1/session` (the cookie both apps read); sign-up, resets and e-mail confirmation; `GET /api/v1/me`; the socket at `/ws` beside `/app/live`, with `api/asyncapi/live.yaml` | phase 4, "W3 and 2" | W3 and wave 2 |
+| Caddy moving each wave's pages in one pull request; one session for both apps; a Go page deleted a week after it moves, once its flows are tested through the API | phase 4, steps 1 to 3; section 8 | each wave |
+| Map tiles at `tiles.kiflet.et`, with the Desk and Night styles | phase 5, step 6 | wave 5 |
+| An OpenTelemetry collector on the monitoring server | phase 5, step 7 | traces, optional until then |
+
+### Asked for, not yet in the backend's plan
+
+| Change in Kiflet/backend | Why | Needed by |
+|---|---|---|
+| Client addresses taken from this app's `X-Forwarded-For`, this app trusted as a proxy as Caddy is | every person would otherwise share this server's address, and its sign-in limit | wave 1 |
+| The maps of waves 1 and 4 before `tiles.kiflet.et`: the tiles sooner, or the Go pages' tiles allowed until then | the tracking page and a driver's page have maps (section 9) | wave 1 |
+| A satellite source whose licence covers this use, or none (AC-028.7) | the shipment map's satellite view; today's default imagery (`MAP_SATELLITE_URL`) | wave 5 |
+| GlitchTip as a service in `deployments/`, if W0 chooses it over Sentry's | browser error reports (section 14) | W1, optional until then |

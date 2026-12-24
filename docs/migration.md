@@ -6,259 +6,443 @@ a day when the product is down or half-built.
 
 It is the web part of the whole plan,
 [Kiflet/backend `docs/migration.md`](https://github.com/Kiflet/backend/blob/main/docs/migration.md),
-where it is phase 4. `docs/architecture.md` describes what is being built.
+which goes backend first: the data and the flows (its phase 1), one API
+and its contract (phase 2), the driver's part with Kiflet/mobile (phase
+3), then the web's (phase 4), built a wave ahead of the waves here.
+`docs/architecture.md` describes what is being built and
+`docs/design.md` what each page shows.
 
 Contents:
 
 1. [How the switch works](#1-how-the-switch-works)
-2. [What this repository needs from the backend first](#2-what-this-repository-needs-from-the-backend-first)
-3. [Step 1: the empty app](#step-1-the-empty-app)
-4. [Step 2: the design system](#step-2-the-design-system)
-5. [Step 3: the shell and sessions](#step-3-the-shell-and-sessions)
-6. [Step 4: pages, in waves](#step-4-pages-in-waves)
-7. [The page inventory](#the-page-inventory)
-8. [Parity: when a page is done](#parity-when-a-page-is-done)
-9. [Words: moving the text](#words-moving-the-text)
-10. [Rolling back](#rolling-back)
-11. [Risks](#risks)
-12. [Done](#done)
+2. [Order, timing and the freeze](#2-order-timing-and-the-freeze)
+3. [W0: decisions](#3-w0-decisions)
+4. [W1: the empty app](#4-w1-the-empty-app)
+5. [W2: the design system and `@kiflet/tokens`](#5-w2-the-design-system-and-kiflettokens)
+6. [W3: the shell, sessions and live updates](#6-w3-the-shell-sessions-and-live-updates)
+7. [The waves](#7-the-waves)
+8. [The page inventory](#8-the-page-inventory)
+9. [Parity: when a page is done](#9-parity-when-a-page-is-done)
+10. [Words: moving the text](#10-words-moving-the-text)
+11. [Rolling back](#11-rolling-back)
+12. [Risks](#12-risks)
+13. [Done](#13-done)
 
 ---
 
 ## 1. How the switch works
 
-Caddy (in Kiflet/backend's `deployments/`) decides, path by path, which app
-answers. At the start every path goes to the Go app. When a page here
-reaches parity, its paths move to this app in Caddy's config, and the Go
-template is deleted a week later if nothing regressed.
+Caddy (in Kiflet/backend's `deployments/`) decides, path by path, which
+app answers. At the start every page goes to the Go app. When a wave's
+pages here reach parity, their paths move to this app in Caddy's
+configuration, in one pull request to Kiflet/backend; each Go template
+is deleted a week later if nothing regressed, once the flows its tests
+covered are tested through the API.
 
 ```mermaid
 flowchart LR
   B[Browser] --> C{Caddy}
-  C -- "/api/*, /ws" --> GO_API["backend api, realtime"]
-  C -- "paths already moved:<br/>/track/*, /c/*, /login…" --> NX["Next.js (this repository)"]
-  C -- "every other path,<br/>until it moves" --> GO_HTML["backend, server-rendered pages"]
-  NX -- "/api/web/*" --> GO_API
+  C -- "/api/*, /ws" --> GO_API["backend: the API, the live socket"]
+  C -- "/app/live, /app/api/*, and Go's<br/>JSON and file routes still in use" --> GO_HTML
+  C -- "/_next/*, and pages already moved:<br/>/track/*, /c/*, /login…" --> NX["Next.js (this repository)"]
+  C -- "every other path, until it moves" --> GO_HTML["backend: server-rendered pages"]
+  NX -- "/api/v1/* on the private network" --> GO_API
 ```
 
-Both apps read the same session cookie (the backend sets it on the shared
-host), so a user moves between an old page and a new one without signing
-in again. Links between them are plain links.
+- **Both apps read the same cookie** (`session`, set by the backend for the
+  host), so a person moves between an old page and a new one without
+  signing in again. Links between them are plain links. A test in the
+  backend checks it (its phase 4, step 2).
+- **The hosts** come before any page moves (W1): the dashboard on
+  `app.kiflet.et` and the public pages on `track.kiflet.et` or
+  `kiflet.et/track` (still to decide), each served by the Go app at
+  first. Today's addresses redirect to them, so links already sent by SMS
+  and e-mail keep working.
+- **`/_next/*`** goes here from W1, so this app's assets never reach the Go
+  app.
+- **A page moves by its own paths, never by a prefix.** Caddy's matchers
+  name each moved page's paths (`path_regexp` where an ID is in the
+  path), most specific first, so a Go route that a Go page still calls
+  stays with Go. Before each move, the remaining templates and
+  `static/*.js` are searched for the paths it would take. Known today:
+
+  | Go route | Called by | Needed on Go until |
+  |---|---|---|
+  | `/app/live`, `/app/api/badge` | every Go company page (`layouts/app.html`, `static/app.js`) | the last company page moves (wave 7) |
+  | `/app/api/map`, `/app/shipments/{id}/trail` | the overview's map (`static/map.js`) | the overview moves (wave 6) |
+  | `/app/alerts/{id}/ack` | the alert list, on the overview and the alerts page | both have moved (wave 7) |
+  | `/app/shipments/estimate` | the booking form (`static/app.js`) | the booking form moves (wave 5) |
+  | `/app/shipments/{id}/media/{n}`, `…/pods/{pod}/media/{n}`, `…/documents/{doc}`, `…/locations.csv` | the shipment page | the shipment page moves (wave 5) |
+  | `/app/shipments/import/template.csv` | the import page | the import page moves (wave 5) |
+
+  A moved page calls `/api/v1/*` for the same things, so each of these
+  routes goes when the last Go page that calls it is deleted.
+
+- **The live socket** is `/app/live` for Go pages and `/ws` for these: the
+  backend serves both, with the same checks, from W3
+  (`docs/architecture.md`, section 8).
 
 ---
 
-## 2. What this repository needs from the backend first
+## 2. Order, timing and the freeze
 
-Kiflet/backend's migration phases 1 and 3 must deliver, before the pages
-that depend on them:
+- **The backend goes first** (its `docs/migration.md`, sections 1 and 9):
+  the data and the flows (phase 1) and one API with its contract (phase
+  2) come before any client needs them.
+- **Then the driver app** (Kiflet/mobile's `docs/migration.md`):
+  recording with the screen off is the pilot's need, so the backend's
+  phase 3 builds the driver's operations before its phase 4 builds the
+  web's. These pages re-platform pages that work, and the pilot runs on
+  the Go dashboard.
+- **W0 to W2 run alongside the backend's phase 1.** They need only its
+  published images, and W2's `@kiflet/tokens` is the driver app's colours
+  as well.
+- **The waves start** when the backend's phase 4 has wave 1's operations
+  in `@kiflet/api`; the backend then builds each wave's operations a wave
+  ahead of this repository. With one backend developer, phase 4 follows
+  phase 3, which leaves a gap after W2; with a second, they run side by
+  side (its section 11, "Who builds what").
+- **The Go pages have been frozen since 2026-11-19:** fixes, and only
+  what the pilot needs. A new dashboard feature is an operation of the
+  API, shown here. The freeze is the migration's cost, so the waves run
+  without pauses once started.
 
-- **`@kiflet/api`** published to GitHub Packages with the web API's types
-  and client (backend phase 0, contracts tooling).
-- **Sessions over the API:** `POST /api/web/session`, `DELETE
-  /api/web/session`, `GET /api/web/me`, CSRF by header (backend phase 3,
-  step 3).
-- **The endpoints each page reads and writes**, listed per page in the
-  inventory below. The backend builds them in the order of the waves here.
-- **`/ws`** with the live message types in `docs/architecture.md`
-  section 7.
+```mermaid
+flowchart LR
+  B0["backend<br/>phases 0–2"] --> B3["backend phase 3<br/>the driver API"] --> B4["backend phase 4<br/>a wave ahead"]
+  W0["W0<br/>decisions"] --> W1["W1<br/>empty app"] --> W2["W2<br/>tokens,<br/>components"]
+  W2 --> V1["wave 1<br/>tracking,<br/>confirmation"]
+  B4 -. "wave 1's operations" .-> V1
+  V1 --> G1{"performance<br/>gate"}
+  G1 --> W3["W3 with wave 2<br/>shell, sessions,<br/>live, sign-in"]
+  W3 --> G2{"session<br/>gate"}
+  G2 --> V3["waves 3–9"]
+```
 
-Until an endpoint exists, the page that needs it waits; nothing here calls
-the Go app's HTML routes or scrapes them.
-
----
-
-## Step 1: the empty app
-
-1. `pnpm create next-app` with TypeScript, App Router, ESLint, Tailwind,
-   `src/` off; Prettier; `strict` in `tsconfig.json`; path alias `@/`.
-2. Add shadcn/ui (new-york), lucide-react, next-intl, TanStack Query and
-   Table, React Hook Form, Zod, MapLibre GL, `@kiflet/api` (with an
-   `.npmrc` for GitHub Packages).
-3. `Dockerfile` (standalone output, non-root user, health check) and
-   `compose.yml` for running it against a local backend.
-4. CI (`.github/workflows/ci.yml`): install with a frozen lockfile, lint,
-   type-check, unit tests, build, Playwright against the backend's
-   compose files with the demo data, push the image to `ghcr.io/kiflet/web`
-   on `main`. Dependabot for npm and Actions.
-5. `middleware.ts` with the CSP and security headers; `app/api/health`.
-
-Done when: the image builds in CI and serves an empty page with the
-headers in place.
-
-## Step 2: the design system
-
-1. Copy the token block from the backend's `internal/web/static/app.css`
-   (`:root`, the dark-mode media query and `[data-theme]` blocks, the
-   derived block) into `app/globals.css`; map each token to a Tailwind
-   colour of the same name.
-2. Self-host Geist, Geist Mono and Noto Sans Ethiopic; set the base sizes
-   (14px dashboard, 15px public).
-3. Restyle the shadcn/ui components to the tokens; build the components in
-   `docs/architecture.md` section 10, with a `/dev/components` page that
-   shows each in both themes (built only in development).
-4. A test for contrast: every text token on every surface in both themes
-   at 4.5:1 or more.
-5. Compare with the Go app's pages side by side (the backend's
-   `make run`, the demo data) in both themes and at phone width.
-
-Done when: the component page matches today's pages in both themes.
-
-## Step 3: the shell and sessions
-
-1. Sign-in page and server action (`POST /api/web/session`), sign-out.
-2. The dashboard layout: sidebar by role (from `GET /api/web/me`), the
-   company and user, the top bar with breadcrumbs, the search box, the
-   alert bell with its count, the "Drivers open the app at" box, the
-   footer; the operator layout.
-3. Theme (system, light, dark) and the user's choice stored through the
-   API; language (English only on the dashboard for now).
-4. `LiveProvider` and the "Live" indicator.
-5. Error, not-found and sign-in-required pages.
-
-Done when: a user can sign in here, see the shell with their own sidebar,
-and click through to pages still served by the Go app and back.
-
-## Step 4: pages, in waves
-
-Each wave is a set of pages that share endpoints and components. Within a
-wave, a page moves in Caddy as soon as it passes the parity checks.
-
-| Wave | Pages | Why in this order |
+| Milestone | Length (one developer) | Ends with |
 |---|---|---|
-| 1 | Public tracking, phone look-up, delivery confirmation | read-only, the most visited, proves SSR, both languages and the phone budget |
-| 2 | Sign-in, sign-up and its code, forgot and reset password, verify email | needed before any dashboard page can be the entry point |
-| 3 | Reports, audit log, help and tickets, account and password | mostly reading; few actions |
-| 4 | Drivers, vehicles, team (lists, pages, forms, papers) | forms and lists, without the map or live parts |
-| 5 | Shipments: list, booking, CSV import, a shipment's page with its tabs, edit, waybill | the core; the shipment page's map and live updates |
-| 6 | Overview: KPIs, fleet map, needs attention, the board, recent activity | depends on the map and live parts built in wave 5 |
-| 7 | Alerts and rules, who gets alerts, settings, API keys, webhooks, SMS log, billing, invoices, payments, broadcast message | the remaining company pages |
-| 8 | The operator's pages: companies, a company, billing, invoices, support, audit, health | used by the Kiflet team only |
-| 9 | Landing page, the development payment pages | last; landing may be redesigned on its own |
+| W0 | 1 week | the decisions below |
+| W1 | 1 week | the empty app deployed behind Caddy |
+| W2 | 1.5 weeks | `@kiflet/tokens` published; the components page |
+| Wave 1 | 1 week | the public tracking and confirmation pages moved; the performance gate |
+| W3 and wave 2 | 2.5 weeks | the shell, sessions and live updates; sign-in moved; the session gate |
+| Wave 3 | 1 week | account, help, audit log, reports |
+| Wave 4 | 1.5 weeks | drivers, vehicles, team, messages to drivers |
+| Wave 5 | 2.5 weeks | shipments |
+| Wave 6 | 1 week | the overview and the fleet map |
+| Wave 7 | 2 weeks | alerts, settings, billing |
+| Wave 8 | 1 week | the operator's pages |
+| Wave 9 | 0.5 week | landing, development payment pages |
+
+About 16.5 weeks for one developer, 13 of them for the waves. The
+backend's phase 4 takes 6 to 8 weeks, so with one developer here the
+backend waits on the waves, not the other way round. With two from W3
+on, the waves take about 7 weeks.
 
 ---
 
-## The page inventory
+## 3. W0: decisions
 
-Each row is one page of today's Go app, the route it gets here, and what
-it needs from `/api/web`. Tick the last column when the page has moved in
-Caddy.
+- [ ] **Maps before the platform's tiles:** `tiles.kiflet.et` comes with
+      the backend's phase 5, before wave 5 (`docs/architecture.md`,
+      section 9). The tracking page (wave 1) and a driver's page (wave 4)
+      wait for it, or use today's tiles until then; decided with the
+      backend.
+- [ ] **Satellite imagery:** a licensed provider, or none.
+- [ ] **Crash reports:** Sentry's service or GlitchTip, with the driver app.
+- [ ] **GitHub Packages:** access for CI and developers to `@kiflet/api`
+      and `@kiflet/tokens` (the backend's phase 0 sets up the accounts).
+- [ ] **Node:** the current LTS release, in the Dockerfile and CI together.
+- [ ] **The public pages' address,** `track.kiflet.et` or
+      `kiflet.et/track`, with the backend (its "Still to decide", 3).
+- [ ] **Open questions** in `docs/design.md`, section 20, with their
+      deadlines.
+
+Settled by the backend's plan, so not decided here: one API, `/api/v1`;
+the cross-origin check, with no CSRF tokens; numbered pages; the words
+for codes sent with the data; the map tiles; and the freeze, since
+2026-11-19.
+
+## 4. W1: the empty app
+
+1. `create-next-app` with TypeScript, the App Router, ESLint and Tailwind;
+   Prettier; `strict`; the `@/` alias; a pnpm workspace with
+   `packages/tokens`; `.npmrc` for GitHub Packages; pnpm's
+   `minimumReleaseAge` and `onlyBuiltDependencies`.
+2. shadcn/ui, lucide-react, next-intl, TanStack Query and Table, nuqs,
+   Zod, `@kiflet/api` once published.
+3. `middleware.ts` with the CSP and headers (`docs/architecture.md`,
+   section 12); `/healthz`; OpenTelemetry and the Sentry SDK wired.
+4. A `Dockerfile` (standalone output, non-root, health check) and a
+   `compose.yml` to run it against a local backend.
+5. CI (`.github/workflows/ci.yml`): frozen install, lint, type check, unit
+   tests, build, Playwright against the backend's published image and the
+   compose file it publishes for the clients' tests, with the demo data
+   (its phase 0), the image to `ghcr.io/kiflet/web` on `main`. Dependabot
+   for npm and Actions.
+6. Deployed beside the backend on `app.kiflet.et` and the public pages'
+   address, with Caddy sending `/_next/*` here and nothing else yet.
+
+**Done when** the image builds in CI and serves an empty page with every
+header in place, on staging.
+
+## 5. W2: the design system and `@kiflet/tokens`
+
+1. `packages/tokens`: the token sources from the backend's
+   `internal/web/static/app.css` (`:root`, the dark-mode query, the
+   `[data-theme]` blocks, the derived block), the build (CSS variables,
+   Tailwind's `@theme`, a TypeScript object, the Desk and Night map
+   styles for the platform's tiles), and the contrast
+   test. Published as `@kiflet/tokens`; Kiflet/mobile's M1 uses it.
+2. Geist, Geist Mono and Noto Sans Ethiopic (subset) self-hosted; 14 px on
+   the dashboard, 16 px on public pages.
+3. The components of `docs/architecture.md`, section 11, restyled to the
+   tokens, with the `/dev/components` page in both themes.
+4. Side by side with the Go app's pages (the backend's `make run` and the
+   demo data) in both themes and at phone width.
+
+**Done when** the components page matches today's pages in both themes,
+and the package is published.
+
+## 6. W3: the shell, sessions and live updates
+
+Built with wave 2, since signing in is how a session starts here.
+
+1. **Sessions:** the sign-in server action (`POST /api/v1/session`),
+   `Set-Cookie` passed through unchanged, sign-out (`DELETE`), `next`
+   checked; the client's address, language and trace forwarded on every
+   server call, and never the browser's `Origin`.
+2. **The shell** from `GET /api/v1/me`: the navigation for each of the
+   four roles, the company and the person, breadcrumbs, the search box,
+   the bell, the banners (standing, e-mail, mock providers), the theme
+   switch, the hold on a temporary password, the operator sent to
+   `/platform`, the driver app's links.
+3. **Live updates:** `LiveProvider` on `/ws`, the messages of
+   `api/asyncapi/live.yaml`, the indicator, `useLiveHold`, reconnecting
+   with every query refetched, polling when WebSockets are blocked.
+4. **Errors:** not found, no access, a company page (operator), too many
+   requests, sign-in required, a refusal's fields, the error page with
+   the request ID.
+
+**The session gate,** before any dashboard page moves:
+
+- [ ] A Playwright test signs in here, opens a Go page, comes back, and
+      signs out from each side.
+- [ ] The backend's cross-origin check refuses a change posted from
+      another site to `/api/v1/*` with the cookie, and accepts this app's,
+      from the browser and from its server actions.
+- [ ] Sign-ins are limited by each person's own address: one client
+      that reaches the backend's sign-in limit is refused, and another
+      client can still sign in (the address is forwarded).
+- [ ] The shell is right for the dispatcher, fleet manager, admin and
+      operator, and for a person holding a temporary password.
+- [ ] The indicator shows a dropped socket, and a reconnect refreshes the
+      page.
+- [ ] Live messages about payments and invoices reach admins only.
+
+---
+
+## 7. The waves
+
+The backend's phase 4 builds each wave's operations a wave ahead, and
+moves the modules behind them out of `internal/service`. A wave's pages
+move in Caddy together, in one pull request to the backend's
+`deployments/Caddyfile`, once each passes the parity checks (section 9),
+so reverting that pull request moves the wave back. The walkthrough is
+the backend's `docs/E2E_TEST_GUIDE.md`.
+
+| Wave | Pages | Patterns (`docs/architecture.md`, section 4) | Walkthrough | Why in this order |
+|---|---|---|---|---|
+| 1 | Tracking, by number and by phone; confirmation; error pages | A | 7 | read-only, the most visited, proves server rendering, both languages and the phone budget |
+| 2 | Sign-in and sign-out, sign-up and its code, forgot and reset password, e-mail confirmation | A | 1; 11 (the lockout) | the entry to the dashboard; built with W3 |
+| 3 | Account and password, help and questions, the audit log, reports | A | 8: Reports, The rest (audit log, account), Help | mostly reading; uses the shell |
+| 4 | Drivers (list and page with a live map), vehicles, team, message drivers | A, B | 2; 8: Drivers | lists and forms; the first live parts and the first map |
+| 5 | Shipments: the list, booking, import, a shipment with its tabs, editing, the waybill | A, B, C | 3; 5 (the office's side); 8: Shipments | the core; the shipment map, on the platform's tiles |
+| 6 | The overview, with the fleet map | B, C | 8: Overview | uses the list, map and live parts of waves 4 and 5 |
+| 7 | Alerts, rules and who gets them; settings, API keys, webhooks, texts, data export; billing, invoices, payments | A, B | 6 (the SMS log); 8: Alerts, The rest (settings), The API, your data; 9; 12 | the remaining company pages |
+| 8 | The operator's pages | A | 10 | Kiflet's staff only |
+| 9 | Landing; the development payment pages | A | 1 (the landing page); 12 | last; the landing page may be redesigned on its own |
+
+The walkthrough's section 11 (another company's IDs, forms from another
+site) applies to every page, and its section 13 is the last check, on
+staging.
+
+**The performance gate** (wave 1): tracking and confirmation meet the
+budget of `docs/architecture.md`, section 13, on a real low-end Android
+phone over a slow 3G profile. If not, they become plain HTML from route
+handlers before wave 2 starts.
+
+---
+
+## 8. The page inventory
+
+Each row is one page of today's Go app, its route here, and the
+operations it needs from `/api/v1` (the backend builds them in its phase
+4, a wave ahead; none exists yet). The paths are this plan's guesses:
+`api/openapi/v1.yaml` names them, and where a `public` operation already
+does the job (a shipment, the list), the page uses it. Lists take
+`?page=` unless they are endless feeds, which take `?after=`. The pattern
+is that of `docs/architecture.md`, section 4. Tick the last column when
+the page has moved in Caddy.
 
 ### Public
 
-| Page (Go template) | Route here | Needs from the API | Wave | Moved |
-|---|---|---|---|---|
-| `public/track_form.html` | `/track` | `POST /api/web/track/lookup` | 1 | [ ] |
-| `public/track.html` | `/track/[number]` | `GET /api/web/track/{number}` (status, steps, expected time, km left, rough position, carrier, call number) | 1 | [ ] |
-| `public/track_phone.html` | `/track/phone` | `POST /api/web/track/phone`, `POST /api/web/track/phone/verify` | 1 | [ ] |
-| `public/track_mine.html` | `/track/mine` | `GET /api/web/track/mine` | 1 | [ ] |
-| `public/confirm.html` | `/c/[token]` | `GET /api/web/confirm/{token}`, `POST /api/web/confirm/{token}`, media URLs | 1 | [ ] |
-| `public/login.html` | `/login` | `POST /api/web/session` | 2 | [ ] |
-| `public/signup.html`, `signup_verify.html` | `/signup`, `/signup/verify` | `POST /api/web/signup`, `/signup/verify`, `/signup/resend` | 2 | [ ] |
-| `public/forgot.html`, `reset.html`, `reset_phone.html` | `/forgot`, `/reset/[token]`, `/reset/phone` | `POST /api/web/password/forgot`, `GET/POST /api/web/password/reset/{token}`, `POST /api/web/password/reset-phone` | 2 | [ ] |
-| (email verification redirect) | `/verify-email/[token]` | `POST /api/web/email/verify/{token}` | 2 | [ ] |
-| `public/landing.html` | `/` | none | 9 | [ ] |
-| `public/pay_prompt.html`, `cbebirr_dev.html` | `/dev/payments/[reference]`, `/dev/cbebirr` | the backend's development payment endpoints | 9 | [ ] |
-| `public/error.html` | `not-found.tsx`, `error.tsx` | none | 1 | [ ] |
+| Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
+|---|---|---|---|---|---|
+| `public/track_form.html` | `/track`, with `?n=` going to the number | `GET /api/v1/track/{number}` | A | 1 | [ ] |
+| `public/track.html` | `/track/[number]` | `GET /api/v1/track/{number}`: carrier, status and its words, on time, expected, distance left, rough position, stages, towns, updates, the company's number | A | 1 | [ ] |
+| `public/track_phone.html` | `/track/phone` | `POST /api/v1/track/phone`, `POST /api/v1/track/phone/verify` (sets the `lookup` cookie for `/track`) | A | 1 | [ ] |
+| `public/track_mine.html` | `/track/mine` | `GET /api/v1/track/mine`, with the `lookup` cookie | A | 1 | [ ] |
+| `public/confirm.html` | `/c/[token]` | `GET` and `POST /api/v1/confirm/{token}`; `GET /api/v1/confirm/{token}/media/{n}` | A | 1 | [ ] |
+| `public/error.html` (not found, too many requests, errors) | `not-found.tsx`, `error.tsx`, the 429 page | none | A | 1 | [ ] |
+| `public/login.html`, `POST /logout` | `/login`; sign-out from the shell | `POST` and `DELETE /api/v1/session` | A | 2 | [ ] |
+| `public/signup.html`, `signup_verify.html` | `/signup` (with `?plan=`), `/signup/verify` | `GET /api/v1/signup/options` (self-serve plans, towns), `POST /api/v1/signup`, `…/signup/verify` (sets the session), `…/signup/resend` | A | 2 | [ ] |
+| `public/forgot.html`, `reset.html`, `reset_phone.html` | `/forgot`, `/reset/[token]`, `/reset/phone` (with `?phone=`) | `POST /api/v1/password/forgot`; `GET` and `POST /api/v1/password/reset/{token}`; `POST /api/v1/password/reset-phone` (both set the session) | A | 2 | [ ] |
+| none (`verifyEmail` confirms, then redirects) | `/verify-email/[token]`, the link in the e-mail | `POST /api/v1/email/verify/{token}` | A | 2 | [ ] |
+| `public/landing.html` | `/` | `GET /api/v1/plans`, with the trial's length | A | 9 | [ ] |
+| `public/pay_prompt.html`, `cbebirr_dev.html` | `/dev/payments/[reference]`, `/dev/cbebirr` | the mock providers' endpoints (only while a payment provider is simulated) | A | 9 | [ ] |
 
 ### Company dashboard
 
-| Page (Go template) | Route here | Needs from the API | Wave | Moved |
-|---|---|---|---|---|
-| `app/reports.html` | `/app/reports` | `GET /api/web/reports?period=`, CSV and PDF download URLs | 3 | [ ] |
-| `app/audit.html` | `/app/audit` | `GET /api/web/audit` (filters, cursor) | 3 | [ ] |
-| `app/help.html`, `help_new.html`, `ticket.html` | `/app/help`, `/help/new`, `/help/[id]` | `GET /api/web/help` (topics, tickets, support contacts), tickets CRUD and replies | 3 | [ ] |
-| `app/account.html`, `password.html` | `/app/account`, `/app/account/password` | `GET/PATCH /api/web/me`, sessions list and revoke, alert preferences, password change, email verification | 3 | [ ] |
-| `app/drivers.html` | `/app/drivers` | `GET /api/web/drivers` (status, last seen, papers) | 4 | [ ] |
-| `app/driver.html` | `/app/drivers/[id]` | `GET /api/web/drivers/{id}` (profile, loads, last position, papers, app and version), reset PIN, licence reminder, active toggle, anonymise | 4 | [ ] |
-| `app/driver_form.html` | `/app/drivers/new`, `/[id]/edit` | `POST/PATCH /api/web/drivers`, vehicles list | 4 | [ ] |
-| `app/broadcast.html` | `/app/drivers/message` | `POST /api/web/broadcasts`, recipients | 7 | [ ] |
-| `app/vehicles.html`, `vehicle.html`, `vehicle_form.html` | `/app/vehicles…` | vehicles CRUD, papers | 4 | [ ] |
-| `app/team.html`, `team_form.html`, `credential.html` | `/app/team…` | staff list (members, waiting, former), invite, edit, resend, deactivate, anonymise; the one-time credential | 4 | [ ] |
-| `app/shipments.html` | `/app/shipments` | `GET /api/web/shipments` (tabs with counts, filters, sort, cursor), saved views, bulk assign | 5 | [ ] |
-| `app/shipment_form.html` | `/app/shipments/new`, `/[id]/edit` | `POST/PATCH /api/web/shipments`, `GET /api/web/shipments/estimate`, places, drivers and vehicles to assign | 5 | [ ] |
-| `app/shipment_import.html` | `/app/shipments/import` | `POST /api/web/shipments/import` (CSV, per-row errors), the template | 5 | [ ] |
-| `app/shipment.html` | `/app/shipments/[id]` | `GET /api/web/shipments/{id}`, `/events`, `/trail`, documents, charges, PODs (accept, dismiss), status, assign, unassign, cancel, reopen, note, message the driver, media URLs | 5 | [ ] |
-| `app/waybill.html` | `/app/shipments/[id]/waybill` | the shipment; a print stylesheet | 5 | [ ] |
-| `app/dashboard.html` | `/app` | `GET /api/web/overview` (KPIs, needs attention, board, activity), `GET /api/web/map` (fleet map), `/ws` | 6 | [ ] |
-| `app/alerts.html`, `alert_recipients.html` | `/app/alerts`, `/app/alerts/recipients` | alerts list, resolve with note, mark read, rules, recipients | 7 | [ ] |
-| `app/settings.html` | `/app/settings` | `GET/PATCH /api/web/settings`, SMS previews, data export | 7 | [ ] |
-| `app/api_keys.html` | `/app/settings/api` | API keys create and revoke | 7 | [ ] |
-| `app/webhooks.html`, `webhook.html` | `/app/settings/webhooks…` | endpoints CRUD, pause, resume, secret, test, deliveries, resend | 7 | [ ] |
-| `app/sms.html` | `/app/settings/sms` | SMS log, simulate inbound (development) | 7 | [ ] |
-| `app/billing.html`, `invoice.html`, `payment.html` | `/app/billing…` | plan, change, cancel, resume, invoices, pay, payment status | 7 | [ ] |
-| `app/error.html` | `error.tsx` | none | 3 | [ ] |
+| Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
+|---|---|---|---|---|---|
+| `app/account.html`, `password.html` | `/app/account`, `/app/account/password` | `GET` and `PATCH /api/v1/me`; `POST /api/v1/me/password`, `…/me/verify-email`; `GET` and `PUT …/me/alert-emails`; `GET …/me/sessions`, `POST …/me/sessions/{id}/revoke`, `…/me/sessions/revoke-others` | A | 3 | [ ] |
+| `app/help.html`, `help_new.html`, `ticket.html` | `/app/help`, `/app/help/new` (with `?subject=`), `/app/help/[id]` | `GET` and `POST /api/v1/tickets`; `GET …/tickets/{id}`; `POST …/{id}/reply`, `…/{id}/close`. The help topics become this repository's content | A | 3 | [ ] |
+| `app/audit.html` | `/app/audit` | `GET /api/v1/audit?after=` (no filters, as today) | A | 3 | [ ] |
+| `app/reports.html` | `/app/reports` | `GET /api/v1/reports?from=&to=&driver=&group=&origin=&destination=` (with the date presets); `GET /api/v1/reports.csv?section=` (daily, drivers, routes, customers, cancellations). Printing is the browser's | A | 3 | [ ] |
+| `app/error.html` | `app/error.tsx`, the 403 pages | none | A | 3 | [ ] |
+| `app/drivers.html` | `/app/drivers` | `GET /api/v1/drivers?tab=&q=` (tab counts, plan places, licences due) | B | 4 | [ ] |
+| `app/driver.html` | `/app/drivers/[id]` | `GET /api/v1/drivers/{id}` (figures, last position, recent shipments, papers, the app's facts, 30 days); `POST …/{id}/reset`, `…/active`, `…/anonymise`, `…/licence-reminder` | B, C | 4 | [ ] |
+| `app/driver_form.html`, `credential.html` | `/app/drivers/new`, `/app/drivers/[id]/edit` | `POST /api/v1/drivers` (the PIN, once), `PATCH /api/v1/drivers/{id}`, the vehicles to choose from | A | 4 | [ ] |
+| `app/broadcast.html` | `/app/drivers/message` | `GET` and `POST /api/v1/broadcasts` (recipients with their connection, what was sent) | A | 4 | [ ] |
+| `app/vehicles.html`, `vehicle.html`, `vehicle_form.html` | `/app/vehicles`, `/new`, `/[id]`, `/[id]/edit` | `GET` and `POST /api/v1/vehicles`; `GET` and `PATCH …/vehicles/{id}` (no delete) | A | 4 | [ ] |
+| `app/team.html`, `team_form.html`, `credential.html` | `/app/team`, `/new`, `/[id]/edit` | `GET` and `POST /api/v1/team` (the temporary password, once); `PATCH …/team/{id}`; `POST …/{id}/reset`, `…/active`, `…/anonymise` | A | 4 | [ ] |
+| `app/shipments.html` | `/app/shipments` | `GET /api/v1/shipments?tab=&q=&status=&driver=&vehicle=&priority=&origin=&destination=&from=&to=&sort=&page=` (`status` may repeat; tab counts, rows with `actions`); `GET /api/v1/shipments.csv?…`; `GET`, `POST` and `DELETE /api/v1/views`; `POST /api/v1/shipments/assign` | B | 5 | [ ] |
+| `app/shipment_form.html` | `/app/shipments/new` (with `?copy=`), `/app/shipments/[id]/edit` | `GET /api/v1/shipments/options` (towns and their other names, drivers with their loads and `disabled_reason`, vehicles); `GET /api/v1/estimate?from=&to=&pickup=`; `POST /api/v1/shipments`; `PATCH …/shipments/{id}` | A | 5 | [ ] |
+| `app/shipment_import.html` | `/app/shipments/import` | `GET /api/v1/shipments/import/template.csv`; `POST …/shipments/import` (the check); `POST …/shipments/import/confirm` | A | 5 | [ ] |
+| `app/shipment.html` | `/app/shipments/[id]`, with `?tab=` | `GET /api/v1/shipments/{id}` with `actions`; `…/events`, `…/trail`, `…/positions`, `…/positions.csv`; `…/documents` (list, upload, view, delete); `…/charges`; `…/pods/{pod}/accept`, `…/dismiss`; `…/media/{n}`; `POST …/status`, `…/assign`, `…/unassign`, `…/cancel`, `…/reopen`, `…/notes` | B, C | 5 | [ ] |
+| `app/waybill.html` | `/app/shipments/[id]/waybill` | the shipment and the company | A | 5 | [ ] |
+| `app/dashboard.html` | `/app` | `GET /api/v1/overview?board=` (figures, set-up steps, needs attention, the chosen board, activity); `GET /api/v1/map/fleet`; `/ws` | B, C | 6 | [ ] |
+| `app/alerts.html`, `alert_recipients.html` | `/app/alerts`, `/app/alerts/recipients` | `GET /api/v1/alerts?tab=&type=&severity=&page=`; `POST …/alerts/{id}/resolve`; `POST …/alerts/read`; `GET` and `PUT /api/v1/alert-rules`, `…/alert-recipients` | B | 7 | [ ] |
+| `app/settings.html` | `/app/settings` | `GET` and `PATCH /api/v1/settings` (with the texts' previews); `POST /api/v1/export` (the ZIP) | A | 7 | [ ] |
+| `app/api_keys.html` | `/app/settings/api` | `GET` and `POST /api/v1/api-keys`; `POST …/{id}/revoke` | A | 7 | [ ] |
+| `app/webhooks.html`, `webhook.html` | `/app/settings/webhooks`, `/app/settings/webhooks/[id]` | `GET` and `POST /api/v1/webhooks`; `GET`, `PATCH` and `DELETE …/{id}`; `POST …/{id}/pause`, `…/resume`, `…/secret`, `…/test`; `GET …/{id}/deliveries`; `POST …/deliveries/{d}/resend` | A | 7 | [ ] |
+| `app/sms.html` | `/app/settings/sms` | `GET /api/v1/sms?page=`; `POST /api/v1/sms/simulate` (development) | A | 7 | [ ] |
+| `app/billing.html`, `invoice.html`, `payment.html` | `/app/billing`, `/app/billing/invoices/[id]`, `/app/billing/payments/[id]` | `GET /api/v1/billing`; `POST …/billing/plan`, `…/cancel`, `…/resume`; `GET /api/v1/invoices/{id}`; `POST …/{id}/pay` (returns the provider's address); `GET /api/v1/payments/{id}` | A | 7 | [ ] |
 
 ### Operator
 
-| Page (Go template) | Route here | Needs from the API | Wave | Moved |
-|---|---|---|---|---|
-| `app/platform.html`, `platform_tenant.html` | `/platform`, `/platform/tenants/[id]` | companies, a company, activate, trial, offer, delete | 8 | [ ] |
-| `app/platform_billing.html` | `/platform/billing`, `/platform/invoices/[id]` | invoices, mark paid, void, refunds | 8 | [ ] |
-| `app/platform_support.html` | `/platform/support…` | tickets, reply, close | 8 | [ ] |
-| `app/platform_audit.html` | `/platform/audit` | the platform audit log | 8 | [ ] |
-| `app/platform_health.html` | `/platform/health` | health figures | 8 | [ ] |
+Under `/platform/` (the backend's architecture, section 10); today's
+`/app/platform/*` addresses redirect there, links sent by e-mail
+included.
+
+| Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
+|---|---|---|---|---|---|
+| `app/platform.html` | `/platform` | `GET /api/v1/platform/companies` | A | 8 | [ ] |
+| `app/platform_tenant.html` | `/platform/tenants/[id]` | `GET /api/v1/platform/companies/{id}`; `POST …/{id}/active`, `…/trial`, `…/offer`, `…/delete` | A | 8 | [ ] |
+| `app/platform_billing.html` | `/platform/billing` | `GET /api/v1/platform/billing`; `POST /api/v1/platform/payments/{id}/refunded` | A | 8 | [ ] |
+| `app/invoice.html`, the operator's side | `/platform/invoices/[id]` | `GET /api/v1/invoices/{id}` (the operator's view); `POST …/{id}/paid`, `…/void` | A | 8 | [ ] |
+| `app/platform_support.html`, `app/ticket.html` | `/platform/support`, `/platform/support/[id]` | `GET /api/v1/platform/tickets?status=`; the question endpoints of wave 3 | A | 8 | [ ] |
+| `app/platform_audit.html` | `/platform/audit` | `GET /api/v1/platform/audit?company=&action=&ip=&from=&to=&after=` | A | 8 | [ ] |
+| `app/platform_health.html` | `/platform/health` | `GET /api/v1/platform/health` | A | 8 | [ ] |
+
+### Not moving
+
+The driver PWA (`/driver/*`, replaced by Kiflet/mobile and frozen until
+then), the API itself (`/api/v1/*`, the driver's operations included),
+the providers' callbacks (`/api/callbacks/*`), `/healthz`, `/readyz`,
+`/metrics`, `/robots.txt`, `/static/*` and the provider sandbox stay in
+the backend.
 
 ---
 
-## Parity: when a page is done
+## 9. Parity: when a page is done
 
 A page moves in Caddy only when all of these hold:
 
-- [ ] Every step for it in Kiflet/backend's `docs/E2E_TEST_GUIDE.md` passes
-      on the new page, by hand, against staging.
-- [ ] Playwright covers those steps.
-- [ ] It shows what the Go page shows, for each role that can open it, and
-      hides what a role can't do (from the API's `actions`).
-- [ ] Both themes; phone width (no horizontal scroll); keyboard use; axe
-      reports nothing serious.
-- [ ] Public pages: both languages, the JavaScript budget, a working page
-      with JavaScript slow or failing to load where today's works without it.
-- [ ] Live parts update as on the Go page.
-- [ ] The CSP holds with no violations in the console.
-- [ ] Links that may have been sent by SMS or email still resolve.
+- [ ] Every step for it in the walkthrough passes on the new page, by hand,
+      on staging, and Playwright covers those steps.
+- [ ] It shows what the Go page shows, for each role that can open it
+      (`docs/design.md`, section 3), and offers only what the API's
+      `actions` allow.
+- [ ] Read-only standing, a temporary password and the operator's
+      redirect behave as on the Go page.
+- [ ] Its errors are the Go page's: not found for another company's IDs,
+      no access, too many requests.
+- [ ] Both themes; phone width without sideways scrolling; keyboard use;
+      axe reports nothing serious.
+- [ ] Its live parts update as on the Go page, and wait while in use.
+- [ ] No CSP violation in the console.
+- [ ] Links the backend sends to it (`docs/architecture.md`, section 3)
+      resolve.
+- [ ] Go routes under its path that remaining Go pages call still reach
+      the Go app (section 1).
+- [ ] Public pages: both languages; the performance budget; what matters
+      works with JavaScript slow or failing.
 
-A week after moving with no regression, open a PR in Kiflet/backend that
-deletes the Go template and its HTML handler.
+A week after moving with no regression, a pull request in Kiflet/backend
+deletes the Go template, its HTML handler and its page tests, once the
+flows those tests covered are tested through the API (the backend's
+`docs/migration.md`, section 8).
 
 ---
 
-## Words: moving the text
+## 10. Words: moving the text
 
-- Public pages: copy the keys they use from the backend's
-  `internal/text/en.go` and `am.go` into `messages/en.json` and
-  `messages/am.json`, keeping the keys (`track.tracked_with` and so on).
-  The Amharic tracking words added in November 2026 still need a native
-  speaker's review (the backend's ROADMAP); carry that note over.
-- Dashboard pages: their English is in the Go templates; move it into
-  `messages/en.json` under the page's namespace as each page is built, so
+- **Public pages:** the keys they use move from the backend's
+  `internal/platform/text/en.go` and `am.go` into `messages/en.json` and
+  `messages/am.json`, under the same names (`track.*`, `confirm.*`, …).
+  A native speaker reviews the Amharic before the pilot (the backend's
+  ROADMAP, "Toward the first paying customer", item 3); the reviewed words
+  are the ones that move, and if the review comes later, its note moves
+  with them.
+- **Words for codes** (statuses, reasons, alert types) don't move: the API
+  sends them with the data as `{ code, label }`, from the backend's one
+  catalogue (its phase 1, step 9; `docs/design.md`, section 15).
+- **The waybill's** paired English and Amharic labels move into both
+  message files.
+- **Dashboard pages:** their English is in the Go templates; it moves into
+  `messages/en.json` under each page's namespace as the page is built, so
   the Amharic can be added later in one place.
-- SMS and email texts stay in the backend.
+- **Text messages and e-mails** stay in the backend.
 
 ---
 
-## Rolling back
+## 11. Rolling back
 
-Per page: point its paths back at the Go app in Caddy and reload. The Go
-template stays until a week after the move, so this is always possible in
-that window. After the template is deleted, rolling back means a revert in
-Kiflet/backend.
+- **A wave:** revert its pull request to the backend's Caddyfile and
+  reload Caddy; one page can be pointed back the same way. The Go
+  template stays at least a week after the move, so this is always
+  possible in that window. After the template is deleted, rolling back
+  means a revert in Kiflet/backend.
+- **A release of this app:** deploy the previous image tag. The `app`
+  operations change by expand and contract, the old shape kept a release
+  after this app moves off it, so the previous build still works against
+  the API (`docs/architecture.md`, section 5).
 
 ---
 
-## Risks
+## 12. Risks
 
 | Risk | What reduces it |
 |---|---|
-| Features added to the Go pages while this repository catches up | from wave 1, new dashboard features are built here only; the Go pages get fixes only |
-| Rules creeping into TypeScript | `actions` from the API; review checks for status or role logic here |
-| Two looks during the move | the same tokens and components; side-by-side checks in step 2 |
-| A slow public page on cheap phones | budgets in CI; server rendering; no map library on the confirmation page |
-| Session or CSRF mismatches between the two apps | one cookie set by the backend; a Playwright test that crosses between an old and a new page |
+| Features added to the Go pages while this repository catches up | the freeze since 2026-11-19; a new feature is an operation of the API, shown here |
+| Rules creeping into TypeScript | `actions`, `disabled_reason` and labels from the API; no client-side validation library; review checks for status or role logic |
+| The API late, holding up a wave | phases 1 and 2 before any wave; the backend builds a wave ahead; a change across the repositories lands in the backend first |
+| An `app` operation changed under this app | `@kiflet/api` pinned and moved on by pull request; expand and contract; the `api-break` label in the backend's CI |
+| Two looks during the move | one token package; side-by-side checks in W2 |
+| A slow public page on cheap phones | the budget gate in wave 1, and its fallback |
+| Session or cross-origin mismatches between the apps | one cookie, set by the backend and passed through unchanged; the cross-origin check, with no tokens to keep in step; the session gate in W3 |
+| A Go page's JSON or file route sent here by a Caddy change | the search before each move (section 1); a smoke test of every remaining Go page after each Caddy change |
+| Every person sharing this server's address, and being rate-limited together | the address forwarded; a test in the session gate |
+| A release breaking pages left open | one image per release; the shared action key; "Reload the page" keeping what was typed |
+| OpenStreetMap's tile servers used by many people | the platform's own tiles (`tiles.kiflet.et`) before wave 5; until then, only on the maps W0 allows |
 
 ---
 
-## Done
+## 13. Done
 
-When Caddy sends every non-API path here, the Go app serves no HTML, and
-Kiflet/backend's phase 6 has deleted its templates. Then delete this file's
-finished parts, as the backend's ROADMAP does with finished sections.
+When Caddy sends every page here, the Go app serves no HTML, and
+Kiflet/backend's phase 6 has deleted its templates. Then delete this
+file's finished parts, as the backend's ROADMAP does with finished
+sections.
