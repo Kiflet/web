@@ -1,7 +1,7 @@
 # The web app as it is deployed: Next.js's standalone server. The Node release
 # is the one CI uses (.github/workflows/ci.yml): change them together. Not
 # Alpine: pnpm 12 crashes there.
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /src
 RUN npm install --global pnpm@12.16.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -11,7 +11,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /src/.next/standalone ./
