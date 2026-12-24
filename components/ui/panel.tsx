@@ -60,7 +60,7 @@ export function PageHead({
 export function Columns({ children, side }: { children: ReactNode; side: ReactNode }) {
   return (
     <div className="flex flex-wrap items-start gap-6 max-desk:gap-4.5">
-      <div className="flex min-w-0 flex-[999_1_min(620px,100%)] flex-col gap-6 max-desk:gap-4.5">
+      <div className="flex min-w-0 flex-[999_1_min(620px,100%)] flex-col gap-6 self-stretch max-desk:gap-4.5">
         {children}
       </div>
       <div className="flex min-w-0 flex-[1_1_min(340px,100%)] flex-col gap-6 max-desk:gap-4.5">

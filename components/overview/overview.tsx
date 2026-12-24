@@ -57,8 +57,8 @@ export function Overview({
           </Panel>
         }
       >
-        <Panel title="The road">
-          <div className="flex flex-col gap-4.5">
+        <Panel title="The road" className="flex flex-1 flex-col">
+          <div className="flex flex-1 flex-col justify-between gap-4.5">
             {data.lanes.map((lane) => (
               <Lane key={`${lane.from}-${lane.to}`} {...lane} />
             ))}

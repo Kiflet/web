@@ -354,13 +354,22 @@ const road: SketchTown[] = [
   { name: "Djibouti", at: [11.589, 43.146], end: true },
 ];
 
-export function Sketch({ label, narrow }: { label: string; narrow?: boolean }) {
+// The office sees where the phone had no signal; a customer doesn't.
+export function Sketch({
+  label,
+  narrow,
+  silentFrom,
+}: {
+  label: string;
+  narrow?: boolean;
+  silentFrom?: string[];
+}) {
   return (
     <RouteSketch
       label={label}
       routes={[road]}
       trucks={[{ route: 0, at: 0.68, back: true }]}
-      trail={{ truck: 0, silentFrom: narrow ? [] : ["Mille"] }}
+      trail={{ truck: 0, silentFrom }}
       box={
         narrow
           ? { south: 7.4, north: 13.1, west: 37.6, east: 44.2 }

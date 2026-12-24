@@ -44,6 +44,17 @@ for (const theme of ["light", "dark"] as const) {
         );
         expect(sideways, "the page scrolls sideways").toBeLessThanOrEqual(0);
 
+        const tiny = await page.evaluate(() =>
+          [...document.querySelectorAll<SVGTextElement>("svg text")]
+            .filter((text) => text.checkVisibility() && text.getScreenCTM())
+            .map((text) => ({
+              words: text.textContent,
+              size: parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a,
+            }))
+            .filter(({ size }) => size < 11),
+        );
+        expect(tiny, "words in a drawing too small to read").toEqual([]);
+
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(
           violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
