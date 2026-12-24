@@ -840,8 +840,10 @@ dashboard, the operator's and public pages and the driver app is on the
 design canvas (section 21).
 
 - **Day and night** from `@kiflet/tokens` (`docs/architecture.md`,
-  section 11). The Go pages keep Desk and Night, so until every page has
-  moved a person sees both looks (section 19).
+  section 11). The Go pages have the same colours and lettering in their
+  own layout, a sidebar in place of the top bar (Kiflet/backend #65), so a
+  person who crosses between the two while pages move sees one product.
+  A changed token changes in their `app.css` too.
 - **The road** is the one picture this app draws: two lanes with a yellow
   line, trucks where they were last heard from, white on time, yellow
   late, red with a problem. It is on the overview (each route), a load (its
@@ -911,7 +913,7 @@ a skip link, labels, reduced motion and dark mode).
 
 | Change | Why | When (`docs/migration.md`) |
 |---|---|---|
-| A new look, day and night, in place of Desk and Night (section 16) | the product owner asked for a redesign of the whole front end (2026-12-24) | each page as it moves |
+| A new look, day and night, in place of Desk and Night (section 16) | the product owner asked for a redesign of the whole front end (2026-12-24) | the colours and lettering are on the Go pages already; the top bar, the road and each page's new layout come as it moves |
 | One bar at the top in place of the sidebar; on phones, tabs at the bottom in place of a drawer (section 4) | room for the tables; one tap on a phone | W3 |
 | The road above the fleet map on the overview | it says at a glance which routes have trouble, and needs no tiles | wave 6 |
 | The dashboard at `app.kiflet.et` and the public pages at their own address; old links redirect | the backend's plan | W1 |
@@ -942,7 +944,6 @@ a skip link, labels, reduced motion and dark mode).
 | How long sessions last: today 8 hours idle, or 30 days with "Remember me" | the product owner | W3 |
 | The dashboard in Amharic: after the review, which pages first | the product owner | after wave 9 |
 | The Ethiopian calendar or time of day on customer pages in Amharic | the Amharic review (the backend's ROADMAP, "Toward the first paying customer", item 3) | wave 1 |
-| Whether the Go pages take the new look too, for as long as they are in use, or keep Desk until each has moved | the product owner | wave 1 |
 | The landing page's words and prices, on the canvas's new page | the product owner | wave 9 |
 
 ---

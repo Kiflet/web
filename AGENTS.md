@@ -83,8 +83,9 @@ pnpm tokens                  # after a change to packages/tokens/tokens.json
 - **The look** (day and night) is number plates, road signs and the road:
   tokens in `packages/tokens` (`@kiflet/tokens`, for this app and the
   driver app); lucide icons; Barlow, Barlow Condensed and Noto Sans
-  Ethiopic, self-hosted. The backend's Go pages keep the older Desk and
-  Night.
+  Ethiopic, self-hosted. The backend's Go pages have the same colours and
+  lettering, copied by hand into their `app.css`: a changed token changes
+  there too, until the last page has moved.
 - **Metrics and traces** never carry a company, user or shipment ID as a
   label.
 - Commits and pull requests carry no AI co-author or "Generated with"
