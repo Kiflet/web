@@ -297,13 +297,13 @@ the page has moved in Caddy.
 | Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
 |---|---|---|---|---|---|
 | `public/track_form.html` | `/track`, with `?n=` going to the number | `GET /api/v1/track/{number}` | A | 1 | [ ] |
-| `public/track.html` | `/track/[number]` | `GET /api/v1/track/{number}`: carrier, status and its words, on time, expected, distance left, rough position, stages, towns, updates, the company's number | A | 1 | [ ] |
+| `public/track.html` | `/track/[number]` | `GET /api/v1/track/{number}`: carrier, status and its words, on time, expected, distance left, rough position, stages, towns, updates, the company's number. Not what the load is: anyone with the number can read the page | A | 1 | [ ] |
 | `public/track_phone.html` | `/track/phone` | `POST /api/v1/track/phone`, `POST /api/v1/track/phone/verify` (sets the `lookup` cookie for `/track`) | A | 1 | [ ] |
 | `public/track_mine.html` | `/track/mine` | `GET /api/v1/track/mine`, with the `lookup` cookie | A | 1 | [ ] |
 | `public/confirm.html` | `/c/[token]` | `GET` and `POST /api/v1/confirm/{token}`; `GET /api/v1/confirm/{token}/media/{n}` | A | 1 | [ ] |
 | `public/error.html` (not found, too many requests, errors) | `not-found.tsx`, `error.tsx`, the 429 page | none | A | 1 | [ ] |
 | `public/login.html`, `POST /logout` | `/login`; sign-out from the shell | `POST` and `DELETE /api/v1/session` | A | 2 | [ ] |
-| `public/signup.html`, `signup_verify.html` | `/signup` (with `?plan=`), `/signup/verify` | `GET /api/v1/signup/options` (self-serve plans, towns), `POST /api/v1/signup`, `…/signup/verify` (sets the session), `…/signup/resend` | A | 2 | [ ] |
+| `public/signup.html`, `signup_verify.html` | `/signup` (with `?plan=`), `/signup/verify` | `GET /api/v1/signup/options` (self-serve plans, towns), `GET` and `POST /api/v1/signup`, `…/signup/verify` (sets the session), `…/signup/resend` | A | 2 | [ ] |
 | `public/forgot.html`, `reset.html`, `reset_phone.html` | `/forgot`, `/reset/[token]`, `/reset/phone` (with `?phone=`) | `POST /api/v1/password/forgot`; `GET` and `POST /api/v1/password/reset/{token}`; `POST /api/v1/password/reset-phone` (both set the session) | A | 2 | [ ] |
 | none (`verifyEmail` confirms, then redirects) | `/verify-email/[token]`, the link in the e-mail | `POST /api/v1/email/verify/{token}` | A | 2 | [ ] |
 | `public/landing.html` | `/` | `GET /api/v1/plans`, with the trial's length | A | 9 | [ ] |

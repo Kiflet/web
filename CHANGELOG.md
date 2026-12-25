@@ -6,6 +6,9 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The docs say what the API of waves 1 to 3 settled:** the `locations`
+  message, the `signup` and `lookup` cookies, the codes of a refused
+  sign-in, and that tracking doesn't say what the load is.
 - **The app** (milestone W1, but for its deployment): Next.js 16 with
   strict TypeScript, a pnpm workspace, a content security policy with a
   nonce for each request and the Go app's other headers, English and

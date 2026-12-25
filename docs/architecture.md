@@ -289,6 +289,16 @@ sequenceDiagram
   so the cookie's name and attributes are the backend's alone. Sign-out
   calls `DELETE /api/v1/session` and passes on the clearing header the
   same way.
+- **A sign-up waiting for its code** is a cookie of the backend's too,
+  `signup`, for `/signup` only: the server action on `/signup/verify`
+  receives it and sends it on, as the page does to read
+  `GET /api/v1/signup`. The `lookup` cookie of `/track/mine` works the
+  same way under `/track`.
+- **What a refusal means** is in its code: `wrong_app` (a driver: show the
+  driver app's link), `account_locked`, `account_inactive`,
+  `tenant_suspended`, and `password_change_required`: until someone has
+  replaced the password they were given, they may only read
+  `GET /api/v1/me`, choose their own and sign out.
 - **`next`** must be a local path under `/app` or `/platform`, as the Go
   app's `safeNext` requires of `/app`.
 - **On `app.kiflet.et` only:** sign-in, sign-up and the resets, whose
@@ -302,7 +312,9 @@ sequenceDiagram
   `Accept-Language` and `traceparent`, and never the browser's `Origin`
   or `Sec-Fetch-*` headers (below). Without the address, every person
   would appear to come from this server, and the backend's per-address
-  sign-in limit (30 a minute) would lock everyone out.
+  sign-in limit (30 a minute) would lock everyone out. The backend reads
+  the header's last address (`TRUST_PROXY`), which is the one Caddy saw as
+  long as this app adds nothing to it.
 - **Cross-site requests: the backend's cross-origin check, and no CSRF
   tokens** (its architecture, section 12; decided on 2026-11-19, its
   audit's A2). Every request the session cookie authenticates goes through
@@ -373,8 +385,8 @@ Messages are one JSON document per frame, `{ "type", "data" }`, from the
 server only, described in `api/asyncapi/live.yaml`. A message names what
 changed (a shipment, the alerts, a position) and its IDs, goes only to
 the roles that may receive it, and carries nothing its reader couldn't
-read anyway; positions come coalesced, one message per company every 5 s
-(the backend's architecture, sections 8 and 15; its migration, phase 1,
+read anyway; positions come coalesced, every 5 s and up to twenty trucks
+in a message (the backend's architecture, sections 8 and 15; its migration, phase 1,
 step 10). This app treats each message as "fetch these keys again",
 except positions, which move markers. Today's messages, and what this app
 does with each (`live.yaml` fixes their final shapes):
@@ -382,9 +394,9 @@ does with each (`live.yaml` fixes their final shapes):
 | `type` | `data` | What this app does |
 |---|---|---|
 | `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the overview and the fleet map after 1 s, once for a burst |
-| `location` | `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the marker in the map store; the driver's "last seen" |
+| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
-| `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only (the backend's phase 1, step 10; today every staff member's socket gets them) |
+| `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 
 - **What is in use waits** (`useLiveHold`): while a part of the page has a
   focused field, a menu or dialog opened from it, or selected rows, the
@@ -716,7 +728,6 @@ What this app relies on, where the backend's `docs/migration.md` and
 
 | Change in Kiflet/backend | Why | Needed by |
 |---|---|---|
-| Client addresses taken from this app's `X-Forwarded-For`, this app trusted as a proxy as Caddy is | every person would otherwise share this server's address, and its sign-in limit | wave 1 |
 | The maps of waves 1 and 4 before `tiles.kiflet.et`: the tiles sooner, or the Go pages' tiles allowed until then | the tracking page and a driver's page have maps (section 9) | wave 1 |
 | A satellite source whose licence covers this use, or none (AC-028.7) | the shipment map's satellite view; today's default imagery (`MAP_SATELLITE_URL`) | wave 5 |
 | GlitchTip as a service in `deployments/`, if W0 chooses it over Sentry's | browser error reports (section 14) | W1, optional until then |
