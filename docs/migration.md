@@ -297,13 +297,13 @@ the page has moved in Caddy.
 | Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
 |---|---|---|---|---|---|
 | `public/track_form.html` | `/track`, with `?n=` going to the number | `GET /api/v1/track/{number}` | A | 1 | [ ] |
-| `public/track.html` | `/track/[number]` | `GET /api/v1/track/{number}`: carrier, status and its words, on time, expected, distance left, rough position, stages, towns, updates, the company's number | A | 1 | [ ] |
+| `public/track.html` | `/track/[number]` | `GET /api/v1/track/{number}`: carrier, status and its words, on time, expected, distance left, rough position, stages, towns, updates, the company's number. Not what the load is: anyone with the number can read the page | A | 1 | [ ] |
 | `public/track_phone.html` | `/track/phone` | `POST /api/v1/track/phone`, `POST /api/v1/track/phone/verify` (sets the `lookup` cookie for `/track`) | A | 1 | [ ] |
 | `public/track_mine.html` | `/track/mine` | `GET /api/v1/track/mine`, with the `lookup` cookie | A | 1 | [ ] |
 | `public/confirm.html` | `/c/[token]` | `GET` and `POST /api/v1/confirm/{token}`; `GET /api/v1/confirm/{token}/media/{n}` | A | 1 | [ ] |
 | `public/error.html` (not found, too many requests, errors) | `not-found.tsx`, `error.tsx`, the 429 page | none | A | 1 | [ ] |
 | `public/login.html`, `POST /logout` | `/login`; sign-out from the shell | `POST` and `DELETE /api/v1/session` | A | 2 | [ ] |
-| `public/signup.html`, `signup_verify.html` | `/signup` (with `?plan=`), `/signup/verify` | `GET /api/v1/signup/options` (self-serve plans, towns), `POST /api/v1/signup`, `…/signup/verify` (sets the session), `…/signup/resend` | A | 2 | [ ] |
+| `public/signup.html`, `signup_verify.html` | `/signup` (with `?plan=`), `/signup/verify` | `GET /api/v1/signup/options` (self-serve plans, towns), `GET` and `POST /api/v1/signup`, `…/signup/verify` (sets the session), `…/signup/resend` | A | 2 | [ ] |
 | `public/forgot.html`, `reset.html`, `reset_phone.html` | `/forgot`, `/reset/[token]`, `/reset/phone` (with `?phone=`) | `POST /api/v1/password/forgot`; `GET` and `POST /api/v1/password/reset/{token}`; `POST /api/v1/password/reset-phone` (both set the session) | A | 2 | [ ] |
 | none (`verifyEmail` confirms, then redirects) | `/verify-email/[token]`, the link in the e-mail | `POST /api/v1/email/verify/{token}` | A | 2 | [ ] |
 | `public/landing.html` | `/` | `GET /api/v1/plans`, with the trial's length | A | 9 | [ ] |
@@ -318,12 +318,12 @@ the page has moved in Caddy.
 | `app/audit.html` | `/app/audit` | `GET /api/v1/audit?after=` (no filters, as today) | A | 3 | [ ] |
 | `app/reports.html` | `/app/reports` | `GET /api/v1/reports?from=&to=&driver=&group=&origin=&destination=` (with the date presets); `GET /api/v1/reports.csv?section=` (daily, drivers, routes, customers, cancellations). Printing is the browser's | A | 3 | [ ] |
 | `app/error.html` | `app/error.tsx`, the 403 pages | none | A | 3 | [ ] |
-| `app/drivers.html` | `/app/drivers` | `GET /api/v1/drivers?tab=&q=` (tab counts, plan places, licences due) | B | 4 | [ ] |
-| `app/driver.html` | `/app/drivers/[id]` | `GET /api/v1/drivers/{id}` (figures, last position, recent shipments, papers, the app's facts, 30 days); `POST …/{id}/reset`, `…/active`, `…/anonymise`, `…/licence-reminder` | B, C | 4 | [ ] |
-| `app/driver_form.html`, `credential.html` | `/app/drivers/new`, `/app/drivers/[id]/edit` | `POST /api/v1/drivers` (the PIN, once), `PATCH /api/v1/drivers/{id}`, the vehicles to choose from | A | 4 | [ ] |
+| `app/drivers.html` | `/app/drivers` | `GET /api/v1/drivers/roster?tab=&q=&page=` (tab counts, plan places, licences due). `GET /api/v1/drivers` is the plain list for companies' own systems | B | 4 | [ ] |
+| `app/driver.html` | `/app/drivers/[id]` | `GET /api/v1/drivers/{id}` (figures, last position, recent shipments, papers, the app's facts, 30 days), `…/{id}/reports/{report}`; `POST …/{id}/reset`, `…/active`, `…/anonymise`, `…/licence-reminder` | B, C | 4 | [ ] |
+| `app/driver_form.html`, `credential.html` | `/app/drivers/new`, `/app/drivers/[id]/edit` | `POST /api/v1/drivers` (the PIN, once), `PATCH /api/v1/drivers/{id}`, `GET /api/v1/drivers/options` (the vehicles to choose from) | A | 4 | [ ] |
 | `app/broadcast.html` | `/app/drivers/message` | `GET` and `POST /api/v1/broadcasts` (recipients with their connection, what was sent) | A | 4 | [ ] |
-| `app/vehicles.html`, `vehicle.html`, `vehicle_form.html` | `/app/vehicles`, `/new`, `/[id]`, `/[id]/edit` | `GET` and `POST /api/v1/vehicles`; `GET` and `PATCH …/vehicles/{id}` (no delete) | A | 4 | [ ] |
-| `app/team.html`, `team_form.html`, `credential.html` | `/app/team`, `/new`, `/[id]/edit` | `GET` and `POST /api/v1/team` (the temporary password, once); `PATCH …/team/{id}`; `POST …/{id}/reset`, `…/active`, `…/anonymise` | A | 4 | [ ] |
+| `app/vehicles.html`, `vehicle.html`, `vehicle_form.html` | `/app/vehicles`, `/new`, `/[id]`, `/[id]/edit` | `GET` (`?tab=&q=&page=`) and `POST /api/v1/vehicles`; `GET /api/v1/vehicles/options` (the types); `GET` and `PATCH …/vehicles/{id}` (no delete) | A | 4 | [ ] |
+| `app/team.html`, `team_form.html`, `credential.html` | `/app/team`, `/new`, `/[id]/edit` | `GET` and `POST /api/v1/team` (the temporary password, once; what each role can do); `GET` and `PATCH …/team/{id}`; `POST …/{id}/reset`, `…/active`, `…/anonymise` | A | 4 | [ ] |
 | `app/shipments.html` | `/app/shipments` | `GET /api/v1/shipments?tab=&q=&status=&driver=&vehicle=&priority=&origin=&destination=&from=&to=&sort=&page=` (`status` may repeat; tab counts, rows with `actions`); `GET /api/v1/shipments.csv?…`; `GET`, `POST` and `DELETE /api/v1/views`; `POST /api/v1/shipments/assign` | B | 5 | [ ] |
 | `app/shipment_form.html` | `/app/shipments/new` (with `?copy=`), `/app/shipments/[id]/edit` | `GET /api/v1/shipments/options` (towns and their other names, drivers with their loads and `disabled_reason`, vehicles); `GET /api/v1/estimate?from=&to=&pickup=`; `POST /api/v1/shipments`; `PATCH …/shipments/{id}` | A | 5 | [ ] |
 | `app/shipment_import.html` | `/app/shipments/import` | `GET /api/v1/shipments/import/template.csv`; `POST …/shipments/import` (the check); `POST …/shipments/import/confirm` | A | 5 | [ ] |
