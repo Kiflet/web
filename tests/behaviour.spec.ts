@@ -204,6 +204,45 @@ test("the answers can be searched", async ({ page }) => {
   await expect(forgot).toBeHidden();
 });
 
+test("what is done to someone is asked first, and the keyboard comes back", async ({
+  page,
+}) => {
+  await page.goto("/dev/app/team");
+  const more = page.getByRole("button", { name: "More for Hirut Alemu" });
+  await more.click();
+  await page.getByRole("menuitem", { name: "Deactivate" }).click();
+  const asked = page.getByRole("dialog", { name: "Deactivate Hirut Alemu?" });
+  await expect(asked).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(asked).toHaveCount(0);
+  await expect(more).toBeFocused();
+
+  // What went wrong is said where it was asked.
+  await more.click();
+  await page.getByRole("menuitem", { name: "Deactivate" }).click();
+  await asked.getByRole("button", { name: "Deactivate" }).click();
+  await expect(asked.getByRole("alert")).toContainText("nothing is sent");
+  await asked.getByRole("button", { name: "Not now" }).click();
+
+  // A new password stays until it is written down.
+  await more.click();
+  await page.getByRole("menuitem", { name: "Give a temporary password" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Give a temporary password" })
+    .click();
+  const given = page.getByRole("dialog", { name: "A new password" });
+  await expect(given.getByLabel("The password")).toHaveText("mofa-7K3M-dire");
+  await given.getByRole("button", { name: "Done" }).click();
+  await expect(given).toHaveCount(0);
+  await expect(more).toBeFocused();
+
+  const cancel = page.getByRole("button", { name: "Cancel Rahel Girma’s invitation" });
+  await cancel.click();
+  await page.getByRole("dialog").getByRole("button", { name: "Not now" }).click();
+  await expect(cancel).toBeFocused();
+});
+
 test("the link that confirms an email can be asked for again", async ({ page }) => {
   await page.goto("/dev/frame/trial");
   await expect(page.getByText(/Your free trial ends/)).toBeVisible();

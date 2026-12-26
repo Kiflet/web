@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 
@@ -11,23 +11,30 @@ export interface Column<Row> {
 }
 
 // The first column names the row. A narrow screen scrolls the table inside its
-// panel, never the page.
+// panel, never the page; `cards` makes a card of each row on a phone instead, with
+// a last column without a title, its actions, in the corner.
 export function DataTable<Row>({
   label,
   columns,
   rows,
   rowKey,
   minWidth,
+  cards,
 }: {
   label: string;
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
   minWidth?: number;
+  cards?: boolean;
 }) {
   return (
     <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
-      <table className="data" aria-label={label} style={{ minWidth }}>
+      <table
+        className={cx("data", cards && "data-cards")}
+        aria-label={label}
+        style={minWidth ? ({ "--wide": `${minWidth}px` } as CSSProperties) : undefined}
+      >
         <thead>
           <tr>
             {columns.map(({ title, width, right }) => (
@@ -51,7 +58,11 @@ export function DataTable<Row>({
                     {cell(row)}
                   </th>
                 ) : (
-                  <td key={title} className={cx(right && "text-right")}>
+                  <td
+                    key={title}
+                    data-label={title || undefined}
+                    className={cx(right && "text-right")}
+                  >
                     {cell(row)}
                   </td>
                 ),

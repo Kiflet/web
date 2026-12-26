@@ -107,6 +107,7 @@ export function AuditLog({
           <p className="px-5.5 py-5 text-mute">Nothing recorded yet.</p>
         ) : (
           <DataTable
+            cards
             label="Audit log"
             columns={columns(now, timeZone, base)}
             rows={entries}

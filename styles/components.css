@@ -125,6 +125,10 @@
     color: var(--mute);
     font-size: 0.875rem;
   }
+  .field-now {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
   .field-error {
     display: flex;
     align-items: center;
@@ -383,6 +387,7 @@
   }
   .data {
     width: 100%;
+    min-width: var(--wide, 0);
     border-collapse: separate;
     border-spacing: 0;
 
@@ -822,6 +827,62 @@
     border-bottom: 1.5px solid var(--rule);
     background: var(--surface);
     color: var(--ink);
+  }
+
+  .data-cards {
+    @media (max-width: 37.4375rem) {
+      min-width: 0;
+
+      thead {
+        display: none;
+      }
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+      tr {
+        position: relative;
+        padding: 12px 22px;
+        border-top: 1.5px solid var(--rule);
+      }
+      tr:first-child {
+        border-top: 0;
+      }
+      tbody tr:hover > * {
+        background: none;
+      }
+      th,
+      td,
+      th:first-child,
+      td:last-child {
+        padding: 3px 0;
+        border: 0;
+        text-align: left;
+      }
+      th {
+        padding-right: 48px;
+      }
+      td:empty {
+        display: none;
+      }
+      td[data-label] {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 12px;
+
+        &::before {
+          content: attr(data-label);
+          color: var(--mute);
+        }
+      }
+      td:not([data-label]) {
+        position: absolute;
+        top: 6px;
+        right: 12px;
+      }
+    }
   }
 
   /* Bars over time: what is counted, and the part of it in green */

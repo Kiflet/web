@@ -1,12 +1,7 @@
 import { Ask } from "@/components/help/ask";
 import { Back, PageHead } from "@/components/ui/panel";
-import type { FormState } from "@/lib/form";
 import { base } from "../../../samples";
-
-async function refuse(): Promise<FormState> {
-  "use server";
-  return { problem: "This page shows sample data: nothing is sent." };
-}
+import { refuse } from "../../../refuse";
 
 export default function Page() {
   return (

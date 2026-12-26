@@ -11,10 +11,15 @@ export interface Refusal {
   requestId?: string;
   // How long to wait before asking again, in seconds.
   retryAfter?: number;
+  // What someone else changed meanwhile, as it is now, and its version.
+  current?: unknown;
+  version?: string;
 }
 
 export type Answer<T> =
-  { data: T; refusal?: undefined } | { data?: undefined; refusal: Refusal };
+  // `version` is what an edit of it gives back (lib/api/edit.ts).
+  | { data: T; version?: string; refusal?: undefined }
+  | { data?: undefined; version?: undefined; refusal: Refusal };
 
 export interface Result<T> {
   data?: T;
@@ -36,7 +41,8 @@ export async function answer<T>(call: Promise<Result<T>>): Promise<Answer<T>> {
     return { refusal: { status: 503, code: "unreachable", message: "", fields: {} } };
   }
   const { data, error, response } = result;
-  if (response.ok) return { data: data as T };
+  const version = response.headers.get("etag") ?? undefined;
+  if (response.ok) return { data: data as T, version };
   const { code = "", message = "", fields = {}, request_id } = said(error);
   return {
     refusal: {
@@ -46,6 +52,8 @@ export async function answer<T>(call: Promise<Result<T>>): Promise<Answer<T>> {
       fields,
       requestId: request_id ?? response.headers.get("x-request-id") ?? undefined,
       retryAfter: Number(response.headers.get("retry-after")) || undefined,
+      current: (error as { current?: unknown } | undefined)?.current,
+      version,
     },
   };
 }

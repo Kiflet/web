@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The team** (wave 4): members, who waits to join and who left, with a search;
+  inviting someone and editing them, giving them a new password, deactivating and
+  reactivating them, and removing a former member's details, each asked first. A
+  password is shown once, with **Copy**. Someone who edits what another changed
+  meanwhile sees both before saving. On a phone, each row of a list is a card.
+  Not served yet.
 - **Reports** (wave 3): the presets and filters, six figures, the deliveries as a
   chart with what each bar covers and the same as a table, the drivers, routes,
   customers and cancellations, each with its CSV, and printing, by day whatever is

@@ -9,6 +9,8 @@ interface FieldProps {
   hint?: string;
   // What the server refused, in its words.
   error?: string;
+  // What someone else changed it to since the form was drawn.
+  now?: string;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ function Field({
   label,
   hint,
   error,
+  now,
   className,
   children,
 }: Omit<FieldProps, "name"> & { id: string; children: ReactNode }) {
@@ -30,6 +33,11 @@ function Field({
           {error}
         </p>
       )}
+      {now !== undefined && (
+        <p id={`${id}-now`} className="field-now">
+          {now ? `Now it is “${now}”` : "Now it is empty"}
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="field-hint">
           {hint}
@@ -39,8 +47,15 @@ function Field({
   );
 }
 
-function describe(id: string, { hint, error }: Pick<FieldProps, "hint" | "error">) {
-  const described = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean);
+function describe(
+  id: string,
+  { hint, error, now }: Pick<FieldProps, "hint" | "error" | "now">,
+) {
+  const described = [
+    error && `${id}-error`,
+    now !== undefined && `${id}-now`,
+    hint && `${id}-hint`,
+  ].filter(Boolean);
   return {
     id,
     "aria-invalid": error ? true : undefined,
@@ -52,19 +67,20 @@ export function TextField({
   label,
   hint,
   error,
+  now,
   className,
   code,
   ...props
 }: FieldProps & ComponentProps<"input"> & { code?: boolean }) {
   const id = props.id ?? props.name;
   return (
-    <Field {...{ id, label, hint, error, className }}>
+    <Field {...{ id, label, hint, error, now, className }}>
       <input
         type="text"
         className={cx("input", code && "input-code")}
         {...(code && { inputMode: "numeric", autoComplete: "one-time-code" })}
         {...props}
-        {...describe(id, { hint, error })}
+        {...describe(id, { hint, error, now })}
       />
     </Field>
   );
@@ -74,13 +90,14 @@ export function TextArea({
   label,
   hint,
   error,
+  now,
   className,
   ...props
 }: FieldProps & ComponentProps<"textarea">) {
   const id = props.id ?? props.name;
   return (
-    <Field {...{ id, label, hint, error, className }}>
-      <textarea className="input" {...props} {...describe(id, { hint, error })} />
+    <Field {...{ id, label, hint, error, now, className }}>
+      <textarea className="input" {...props} {...describe(id, { hint, error, now })} />
     </Field>
   );
 }
@@ -89,14 +106,15 @@ export function Select({
   label,
   hint,
   error,
+  now,
   className,
   children,
   ...props
 }: FieldProps & ComponentProps<"select">) {
   const id = props.id ?? props.name;
   return (
-    <Field {...{ id, label, hint, error, className }}>
-      <select className="input" {...props} {...describe(id, { hint, error })}>
+    <Field {...{ id, label, hint, error, now, className }}>
+      <select className="input" {...props} {...describe(id, { hint, error, now })}>
         {children}
       </select>
     </Field>
