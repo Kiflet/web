@@ -6,6 +6,15 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Signing in and up on real data** (wave 2): signing in, with the page they
+  came for next; a company's sign-up with its code by text; a new password by a
+  link in an email or a code by text; and confirming an email address. The
+  session is the backend's cookie, so it is the Go app's too: signing in here
+  opens its dashboard. All of it works without JavaScript too. Not served yet.
+- **What every form shares** (`components/ui/form.tsx`, `lib/form.ts`): what is
+  wrong beside its field, a list of it above the form, the keyboard in the
+  first field to correct, what was typed kept but passwords, and a button that
+  says what it is doing.
 - **The first pages on real data** (wave 1): tracking a shipment, finding
   one's shipments by phone, and confirming a delivery or saying what is wrong
   with it, in English and Amharic, without JavaScript too; and the pages for a

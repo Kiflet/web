@@ -1,13 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
+import { accessible, heading } from "./page";
 import { DriversPhone, textTo } from "./world";
-
-const accessible = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
-};
-const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
 test("a customer finds their loads by phone, and follows one", async ({ page }) => {
   await page.goto("/track");

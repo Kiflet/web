@@ -22,7 +22,7 @@
     "tokens": "node packages/tokens/build.mjs"
   },
   "dependencies": {
-    "@kiflet/api": "1.0.12",
+    "@kiflet/api": "1.0.22",
     "@kiflet/tokens": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",

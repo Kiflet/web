@@ -2,6 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
+import { answer, type Answer, type Result } from "./answer";
+
 type Options = NonNullable<Parameters<Awaited<ReturnType<typeof cookies>>["set"]>[2]>;
 
 const sameSites = ["lax", "strict", "none"] as const;
@@ -54,4 +56,18 @@ export async function passCookies(response: Response) {
     }
     jar.set(name, value, options);
   }
+}
+
+// What the API answered to something that starts or ends a session, with its
+// cookies given to the browser.
+export async function answerWithCookies<T>(call: Promise<Result<T>>): Promise<Answer<T>> {
+  let response: Response | undefined;
+  const answered = await answer(
+    call.then((result) => {
+      response = result.response;
+      return result;
+    }),
+  );
+  if (response) await passCookies(response);
+  return answered;
 }

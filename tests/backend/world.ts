@@ -1,10 +1,11 @@
 // What happens outside the browser: the driver's app, and the texts people get.
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { createKifletClient, type Schema } from "@kiflet/api";
 
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8080";
 const SANDBOX = process.env.SANDBOX_URL ?? "http://localhost:8091";
+const MAIL = process.env.MAIL_URL ?? "http://localhost:8025";
 
 // The demo company's drivers (the backend's README).
 const PIN = "2580";
@@ -63,20 +64,73 @@ export class DriversPhone {
   }
 }
 
+// A mobile number nobody has yet: a second run on the same backend is someone
+// else, with limits of their own.
+export const newPhone = () => `0911${String(randomInt(1_000_000)).padStart(6, "0")}`;
+
 interface SandboxPhone {
   texts: { body: string }[] | null;
 }
 
-// Waits for a text to a phone that matches, and gives what matched.
-export async function textTo(phone: string, wanted: RegExp): Promise<string> {
+// Waits until the newest of some messages that matches gives what matched.
+async function arrived(
+  messages: () => Promise<string[]>,
+  wanted: RegExp,
+  not?: string,
+): Promise<string> {
   for (let tries = 0; tries < 40; tries++) {
-    const answer = await fetch(`${SANDBOX}/api/phones/${phone}`);
-    const { texts } = (await answer.json()) as SandboxPhone;
-    for (const { body } of (texts ?? []).toReversed()) {
-      const found = wanted.exec(body);
-      if (found) return found[1] ?? found[0];
+    for (const message of await messages()) {
+      const [all, part = all] = wanted.exec(message) ?? [];
+      if (part && part !== not) return part;
     }
     await new Promise((done) => setTimeout(done, 250));
   }
-  throw new Error(`No text to ${phone} says ${wanted}`);
+  throw new Error(`Nothing came that says ${wanted}`);
+}
+
+// Waits for a text to a phone that matches, and gives what matched. `not` is
+// what an earlier text said.
+export const textTo = (phone: string, wanted: RegExp, not?: string) =>
+  arrived(
+    async () => {
+      const answer = await fetch(`${SANDBOX}/api/phones/${phone}`);
+      const { texts } = (await answer.json()) as SandboxPhone;
+      return (texts ?? []).map(({ body }) => body).toReversed();
+    },
+    wanted,
+    not,
+  );
+
+interface Mailbox {
+  messages: { ID: string }[];
+}
+
+// The same for an email.
+export const emailTo = (address: string, wanted: RegExp) =>
+  arrived(async () => {
+    const query = new URLSearchParams({ query: `to:"${address}"` });
+    const found = await fetch(`${MAIL}/api/v1/search?${query}`);
+    const { messages } = (await found.json()) as Mailbox;
+    return Promise.all(
+      messages.map(async ({ ID }) => {
+        const answer = await fetch(`${MAIL}/api/v1/message/${ID}`);
+        return ((await answer.json()) as { Text: string }).Text;
+      }),
+    );
+  }, wanted);
+
+// Someone invited to the demo company's office, with the password they were
+// given.
+export async function invited(name: string, phone: string) {
+  const at = { baseUrl: `${API}/api/v1` };
+  const { response } = await createKifletClient(at).POST("/session", {
+    body: { identifier: "demo@kiflet.et", password: "kiflet-demo" },
+  });
+  const [cookie = ""] = response.headers.getSetCookie().map((c) => c.split(";")[0]);
+  const { data, error } = await createKifletClient({ ...at, headers: { cookie } }).POST(
+    "/team",
+    { body: { full_name: name, phone, role: "dispatcher" } },
+  );
+  if (!data) throw new Error(`${name} wasn't invited: ${JSON.stringify(error)}`);
+  return data;
 }

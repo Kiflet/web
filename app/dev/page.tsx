@@ -17,6 +17,24 @@ const pages: [string, [string, string][]][] = [
     ],
   ],
   [
+    "Signing in and up",
+    [
+      ["Sign in", "/dev/account/login"],
+      ["Sign in, refused", "/dev/account/login-refused"],
+      ["Sign in, a driver", "/dev/account/login-driver"],
+      ["Sign up", "/dev/account/signup"],
+      ["Sign up, to correct", "/dev/account/signup-refused"],
+      ["The code to sign up", "/dev/account/verify"],
+      ["Forgot the password", "/dev/account/forgot"],
+      ["A link by email", "/dev/account/forgot-email"],
+      ["A code by text", "/dev/account/forgot-code"],
+      ["A link that expired", "/dev/account/forgot-expired"],
+      ["A new password", "/dev/account/reset"],
+      ["An email confirmed", "/dev/account/email-confirmed"],
+      ["Too late to confirm", "/dev/account/email-expired"],
+    ],
+  ],
+  [
     "The public pages",
     [
       ["Tracking, on the way", "/dev/track/on-the-way"],
@@ -28,7 +46,6 @@ const pages: [string, [string, string][]][] = [
       ["Confirming a delivery", "/dev/confirm/open"],
       ["A delivery confirmed", "/dev/confirm/confirmed"],
       ["A delivery with a problem", "/dev/confirm/problem"],
-      ["Sign in", "/dev/login"],
       ["Front page", "/dev/landing"],
       ["Not found", "/dev/nothing-here"],
       ["Something broke", "/dev/broken"],

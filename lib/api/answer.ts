@@ -16,7 +16,7 @@ export interface Refusal {
 export type Answer<T> =
   { data: T; refusal?: undefined } | { data?: undefined; refusal: Refusal };
 
-interface Result<T> {
+export interface Result<T> {
   data?: T;
   error?: unknown;
   response: Response;

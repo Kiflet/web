@@ -301,6 +301,13 @@ sequenceDiagram
   `GET /api/v1/me`, choose their own and sign out.
 - **`next`** must be a local path under `/app` or `/platform`, as the Go
   app's `safeNext` requires of `/app`.
+- **Leaving for the dashboard** loads the page anew (`lib/leave.ts`): a
+  redirect in a server action is followed inside this app, and the page may
+  still be the Go app's. The action says where to go, and the form's component
+  goes there; without JavaScript it is a redirect. An action that sets a
+  cookie also has its page drawn again, by when the link or the code is used
+  up: such a page gives `<Keep />`, which keeps the form until the browser
+  has left.
 - **On `app.kiflet.et` only:** sign-in, sign-up and the resets, whose
   answers set the cookie, are on the dashboard's host; the public pages
   need no session.

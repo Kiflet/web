@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      BACKEND: f7cf834d456b5e2aadb1e999d1966042fa9d8a66
+      BACKEND: ed55cf50cc76628adfc626ec2eaed925776e7fee
     steps:
       - uses: actions/checkout@v7
         with:
