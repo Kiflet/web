@@ -4,9 +4,14 @@
 FROM node:24-slim AS build
 WORKDIR /src
 RUN npm install --global pnpm@12.16.1
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/tokens/package.json packages/tokens/
-RUN pnpm install --frozen-lockfile
+# @kiflet/api needs a GitHub token to read, which stays out of every layer.
+RUN --mount=type=secret,id=github_token,required=true \
+  export NODE_AUTH_TOKEN="$(cat /run/secrets/github_token)" && \
+  export NPM_CONFIG_USERCONFIG=/tmp/npmrc && \
+  echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > /tmp/npmrc && \
+  pnpm install --frozen-lockfile
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build

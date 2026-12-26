@@ -14,7 +14,7 @@ export function DeadEnd({
 }: {
   title: string;
   stopped?: boolean;
-  actions: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -28,7 +28,7 @@ export function DeadEnd({
         </div>
         <h1 className="text-[3.25rem] max-desk:text-[2.5rem]">{title}</h1>
         <div className="max-w-[40em] text-[1.1875rem]">{children}</div>
-        <div className="flex flex-wrap gap-3">{actions}</div>
+        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
       </main>
     </>
   );

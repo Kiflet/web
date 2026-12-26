@@ -21,6 +21,36 @@ export function projection(box: Box, width: number, height: number) {
   ];
 }
 
+// The box that puts these points in a picture of this size, with at least a
+// margin around them for the towns' names.
+export function around(
+  points: readonly LatLng[],
+  width: number,
+  height: number,
+  margin: number,
+): Box {
+  const lats = points.map(([lat]) => lat);
+  const lngs = points.map(([, lng]) => lng);
+  const [south, north] = [Math.min(...lats), Math.max(...lats)];
+  const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
+  const degree = Math.min(
+    (width - 2 * margin) / Math.max(east - west, 0.2),
+    (height - 2 * margin) / Math.max(north - south, 0.2),
+  );
+  const [lat, lng] = [(south + north) / 2, (west + east) / 2];
+  const [up, across] = [height / degree / 2, width / degree / 2];
+  return { south: lat - up, north: lat + up, west: lng - across, east: lng + across };
+}
+
+// The share of a route's length at which it reaches one of its points.
+export function shareAt(points: readonly LatLng[], index: number): number {
+  const lengths = points
+    .slice(1)
+    .map(([lat, lng], i) => Math.hypot(lat - points[i]![0], lng - points[i]![1]));
+  const sum = (part: number[]) => part.reduce((a, b) => a + b, 0);
+  return sum(lengths) === 0 ? 0 : sum(lengths.slice(0, index)) / sum(lengths);
+}
+
 // The point a share of the way along a line, the direction it heads there in
 // degrees, and the line up to it.
 export function along(line: readonly Point[], share: number) {

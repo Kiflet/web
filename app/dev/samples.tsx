@@ -7,6 +7,7 @@ import type { DriverSummary } from "@/components/drivers/driver-list";
 import type { OverviewData } from "@/components/overview/overview";
 import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
+import type { MyShipment } from "@/components/public/my-shipments";
 import type { TrackedShipment } from "@/components/public/tracking";
 import { RouteSketch, type SketchTown } from "@/components/road/route-sketch";
 import type { ShipmentDetail } from "@/components/shipments/shipment-page";
@@ -533,21 +534,50 @@ export const rules: AlertRule[] = [
   },
 ];
 
+const stepNames = [
+  ["booked", "Booked"],
+  ["preparing", "Preparing"],
+  ["on_the_way", "On the way"],
+  ["arrived", "Arrived"],
+  ["delivered", "Delivered"],
+] as const;
+
+// The stages of a load, from when each was reached.
+const steps = (...times: string[]): TrackedShipment["steps"] =>
+  stepNames.map(([code, label], i) => ({
+    code,
+    label,
+    at: times[i],
+    state: i === times.length - 1 ? "now" : i < times.length ? "done" : "next",
+  }));
+const reached = [
+  "2026-12-22T15:48:00+03:00",
+  "2026-12-22T16:02:00+03:00",
+  "2026-12-23T06:40:00+03:00",
+];
+const updates = [
+  { at: reached[0]!, label: "Shipment booked" },
+  { at: reached[1]!, label: "Driver assigned" },
+  { at: reached[2]!, label: "In transit" },
+];
+
 const onTheWay: TrackedShipment = {
   number: "ET-20261223-4F2K",
   company: { name: "Abay Freight", phone: "0911 555 001" },
   from: "Djibouti",
   to: "Addis Ababa",
-  cargo: "Steel rebar, 12 mm",
-  step: "on_the_way",
+  status: status("in_transit"),
   expected: today("18:30"),
   kilometresLeft: 290,
+  confirmByText: true,
   seen: { place: "near Awash", at: today("14:16") },
-  times: {
-    booked: "2026-12-22T15:48:00+03:00",
-    preparing: "2026-12-22T16:02:00+03:00",
-    on_the_way: "2026-12-23T06:40:00+03:00",
+  journey: {
+    from: { town: "Djibouti", at: [11.589, 43.146] },
+    to: { town: "Addis Ababa", at: [9.03, 38.74] },
+    truck: [9, 40.15],
   },
+  steps: steps(...reached),
+  updates,
 };
 
 export const tracked: Record<string, TrackedShipment> = {
@@ -557,27 +587,91 @@ export const tracked: Record<string, TrackedShipment> = {
     number: "ET-20261223-8QWM",
     from: "Addis Ababa",
     to: "Mekelle",
+    status: status("delayed"),
     late: true,
+    reason: "Road conditions",
     expected: today("19:00"),
     seen: { place: "near Woldia", at: today("14:11") },
+    journey: {
+      from: { town: "Addis Ababa", at: [9.03, 38.74] },
+      to: { town: "Mekelle", at: [13.497, 39.475] },
+      truck: [11.85, 39.6],
+    },
+    updates: [
+      ...updates,
+      { at: today("13:20"), label: "Delayed", detail: "Road conditions" },
+    ],
   },
   delivered: {
     ...onTheWay,
     number: "ET-20261221-1LGS",
     from: "Addis Ababa",
     to: "Gondar",
-    cargo: "Wheat flour",
-    step: "delivered",
-    times: { ...onTheWay.times, arrived: today("11:05"), delivered: today("11:40") },
-    confirmHref: "/dev/confirm",
+    status: status("delivered"),
+    delivered: today("11:40"),
+    confirmed: true,
+    kilometresLeft: undefined,
+    seen: undefined,
+    journey: undefined,
+    steps: steps(...reached, today("11:05"), today("11:40")),
+    updates: [
+      ...updates,
+      { at: today("11:05"), label: "Arrived" },
+      { at: today("11:40"), label: "Delivered" },
+    ],
+  },
+  cancelled: {
+    ...onTheWay,
+    status: status("cancelled"),
+    expected: undefined,
+    kilometresLeft: undefined,
+    seen: undefined,
+    journey: undefined,
+    steps: steps(),
+    updates: [updates[0]!, { at: today("09:10"), label: "Cancelled" }],
   },
 };
 
-export const delivery: Delivery = {
+export const mine: MyShipment[] = [
+  {
+    number: "ET-20261223-4F2K",
+    company: "Abay Freight",
+    from: "Djibouti",
+    to: "Addis Ababa",
+    status: status("in_transit"),
+    booked: reached[0]!,
+    expected: today("18:30"),
+  },
+  {
+    number: "ET-20261224-7K3M",
+    company: "Selam Transport",
+    from: "Hawassa",
+    to: "Addis Ababa",
+    status: { code: "pending", label: "Booked" },
+    booked: today("08:12"),
+  },
+  {
+    number: "ET-20261221-1LGS",
+    company: "Abay Freight",
+    from: "Addis Ababa",
+    to: "Gondar",
+    status: status("delivered"),
+    booked: "2026-12-21T09:30:00+03:00",
+    delivered: today("11:40"),
+  },
+];
+
+const delivery: Delivery = {
   company: "Abay Freight",
+  number: "ET-20261221-1LGS",
+  from: "Addis Ababa",
+  to: "Gondar",
   cargo: "Wheat flour, 15,000 kg",
+  status: status("delivered"),
   deliveredAt: today("11:40"),
   receivedBy: "Girma Wolde",
+  canConfirm: true,
+  canReport: true,
   signature: (
     <svg viewBox="0 0 300 110" role="img" aria-label="Girma Wolde" className="max-w-75">
       <path
@@ -597,6 +691,13 @@ export const delivery: Delivery = {
     </div>
   )),
   trackingHref: "/dev/track/delivered",
+};
+
+// What the receiver has answered: nothing yet, that it came, or what is wrong.
+export const deliveries: Record<string, Delivery> = {
+  open: delivery,
+  confirmed: { ...delivery, confirmedAt: today("13:55"), canConfirm: false },
+  problem: { ...delivery, problem: "3 bags missing" },
 };
 
 export const landing: {
