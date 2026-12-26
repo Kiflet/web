@@ -1,12 +1,14 @@
 import type { QueryKey } from "@tanstack/react-query";
 
+import type { Moved } from "./positions";
+
 // What the live socket sends, from the backend's api/asyncapi/live.yaml, which
 // @kiflet/api doesn't carry. Only what this app uses.
 export type LiveMessage =
   | { type: "shipment"; data: { id: string } }
   | { type: "alert"; data: LiveAlert }
   | { type: "payment" | "invoice"; data: { id: string } }
-  | { type: "locations"; data: { drivers: unknown[] } };
+  | { type: "locations"; data: { drivers: Moved[] } };
 
 export interface LiveAlert {
   id: string;
@@ -30,7 +32,8 @@ interface Changed {
   now: QueryKey[];
   // With everything else that comes within a moment.
   soon?: QueryKey[];
-  // Positions come every few seconds, and these say them in words.
+  // Positions come every few seconds: the maps show each (positions.ts), and
+  // these say them in words.
   seldom?: QueryKey[];
 }
 

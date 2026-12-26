@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { noTiles } from "./tiles";
+
 const pages = [
   "/",
   "/dev",
@@ -86,6 +88,7 @@ for (const theme of ["light", "dark"] as const) {
           if (message.type() === "error" && !missing) problems.push(message.text());
         });
 
+        await noTiles(page.context());
         await page.goto(path);
         expect(problems, "errors in the browser, blocked scripts included").toEqual([]);
 

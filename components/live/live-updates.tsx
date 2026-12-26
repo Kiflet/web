@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { useToast } from "@/components/ui/say";
 import { burst, changed, isLiveMessage, type LiveAlert } from "@/lib/live/messages";
+import { moved } from "@/lib/live/positions";
 import { openLive, type LiveState } from "@/lib/live/socket";
 import { notify } from "@/lib/notify";
 
@@ -33,6 +34,7 @@ export function LiveUpdates() {
       missed: () => void queries.invalidateQueries(),
       message: (message) => {
         if (!isLiveMessage(message)) return;
+        if (message.type === "locations") moved(message.data.drivers);
         const keys = changed(message);
         keys.now.forEach(again);
         soon.add(keys.soon ?? []);

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { tiles } from "@/lib/map/tiles";
 import { securityHeaders } from "@/lib/security";
 import {
   isLanguage,
@@ -23,6 +24,7 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const headers = securityHeaders(nonce, {
     development: process.env.NODE_ENV === "development",
+    tiles: tiles().url,
   });
 
   const forwarded = new Headers(request.headers);
