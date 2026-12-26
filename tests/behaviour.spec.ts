@@ -78,6 +78,20 @@ test("while the backend is away, a page says so and a form keeps what was typed"
   await expect(page.getByLabel("Mobile number")).toHaveValue("0911223344");
 });
 
+test("signing in while the backend is away keeps who it was, not the password", async ({
+  page,
+}) => {
+  await page.goto(`${production}/login`);
+  await page.getByLabel("Mobile number or email").fill("0911223300");
+  await page.getByLabel("Password").fill("a-long-one");
+  await page.getByLabel("Stay signed in for 30 days").check();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("We couldn't complete that.")).toBeVisible();
+  await expect(page.getByLabel("Mobile number or email")).toHaveValue("0911223300");
+  await expect(page.getByLabel("Password")).toHaveValue("");
+  await expect(page.getByLabel("Stay signed in for 30 days")).toBeChecked();
+});
+
 test("a dialog takes the keyboard, and Escape gives it back", async ({ page }) => {
   await page.goto("/dev/components");
   const open = page.getByRole("button", { name: "Cancel the load" }).first();

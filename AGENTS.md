@@ -22,8 +22,10 @@ dashboard (`/app`), the operator's pages (`/platform`) and the public pages
 
 The app builds, with its security headers, the new look
 (`docs/design.md`, section 16), its components, and the first pages drawn
-with sample data under `/dev`. Wave 1's pages (`/track`, `/c/[token]`) show
-the API's data; nothing is served to anyone yet. Until a page has moved here
+with sample data under `/dev`. Wave 1's pages (`/track`, `/c/[token]`) and
+wave 2's (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`) show the
+API's data, and signing in leads to the Go app's dashboard; nothing is served to
+anyone yet. Until a page has moved here
 (`docs/migration.md`, the page inventory), the Go app in Kiflet/backend is
 what users see, and it is the reference for how the page must behave, except where
 `docs/design.md` (section 19) says otherwise. The Go pages have been

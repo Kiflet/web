@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import type { PhoneStep } from "@/components/public/phone-form";
 import { answer } from "@/lib/api/answer";
-import { passCookies } from "@/lib/api/cookies";
+import { answerWithCookies } from "@/lib/api/cookies";
 import { api } from "@/lib/api/server";
 import { typed } from "@/lib/form";
 
@@ -30,23 +30,16 @@ export async function findShipments(_: PhoneStep, form: FormData): Promise<Phone
   }
 
   const code = typed(form, "code");
-  let answered: Response | undefined;
-  const { refusal } = await answer(
-    api()
-      .POST("/track/phone/verify", { params, body: { phone, code } })
-      .then((result) => {
-        answered = result.response;
-        return result;
-      }),
+  const { refusal } = await answerWithCookies(
+    api().POST("/track/phone/verify", { params, body: { phone, code } }),
   );
-  if (refusal || !answered) {
-    const error = refusal?.fields.code;
+  if (refusal) {
+    const error = refusal.fields.code;
     return {
       sentTo: phone,
       error,
-      problem: error ? undefined : refusal?.message || t("internalDetail"),
+      problem: error ? undefined : refusal.message || t("internalDetail"),
     };
   }
-  await passCookies(answered);
   redirect("/track/mine");
 }

@@ -234,10 +234,10 @@ Built with wave 2, since signing in is how a session starts here.
 
 - [ ] A Playwright test signs in here, opens a Go page, comes back, and
       signs out from each side.
-- [ ] The backend's cross-origin check refuses a change posted from
+- [x] The backend's cross-origin check refuses a change posted from
       another site to `/api/v1/*` with the cookie, and accepts this app's,
       from the browser and from its server actions.
-- [ ] Sign-ins are limited by each person's own address: one client
+- [x] Sign-ins are limited by each person's own address: one client
       that reaches the backend's sign-in limit is refused, and another
       client can still sign in (the address is forwarded).
 - [ ] The shell is right for the dispatcher, fleet manager, admin and
@@ -279,6 +279,16 @@ browser tests on the backend. Left before they move: the parity checklist
 (section 9), the performance gate on a real phone, and this app deployed
 beside the backend. The map is a sketch of the route, drawn on the server,
 until W0's choice of tiles.
+
+**Wave 2 here** (2026-12-26): `/login`, `/signup`, `/signup/verify`,
+`/forgot`, `/reset/[token]`, `/reset/phone` and `/verify-email/[token]`, with
+browser tests on the backend for the walkthrough's section 1 and the lockout
+of its section 11. Signing in leads to the Go app's dashboard, and its
+**Sign out** back here. Left before they move: W3's shell, the parity
+checklist, and the result of signing out, which the Go app says on its own
+next page. What differs from the Go pages: phone or e-mail is one field, the
+town is chosen from the list, a wrong form lists what to correct, and the
+hints that texts or e-mail are simulated are gone (development only).
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

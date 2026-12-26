@@ -54,7 +54,8 @@ included. The checks are in [`AGENTS.md`](AGENTS.md).
 
 ### Against the backend
 
-Tracking and confirming a delivery show the backend's data. Start one with
+Tracking, confirming a delivery, signing in and signing up show the backend's
+data. Start one with
 its demo company, from a clone of Kiflet/backend (`make clients-up`, on
 <http://localhost:8080>), then:
 
@@ -65,6 +66,9 @@ pnpm build && pnpm test:backend   # the browser tests on it
 ```
 
 A tracking number and a confirmation link are in the texts its phones got, in
-the provider sandbox (<http://localhost:8091/phones/0911223344>). The tests
+the provider sandbox (<http://localhost:8091/phones/0911223344>), and the links
+to confirm an address or choose a new password are in the email it sent
+(<http://localhost:8025>). `SANDBOX_URL` and `MAIL_URL` say where, if not
+there. The tests
 deliver two of the demo company's loads, so start the backend afresh
 (`make clients-down clients-up`) when they run out.

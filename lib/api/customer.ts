@@ -4,17 +4,9 @@ import { cache } from "react";
 
 import { chosenLanguage } from "@/lib/i18n/chosen";
 import type { Language } from "@/lib/i18n/language";
+import { part } from "@/lib/path";
 import { answer } from "./answer";
 import { api } from "./server";
-
-// A part of an address as the API is to get it. Next.js gives it encoded.
-export function part(of: string): string {
-  try {
-    return decodeURIComponent(of);
-  } catch {
-    return of;
-  }
-}
 
 // Without a language, the API answers in the one the company writes to its
 // customers in.

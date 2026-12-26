@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 
 import { TrackPage } from "@/components/public/track-form";
 import { Tracking } from "@/components/public/tracking";
-import { getLoad, part } from "@/lib/api/customer";
+import { getLoad } from "@/lib/api/customer";
 import { refused } from "@/lib/api/refused";
+import { part } from "@/lib/path";
 import { toTracked } from "./view";
 
 export async function generateMetadata({

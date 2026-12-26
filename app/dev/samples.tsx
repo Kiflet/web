@@ -1,4 +1,5 @@
 // Made-up people, companies and loads for the pages under /dev.
+import type { SignUpChoices } from "@/components/account/sign-up";
 import { ImageIcon } from "lucide-react";
 
 import type { Alert } from "@/components/alerts/alert-list";
@@ -721,4 +722,14 @@ export const landing: {
   trialDays: 14,
   vatPercent: 15,
   supportEmail: "support@example.com",
+};
+
+export const signUpChoices: SignUpChoices = {
+  towns: ["Adama", "Addis Ababa", "Bahir Dar", "Dire Dawa", "Hawassa", "Mekelle"],
+  trialDays: 14,
+  trialDrivers: 10,
+  plans: [
+    { code: "starter", name: "Starter", monthlySantim: 250000, annualSantim: 2500000 },
+    { code: "business", name: "Business", monthlySantim: 900000, annualSantim: 9000000 },
+  ],
 };

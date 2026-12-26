@@ -1,10 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Truck } from "@/components/road/truck";
 import { Brand } from "@/components/shell/brand";
-import { Button } from "@/components/ui/button";
-import { Check, TextField } from "@/components/ui/field";
 
 // The road beside the form, on a screen with room for it.
 function Highway() {
@@ -39,19 +36,19 @@ function Highway() {
   );
 }
 
-// Signing in, signing up and getting back in.
+// Signing in, signing up and getting back in. In English, as the dashboard is.
 export function AccountPage({
   title,
   about,
   children,
 }: {
   title: string;
-  about?: string;
+  about?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh">
-      <div className="flex flex-1 flex-col px-6 pt-8 pb-12">
+    <div lang="en" className="flex min-h-dvh">
+      <div className="flex min-w-0 flex-1 flex-col px-6 pt-8 pb-12">
         <header className="text-ink">
           <Brand />
         </header>
@@ -65,54 +62,5 @@ export function AccountPage({
       </div>
       <Highway />
     </div>
-  );
-}
-
-export function SignIn({
-  action,
-  error,
-  identifier,
-}: {
-  action?: (form: FormData) => Promise<void>;
-  // Why the last try was refused.
-  error?: string;
-  identifier?: string;
-}) {
-  return (
-    <AccountPage title="Sign in">
-      <form action={action} className="contents">
-        <TextField
-          name="identifier"
-          label="Mobile number or email"
-          autoComplete="username"
-          autoCapitalize="none"
-          defaultValue={identifier}
-          required
-        />
-        <TextField
-          name="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          error={error}
-          required
-        />
-        <Check name="remember" label="Stay signed in on this computer" />
-        <Button type="submit" look="primary" large>
-          Sign in
-        </Button>
-      </form>
-      <div className="flex flex-wrap justify-between gap-3">
-        <Link href="/forgot" prefetch={false}>
-          Forgot your password?
-        </Link>
-        <Link href="/signup" prefetch={false}>
-          Start a free trial
-        </Link>
-      </div>
-      <p className="border-t-[1.5px] border-rule pt-4 text-mute">
-        Driver? Use the Kiflet app on your phone.
-      </p>
-    </AccountPage>
   );
 }
