@@ -5,7 +5,6 @@ import { ImageIcon } from "lucide-react";
 import type { SignUpChoices } from "@/components/account/sign-up";
 import type { Alert } from "@/components/alerts/alert-list";
 import type { AlertRule } from "@/components/alerts/alerts-page";
-import type { DriverSummary } from "@/components/drivers/driver-list";
 import type { OverviewData } from "@/components/overview/overview";
 import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
@@ -481,64 +480,6 @@ export const choices: DriverChoice[] = [
     plate: "3-DR-02288",
     disabledReason: "The truck’s inspection (ቦሎ) ran out on 20 December",
   },
-];
-
-export const driverViews = views(
-  [
-    ["All", 20],
-    ["On a load", 15],
-    ["Free", 2],
-    ["Quiet", 1],
-    ["Off duty", 3],
-  ],
-  `${base}/drivers`,
-);
-
-const driver = (
-  name: string,
-  rest: Omit<DriverSummary, "name" | "href" | "phone">,
-): DriverSummary => ({
-  name,
-  href: `${base}/drivers/${name.split(" ")[0]!.toLowerCase()}`,
-  phone: "0912 555 028",
-  ...rest,
-});
-
-export const drivers: DriverSummary[] = [
-  driver("Abel Tadesse", {
-    plate: "3-AA-47210",
-    load: { status: status("in_transit"), route: "Djibouti to Addis Ababa" },
-    place: "near Awash",
-    seenAt: today("14:16"),
-    battery: 64,
-  }),
-  driver("Samuel Worku", {
-    plate: "3-OR-20975",
-    load: { status: status("issue"), route: "Addis Ababa to Dire Dawa" },
-    place: "near Awash",
-    seenAt: today("13:58"),
-    battery: 31,
-  }),
-  driver("Yonas Haile", {
-    plate: "3-AA-31842",
-    load: { status: status("delayed"), route: "Addis Ababa to Mekelle" },
-    place: "near Woldia",
-    seenAt: today("14:11"),
-    battery: 78,
-  }),
-  driver("Bereket Alemu", {
-    plate: "3-AM-11604",
-    load: { status: status("in_transit"), route: "Addis Ababa to Bahir Dar" },
-    place: "near Fiche",
-    seenAt: today("11:05"),
-    quiet: true,
-  }),
-  driver("Ruth Mengistu", {
-    plate: "3-AA-52708",
-    place: "Addis Ababa",
-    seenAt: today("14:14"),
-    battery: 83,
-  }),
 ];
 
 export const alertViews = views(
@@ -1135,4 +1076,192 @@ export const oneVehicle: Schema<"VehicleDetail"> = {
   ],
   recent_shipments: recent,
   actions: ["edit"],
+};
+
+const ONLINE = { code: "live", label: "Online now" };
+const OFFLINE = { code: "offline", label: "Offline" };
+const TRIP = { code: "trip", label: "On a trip" };
+const FREE = { code: "available", label: "Available" };
+
+const rostered = (
+  id: string,
+  name: string,
+  more: Partial<Schema<"RosterDriver">> = {},
+): Schema<"RosterDriver"> => ({
+  id,
+  name,
+  phone: `091234560${id}`,
+  group: TRIP,
+  current_load: {
+    id,
+    tracking_number: "ET-20261224-MWFZPRQ7HP",
+    status: status("in_transit"),
+  },
+  active_loads: 1,
+  vehicle: { id, plate: "3-A47210 AA" },
+  connection: ONLINE,
+  last_sync_at: new Date(now.getTime() - 4 * 60_000).toISOString(),
+  battery: 64,
+  location_off: false,
+  last_seen: { town: "Awash", inside: false, at: now.toISOString() },
+  licence: paper("2029-06-13"),
+  actions: ["edit"],
+  ...more,
+});
+
+const expiring = rostered("3", "Yonas Tadesse", {
+  licence: paper("2027-01-09", DUE),
+  actions: ["edit", "remind_licence"],
+});
+
+export const roster: Schema<"DriverRoster"> = {
+  tabs: [
+    { code: "all", label: "All", count: 62 },
+    { ...TRIP, count: 41 },
+    { ...FREE, count: 14 },
+    { code: "off", label: "Off duty", count: 7 },
+    { code: "inactive", label: "Deactivated", count: 3 },
+  ],
+  places: { used: 62, allowed: 100, plan: "Business" },
+  licences_due: [
+    rostered("2", "Hana Girma", {
+      licence: paper("2026-12-20", LAPSED),
+      actions: ["edit", "remind_licence"],
+    }),
+    expiring,
+  ],
+  drivers: [
+    rostered("1", "Abebe Girma", { active_loads: 2 }),
+    rostered("2", "Hana Girma", {
+      group: FREE,
+      current_load: null,
+      active_loads: 0,
+      last_seen: { town: "Addis Ababa", inside: true, at: now.toISOString() },
+      licence: paper("2026-12-20", LAPSED),
+    }),
+    expiring,
+    rostered("4", "Bereket Alemu", {
+      connection: OFFLINE,
+      last_sync_at: new Date(now.getTime() - 5 * 3_600_000).toISOString(),
+      battery: 12,
+      location_off: true,
+      vehicle: null,
+    }),
+    rostered("5", "Samuel Tesfaye", {
+      group: { code: "off", label: "Off duty" },
+      current_load: null,
+      active_loads: 0,
+      connection: { code: "never", label: "Never online" },
+      last_sync_at: null,
+      battery: null,
+      last_seen: null,
+      licence: null,
+    }),
+  ],
+  page: 2,
+  per_page: 5,
+  total: 62,
+  actions: ["message_drivers", "add_driver"],
+};
+
+export const oneDriver: Schema<"DriverDetail"> = {
+  id: "3",
+  name: "Yonas Tadesse",
+  phone: "0912345603",
+  active: true,
+  details_removed_at: null,
+  group: TRIP,
+  vehicle: { id: "2", plate: "3-B33210 AA" },
+  licence: paper("2027-01-09", DUE),
+  figures: {
+    active_loads: 1,
+    delivered_today: 0,
+    delivered_this_month: 14,
+    delivered_in_all: 212,
+  },
+  last_30_days: {
+    delivered: 16,
+    on_time: 13,
+    with_due_time: 15,
+    on_time_rate: 13 / 15,
+    average_transit_hours: 15.6,
+    issues: 1,
+  },
+  position: {
+    lat: 9.09,
+    lng: 40.43,
+    at: new Date(now.getTime() - 4 * 60_000).toISOString(),
+    speed_kph: 61,
+  },
+  recent_shipments: recent,
+  app: {
+    connection: ONLINE,
+    last_sync_at: new Date(now.getTime() - 60_000).toISOString(),
+    battery: 44,
+    location_off: false,
+    power_saving: true,
+    waiting: 3,
+    storage_kb: 49_152,
+    language: "am",
+    clock_off_by_seconds: 312,
+    facts: [
+      { name: "App", value: "Installed, version 1.0.0", warn: false },
+      { name: "Location permission", value: "Only while the app is open", warn: true },
+    ],
+  },
+  last_sign_in_at: "2026-12-24T05:00:00Z",
+  reports: [{ id: "1", at: "2026-12-23T12:00:00Z", app_version: "1.0.0" }],
+  actions: ["edit", "reset_pin", "deactivate", "remind_licence"],
+};
+
+export const driverOptions: Schema<"DriverOptions"> = {
+  vehicles: [
+    { id: "1", plate: "3-A47210 AA", type: HEAVY },
+    { id: "3", plate: "2-C77881 OR", type: null },
+  ],
+  places: roster.places,
+};
+
+export const pin: Schema<"Credential"> = {
+  kind: "pin",
+  value: "482915",
+  texted_to: "0912 ••• 603",
+  sign_in_as: "0912345603",
+  sign_in_at: "https://app.kiflet.example/driver",
+};
+
+export const broadcasts: Schema<"Broadcasts"> = {
+  recipients: [
+    {
+      id: "1",
+      name: "Abebe Girma",
+      connection: ONLINE,
+      last_sync_at: new Date(now.getTime() - 60_000).toISOString(),
+      loads: 2,
+      by_sms: false,
+    },
+    {
+      id: "4",
+      name: "Bereket Alemu",
+      connection: OFFLINE,
+      last_sync_at: null,
+      loads: 1,
+      by_sms: true,
+    },
+  ],
+  quick_messages: [
+    "Call the office as soon as you can.",
+    "The road ahead is closed. Wait for instructions.",
+    "Checkpoint delays reported ahead. Drive carefully.",
+  ],
+  sent: [
+    {
+      id: "1",
+      body: "The road at Awash is closed until 16:00. Wait at Metehara.",
+      sender: "Hirut Alemu",
+      at: new Date(now.getTime() - 3 * 3_600_000).toISOString(),
+      drivers: 17,
+      by_sms: 3,
+    },
+  ],
 };

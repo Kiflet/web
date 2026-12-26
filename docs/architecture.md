@@ -407,13 +407,16 @@ does with each (`live.yaml` fixes their final shapes):
 
 | `type` | `data` | What this app does |
 |---|---|---|
-| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
-| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" |
+| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the drivers, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
+| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen", at most every 30 s |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
 | `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 
+- **A live part of a page** is drawn by the server first and kept by `useLive`
+  (`lib/live/use-live.ts`), which also moves "4 min ago" on each minute. React
+  changes only what differs, so focus, an open menu and an open dialog stay.
 - **What is in use waits** (`useLiveHold`, to come with the first page that
-  needs it, in wave 4): while a part of the page has a
+  needs it, in wave 5): while a part of the page has a
   focused field, a menu or dialog opened from it, or selected rows, the
   invalidations of its keys queue, and run 5 s after it is free.
 - **Reconnecting:** backoff from 1 s to 30 s, with jitter; on reconnect,
@@ -710,7 +713,7 @@ components/
   road/                 the road, trucks, signs, number plates, the route's sketch
   shell/                the top bar and the phone's tabs, the public pages' frame, banners
   map/                  the MapLibre map, its layers and store
-  live/                 LiveUpdates and its indicator; later useLiveHold
+  live/                 LiveUpdates and its indicator
   shipments/ drivers/ vehicles/ alerts/ billing/ …   feature components
 lib/
   api/                  server.ts, answer.ts, refused.tsx, cookies.ts, customer.ts, browser.ts, gate.ts

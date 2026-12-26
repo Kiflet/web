@@ -26,23 +26,37 @@ export function isLiveMessage(message: unknown): message is LiveMessage {
   return typeof type === "string" && KINDS.includes(type) && typeof data === "object";
 }
 
-// What has to be fetched again after a message (docs/architecture.md, section
-// 4): at once, and with everything else that comes within a moment.
-export function changed(message: LiveMessage): { now: QueryKey[]; soon: QueryKey[] } {
+interface Changed {
+  now: QueryKey[];
+  // With everything else that comes within a moment.
+  soon?: QueryKey[];
+  // Positions come every few seconds, and these say them in words.
+  seldom?: QueryKey[];
+}
+
+// What has to be fetched again after a message (docs/architecture.md, section 8).
+export function changed(message: LiveMessage): Changed {
   switch (message.type) {
     case "shipment":
       return {
         now: [["shipment", message.data.id]],
         // A load that moves on resolves its alerts, which sends no message.
-        soon: [["shipments"], ["overview"], ["map", "fleet"], ["me"], ["alerts"]],
+        soon: [
+          ["shipments"],
+          ["drivers"],
+          ["overview"],
+          ["map", "fleet"],
+          ["me"],
+          ["alerts"],
+        ],
       };
     case "alert":
       return { now: [["me"], ["alerts"]], soon: [["overview"]] };
     case "payment":
     case "invoice":
-      return { now: [[message.type, message.data.id], ["billing"], ["me"]], soon: [] };
+      return { now: [[message.type, message.data.id], ["billing"], ["me"]] };
     case "locations":
-      return { now: [], soon: [] };
+      return { now: [], seldom: [["drivers"]] };
   }
 }
 

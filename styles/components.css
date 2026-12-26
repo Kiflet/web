@@ -872,14 +872,15 @@
       td.wide {
         display: none;
       }
-      td[data-label]:not(.wide, :empty) {
-        display: grid;
-        grid-template-columns: 110px 1fr;
-        gap: 12px;
-        justify-items: start;
+      td[data-label]:not(.wide) {
+        position: relative;
+        padding-left: 122px;
 
         &::before {
           content: attr(data-label);
+          position: absolute;
+          left: 0;
+          width: 110px;
           color: var(--mute);
         }
       }

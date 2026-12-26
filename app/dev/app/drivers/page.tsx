@@ -1,14 +1,7 @@
-import { DriverList } from "@/components/drivers/driver-list";
-import { base, drivers, driverViews, now } from "../../samples";
+import { RosterPage } from "@/components/drivers/roster-page";
+import { refuse } from "../../refuse";
+import { base, now, roster } from "../../samples";
 
 export default function Page() {
-  return (
-    <DriverList
-      title="17 of 20 drivers on duty"
-      views={driverViews}
-      drivers={drivers}
-      now={now}
-      base={base}
-    />
-  );
+  return <RosterPage roster={roster} now={now} remind={refuse} base={base} />;
 }

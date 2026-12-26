@@ -97,14 +97,16 @@ it("knows what each message changes", () => {
   const { now, soon } = changed({ type: "shipment", data: { id: "7" } });
   expect(now).toEqual([["shipment", "7"]]);
   expect(soon).toContainEqual(["overview"]);
+  expect(soon).toContainEqual(["drivers"]);
   expect(soon).toContainEqual(["me"]);
   expect(changed({ type: "invoice", data: { id: "3" } }).now).toContainEqual([
     "invoice",
     "3",
   ]);
+  // Positions come every few seconds: only the words about them follow, seldom.
   expect(changed({ type: "locations", data: { drivers: [] } })).toEqual({
     now: [],
-    soon: [],
+    seldom: [["drivers"]],
   });
 });
 

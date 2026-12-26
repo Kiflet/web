@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -24,7 +24,9 @@ export function LiveUpdates() {
   const say = useToast();
 
   useEffect(() => {
-    const soon = burst((queryKey) => void queries.invalidateQueries({ queryKey }));
+    const again = (queryKey: QueryKey) => void queries.invalidateQueries({ queryKey });
+    const soon = burst(again);
+    const seldom = burst(again, 30_000);
     // In full: browsers from before 2024 take no other address.
     const close = openLive(`${window.location.origin.replace("http", "ws")}/ws`, {
       state: setState,
@@ -32,8 +34,9 @@ export function LiveUpdates() {
       message: (message) => {
         if (!isLiveMessage(message)) return;
         const keys = changed(message);
-        for (const queryKey of keys.now) void queries.invalidateQueries({ queryKey });
-        soon.add(keys.soon);
+        keys.now.forEach(again);
+        soon.add(keys.soon ?? []);
+        seldom.add(keys.seldom ?? []);
         if (message.type !== "alert") return;
         const { label, message: words, severity } = message.data;
         const link = about(message.data);
@@ -45,6 +48,7 @@ export function LiveUpdates() {
     return () => {
       close();
       soon.stop();
+      seldom.stop();
     };
   }, [queries, say]);
 

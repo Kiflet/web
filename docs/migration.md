@@ -253,7 +253,7 @@ someone with a password they were given; live updates of the alert count and
 the banners, with toasts for warnings and critical alerts; and the pages for
 no access, not found and a failure inside the shell. The browser tests on the
 backend are `tests/backend/dashboard.spec.ts`. Left for the page that needs
-it first: `useLiveHold` (wave 4). The operator's links lead to
+it first: `useLiveHold` (wave 5). The operator's links lead to
 `/app/platform` until wave 8.
 
 ---
@@ -313,7 +313,10 @@ driver or a date the API refuses starts over with the last 30 days.
 in a dialog, which then shows their new password. `/app/vehicles`,
 `/app/vehicles/new`, `/app/vehicles/[id]` and `…/edit` (2026-12-26). The list shows
 three papers running out, with the rest behind a link, and every tab, also an empty
-one.
+one. `/app/drivers`, `/app/drivers/new`, `/app/drivers/message`, `/app/drivers/[id]`
+and `…/edit` (2026-12-26). The list and a driver's page are the first that change
+while they are open. Still to come: the map on a driver's page, which has only the
+time and speed of the last position until then.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

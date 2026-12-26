@@ -41,6 +41,15 @@ export class DriversPhone {
     return data;
   }
 
+  // Whether a driver can sign in to their app with this PIN.
+  static async opens(phone: string, pin: string) {
+    const { response } = await createKifletClient({ baseUrl: `${API}/api/v1` }).POST(
+      "/driver/login",
+      { body: { phone, pin, device_id: randomUUID() } },
+    );
+    return response.ok;
+  }
+
   // The driver's loads that are in one of these statuses.
   async loads(...statuses: string[]) {
     const { shipments } = await this.sync({});
