@@ -16,7 +16,7 @@ export default defineConfig([
     ".next/**",
     "next-env.d.ts",
     "packages/tokens/dist/**",
-    "test-results/**",
+    "test-results*/**",
     "playwright-report/**",
   ]),
 ]);

@@ -3,7 +3,8 @@ import { along, path, projection, type Box, type LatLng } from "@/lib/sketch";
 import type { Going } from "./truck";
 
 export interface SketchTown {
-  name: string;
+  // Without one, only the road passes through it.
+  name?: string;
   at: LatLng;
   // Where a load starts or ends: drawn larger.
   end?: boolean;
@@ -52,7 +53,11 @@ export function RouteSketch({
 }) {
   const to = projection(box, width, height);
   const lines = routes.map((towns) => towns.map((town) => to(town.at)));
-  const towns = [...new Map(routes.flat().map((town) => [town.name, town])).values()];
+  const towns = [
+    ...new Map(
+      routes.flat().flatMap((town) => (town.name ? [[town.name, town] as const] : [])),
+    ).values(),
+  ];
   const placed = trucks.map((truck) => {
     const line = lines[truck.route]!;
     return { ...truck, ...along(truck.back ? line.toReversed() : line, truck.at) };

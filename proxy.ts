@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { securityHeaders } from "@/lib/security";
-import { isLanguage, LANGUAGE_COOKIE, LANGUAGE_HEADER } from "@/lib/i18n/language";
+import {
+  isLanguage,
+  LANGUAGE_COOKIE,
+  LANGUAGE_HEADER,
+  PATH_HEADER,
+} from "@/lib/i18n/language";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -18,7 +23,8 @@ export function proxy(request: NextRequest) {
   forwarded.set("Content-Security-Policy", headers["Content-Security-Policy"]);
   forwarded.set("x-nonce", nonce);
 
-  // Only this app sets it: one sent by the browser is dropped.
+  // Only this app sets these: ones sent by the browser are dropped.
+  forwarded.set(PATH_HEADER, request.nextUrl.pathname);
   forwarded.delete(LANGUAGE_HEADER);
   const asked = request.nextUrl.searchParams.get("lang");
   const language = isLanguage(asked) ? asked : undefined;

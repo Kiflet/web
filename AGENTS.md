@@ -22,8 +22,8 @@ dashboard (`/app`), the operator's pages (`/platform`) and the public pages
 
 The app builds, with its security headers, the new look
 (`docs/design.md`, section 16), its components, and the first pages drawn
-with sample data under `/dev`. No page is connected to the API or served to
-anyone yet: the backend has no `app` operation. Until a page has moved here
+with sample data under `/dev`. Wave 1's pages (`/track`, `/c/[token]`) show
+the API's data; nothing is served to anyone yet. Until a page has moved here
 (`docs/migration.md`, the page inventory), the Go app in Kiflet/backend is
 what users see, and it is the reference for how the page must behave, except where
 `docs/design.md` (section 19) says otherwise. The Go pages have been
@@ -39,6 +39,7 @@ pnpm install
 pnpm dev                     # http://localhost:3000/dev: every page with sample data
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 pnpm build && pnpm test:e2e  # the browser tests, on the production build
+pnpm test:backend            # the pages on a running backend (README.md)
 pnpm tokens                  # after a change to packages/tokens/tokens.json
 ```
 
@@ -48,8 +49,13 @@ pnpm tokens                  # after a change to packages/tokens/tokens.json
 - A page component takes what it shows as props and fetches nothing, so
   `/dev` can show it with sample data (`app/dev/samples.tsx`) and the real
   route with the API's. Its props' types describe the view, not the API.
+- A route calls the API through `answer(api().GET(…))` (`lib/api`), returns
+  `refused(refusal)` when it says no, and maps the data to the page's props
+  in a `view.ts` beside it. A form's action returns what was typed and what
+  is wrong, for `useActionState`, so it works without JavaScript.
 - A new page gets a `/dev` page and a line in `tests/pages.spec.ts`, which
-  checks it by day and night, at both widths, with axe.
+  checks it by day and night, at both widths, with axe. A page on the API
+  gets its flow in `tests/backend` too, on the backend's demo company.
 - The road is only for where a load is; yellow is only for late. Colours,
   corners and fonts come from `@kiflet/tokens`, never as values in a
   component.

@@ -10,6 +10,8 @@ const start = (port: number, env: Record<string, string> = {}) => ({
 // Against the production build: `pnpm build` first.
 export default defineConfig({
   testDir: "tests",
+  // These need a backend (playwright.backend.config.ts).
+  testIgnore: "backend/**",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "line",
@@ -26,7 +28,7 @@ export default defineConfig({
   ],
   webServer: [
     start(3100, { DEV_PAGES: "1" }),
-    // As production runs it, with no sample pages.
-    start(3101),
+    // As production runs it, with no sample pages, while the backend is away.
+    start(3101, { API_INTERNAL_URL: "http://127.0.0.1:1" }),
   ],
 });

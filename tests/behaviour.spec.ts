@@ -44,6 +44,40 @@ test("a page that fails says so, in the reader's language", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "ችግር ተፈጥሯል" })).toBeVisible();
 });
 
+test("a customer's page stays small", async ({ page }) => {
+  for (const path of ["/dev/track/on-the-way", "/track/phone"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const bytes = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .filter(({ name }) => name.endsWith(".js"))
+        .reduce(
+          (sum, entry) => sum + (entry as PerformanceResourceTiming).encodedBodySize,
+          0,
+        ),
+    );
+    // docs/architecture.md, section 13.
+    expect(bytes / 1000, `KB of JavaScript on ${path}`).toBeLessThan(150);
+    expect(bytes).toBeGreaterThan(0);
+  }
+});
+
+test("while the backend is away, a page says so and a form keeps what was typed", async ({
+  page,
+}) => {
+  const answer = await page.goto(`${production}/track/ET-20261223-4F2K`);
+  expect(answer?.status()).toBe(500);
+  await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+
+  await page.goto(`${production}/track/phone`);
+  await page.getByLabel("Mobile number").fill("0911223344");
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(
+    page.getByText("We couldn't complete that. Please try again."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toHaveValue("0911223344");
+});
+
 test("a dialog takes the keyboard, and Escape gives it back", async ({ page }) => {
   await page.goto("/dev/components");
   const open = page.getByRole("button", { name: "Cancel the load" }).first();
@@ -86,7 +120,7 @@ test.describe("without JavaScript", () => {
   });
 
   test("a receiver can say what is wrong", async ({ page }) => {
-    await page.goto("/dev/confirm");
+    await page.goto("/dev/confirm/open");
     await expect(page.getByRole("button", { name: /good order/ })).toBeVisible();
     await page.getByText("There is a problem").click();
     await expect(page.getByLabel("What's wrong?")).toBeVisible();

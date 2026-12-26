@@ -4,6 +4,8 @@ export type Language = (typeof languages)[number];
 // The cookie the Go pages use, so a choice made on one side holds on the other.
 export const LANGUAGE_COOKIE = "lang";
 export const LANGUAGE_HEADER = "x-kiflet-lang";
+// The address of the page, which Next.js doesn't tell a layout.
+export const PATH_HEADER = "x-kiflet-path";
 
 export function isLanguage(value: unknown): value is Language {
   return languages.includes(value as Language);
@@ -22,16 +24,4 @@ export function fromAcceptLanguage(header: string | null | undefined): Language 
     .sort((a, b) => b.q - a.q);
   for (const { tag } of wanted) if (isLanguage(tag)) return tag;
   return null;
-}
-
-// ?lang=, then the cookie, then the browser's, then English. The company's own
-// language comes between the cookie and the browser's once a page has it.
-export function chooseLanguage(from: {
-  asked?: string | null;
-  cookie?: string | null;
-  accept?: string | null;
-}): Language {
-  if (isLanguage(from.asked)) return from.asked;
-  if (isLanguage(from.cookie)) return from.cookie;
-  return fromAcceptLanguage(from.accept) ?? "en";
 }
