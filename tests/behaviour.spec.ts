@@ -117,6 +117,82 @@ test("the section a page is in is marked", async ({ page, isMobile }) => {
   });
 });
 
+test("the colours chosen stay chosen, and the system's are one of them", async ({
+  page,
+}) => {
+  await page.goto("/dev/frame/password");
+  const root = page.locator("html");
+  const ink = () => page.evaluate(() => getComputedStyle(document.body).color);
+  const choose = async (theme: string) => {
+    await page.getByRole("button", { name: /your menu/ }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+    // The menu stays, to see what was chosen.
+    await expect(page.getByRole("menuitemradio", { name: theme })).toBeChecked();
+    await page.keyboard.press("Escape");
+  };
+  await page.emulateMedia({ colorScheme: "light" });
+  const day = await ink();
+  await choose("Night");
+  await expect(root).toHaveAttribute("data-theme", "night");
+  expect(await ink()).not.toBe(day);
+  // On every page, from its first drawing.
+  const drawn = await page.goto("/dev/app");
+  expect(await drawn!.text()).toContain('data-theme="night"');
+  await choose("System");
+  await expect(root).not.toHaveAttribute("data-theme");
+  expect(await ink()).toBe(day);
+  await page.reload();
+  await expect(root).not.toHaveAttribute("data-theme");
+});
+
+test("the pages behind a button are marked on it", async ({ page, isMobile }) => {
+  await page.goto("/dev/app/billing");
+  const behind = page.getByRole("button", { name: isMobile ? "More" : "Company" });
+  await expect(behind).toHaveAttribute("aria-current", "true");
+  await behind.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Billing" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.keyboard.press("Escape");
+  await expect(behind).toBeFocused();
+});
+
+test("a slash leads to the search, but not while something is typed", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "a phone has no slash, nor the search in the bar");
+  await page.goto("/dev/frame/password");
+  const find = page.getByRole("searchbox", { name: "Find a shipment" });
+  const current = page.getByLabel("Current password");
+  await current.focus();
+  await page.keyboard.type("a/b");
+  await expect(current).toHaveValue("a/b");
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("/");
+  await expect(find).toBeFocused();
+  await expect(find).toHaveValue("");
+});
+
+test("a message can be closed, and says itself to a screen reader", async ({ page }) => {
+  await page.goto("/dev/frame/messages");
+  const message = page.getByRole("listitem").filter({ hasText: "Driver needs help" });
+  await expect(message.getByRole("link", { name: "See the shipment" })).toBeVisible();
+  await message.getByRole("button", { name: "Close" }).click();
+  await expect(message).toHaveCount(0);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Late to arrive" }),
+  ).toBeVisible();
+});
+
+test("the link that confirms an email can be asked for again", async ({ page }) => {
+  await page.goto("/dev/frame/trial");
+  await expect(page.getByText(/Your free trial ends/)).toBeVisible();
+  await page.getByRole("button", { name: "Send the link again" }).click();
+  await expect(page.getByText("Sent. It can take a few minutes.")).toBeVisible();
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

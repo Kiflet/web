@@ -6,6 +6,14 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The dashboard's frame** (W3): the bar with each role's pages, search and
+  **New shipment**, the tabs on a phone, the person's menu with the colours
+  (the system's, day or night), and the banners for the company's standing and
+  an email to confirm. The alert count and the banners stay current while a
+  page is open, a warning or critical alert is said in a message, and the page
+  says when updates have stopped. Signing out works from here and from the Go
+  app, and `/app/account/password` changes a password, or holds someone who
+  was given one until they choose their own. Not served yet.
 - **Signing in and up on real data** (wave 2): signing in, with the page they
   came for next; a company's sign-up with its code by text; a new password by a
   link in an email or a code by text; and confirming an email address. The

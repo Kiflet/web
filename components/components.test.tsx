@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from "vitest";
 
 import { Plate } from "./road/plate";
 import { Road, Steps } from "./road/road";
-import { currentItem } from "./shell/nav-links";
+import { currentPage } from "./shell/nav-links";
 import { Check, TextField } from "./ui/field";
 import { Status } from "./ui/status";
 
@@ -107,12 +107,13 @@ describe("fields", () => {
 });
 
 test("the section a page is in is the longest address that holds it", () => {
-  const items = ["/app", "/app/shipments", "/app/ship"].map((href) => ({
+  const pages = ["/app", "/app/shipments", "/app/ship"].map((href) => ({
+    name: href,
     href,
     label: href,
   }));
-  expect(currentItem(items, "/app")).toBe("/app");
-  expect(currentItem(items, "/app/shipments/4F2K")).toBe("/app/shipments");
-  expect(currentItem(items, "/app/drivers")).toBe("/app");
-  expect(currentItem(items, "/apple")).toBeUndefined();
+  expect(currentPage(pages, "/app")?.href).toBe("/app");
+  expect(currentPage(pages, "/app/shipments/4F2K")?.href).toBe("/app/shipments");
+  expect(currentPage(pages, "/app/drivers")?.href).toBe("/app");
+  expect(currentPage(pages, "/apple")).toBeUndefined();
 });

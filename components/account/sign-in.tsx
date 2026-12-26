@@ -16,16 +16,24 @@ export interface SignInState extends FormState {
 export function SignIn({
   action,
   next,
+  signedOut,
   start = {},
 }: {
   action: FormAction<SignInState>;
   next?: string;
+  // They have just signed out.
+  signedOut?: boolean;
   start?: SignInState;
 }) {
   const { state, act, form, busy } = useForm(action, start);
   const { fields = {}, typed = {}, driver } = state;
   return (
     <AccountPage title="Sign in" about="For dispatchers and company owners">
+      {signedOut && state === start && (
+        <p role="status" className="font-semibold">
+          You’re signed out.
+        </p>
+      )}
       <Problems {...state}>
         {driver && (
           <>

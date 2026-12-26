@@ -1,0 +1,66 @@
+import type { QueryKey } from "@tanstack/react-query";
+
+// What the live socket sends, from the backend's api/asyncapi/live.yaml, which
+// @kiflet/api doesn't carry. Only what this app uses.
+export type LiveMessage =
+  | { type: "shipment"; data: { id: string } }
+  | { type: "alert"; data: LiveAlert }
+  | { type: "payment" | "invoice"; data: { id: string } }
+  | { type: "locations"; data: { drivers: unknown[] } };
+
+export interface LiveAlert {
+  id: string;
+  label: string;
+  severity: string;
+  message: string;
+  // Empty when it is about no shipment.
+  shipment_id: string;
+}
+
+const KINDS = ["shipment", "alert", "payment", "invoice", "locations"];
+
+// A kind this build doesn't know is left alone: a page is right after its next
+// fetch.
+export function isLiveMessage(message: unknown): message is LiveMessage {
+  const { type, data } = (message ?? {}) as Partial<LiveMessage>;
+  return typeof type === "string" && KINDS.includes(type) && typeof data === "object";
+}
+
+// What has to be fetched again after a message (docs/architecture.md, section
+// 4): at once, and with everything else that comes within a moment.
+export function changed(message: LiveMessage): { now: QueryKey[]; soon: QueryKey[] } {
+  switch (message.type) {
+    case "shipment":
+      return {
+        now: [["shipment", message.data.id]],
+        // A load that moves on resolves its alerts, which sends no message.
+        soon: [["shipments"], ["overview"], ["map", "fleet"], ["me"], ["alerts"]],
+      };
+    case "alert":
+      return { now: [["me"], ["alerts"]], soon: [["overview"]] };
+    case "payment":
+    case "invoice":
+      return { now: [[message.type, message.data.id], ["billing"], ["me"]], soon: [] };
+    case "locations":
+      return { now: [], soon: [] };
+  }
+}
+
+// Fetches keys again a moment later, once for a burst of messages.
+export function burst(refetch: (key: QueryKey) => void, wait = 1000) {
+  const waiting = new Map<string, QueryKey>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    add(keys: QueryKey[]) {
+      for (const key of keys) waiting.set(JSON.stringify(key), key);
+      if (waiting.size === 0) return;
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        const due = [...waiting.values()];
+        waiting.clear();
+        for (const key of due) refetch(key);
+      }, wait);
+    },
+    stop: () => clearTimeout(timer),
+  };
+}

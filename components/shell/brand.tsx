@@ -1,12 +1,12 @@
-import Link from "next/link";
+import { To } from "@/components/ui/to";
 
 export function Brand({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="brand">
+    <To href={href} className="brand">
       <span lang="am" aria-hidden>
         ቅ
       </span>
       Kiflet
-    </Link>
+    </To>
   );
 }

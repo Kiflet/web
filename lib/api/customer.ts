@@ -29,7 +29,7 @@ export const getDelivery = (token: string) => confirmation(part(token));
 
 // The language of the company whose load or delivery is at this address.
 export async function companyLanguage(path: string): Promise<Language | undefined> {
-  const [, kind, id = ""] = /^\/(track|c)\/([^/]+)$/.exec(path) ?? [];
+  const [, kind, id = ""] = /^\/(track|c)\/([^/?]+)(?:\?|$)/.exec(path) ?? [];
   if (!kind || (kind === "track" && ["phone", "mine"].includes(id))) return;
   const { data } = await (kind === "track" ? getLoad(id) : getDelivery(id));
   return data?.language as Language | undefined;

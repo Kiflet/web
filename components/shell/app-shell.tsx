@@ -1,81 +1,54 @@
-import { Bell, Ellipsis, IdCard, Package, Plus, Route, Search } from "lucide-react";
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cx } from "@/lib/cx";
+import { To } from "@/components/ui/to";
 import { Brand } from "./brand";
-import { NavLinks, type NavItem } from "./nav-links";
-
-export interface Person {
-  name: string;
-  initials: string;
-}
+import { Find } from "./find";
+import type { Frame } from "./frame";
+import { PhoneTabs, Sections } from "./nav-links";
+import { Notices, type Resend } from "./notices";
+import { PersonMenu } from "./person-menu";
 
 // The frame of every page of the dashboard: the bar with its sections on a
-// computer, and the tabs along the bottom on a phone. `base` is where the
-// dashboard lives.
+// computer, and the tabs along the bottom on a phone. In English until the
+// dashboard's Amharic is reviewed.
 export function AppShell({
-  person,
-  alerts = 0,
-  stripe,
-  base = "/app",
+  frame,
+  resend,
   children,
 }: {
-  person: Person;
-  alerts?: number;
-  stripe?: ReactNode;
-  base?: string;
+  frame: Frame;
+  // Sends the link that confirms their email address again.
+  resend: Resend;
   children: ReactNode;
 }) {
-  const sections: NavItem[] = [
-    { label: "Overview", href: base },
-    { label: "Shipments", href: `${base}/shipments` },
-    { label: "Drivers", href: `${base}/drivers` },
-    { label: "Vehicles", href: `${base}/vehicles` },
-    { label: "Alerts", href: `${base}/alerts`, count: alerts },
-    { label: "Reports", href: `${base}/reports` },
-    { label: "Company", href: `${base}/company` },
-  ];
-  const tabs: NavItem[] = [
-    { label: "Overview", href: base, icon: <Route aria-hidden /> },
-    { label: "Shipments", href: `${base}/shipments`, icon: <Package aria-hidden /> },
-    {
-      label: "Alerts",
-      href: `${base}/alerts`,
-      icon: <Bell aria-hidden />,
-      count: alerts,
-    },
-    { label: "Drivers", href: `${base}/drivers`, icon: <IdCard aria-hidden /> },
-    { label: "More", href: `${base}/more`, icon: <Ellipsis aria-hidden /> },
-  ];
+  const { person, home, bar, company, help, tabs, more, held, find, book, notices } =
+    frame;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div lang="en" className="flex min-h-dvh flex-col">
       <a
         href="#content"
         className="btn sr-only focus:not-sr-only focus:fixed focus:top-2.5 focus:left-2.5 focus:z-50"
       >
         Go to the page
       </a>
-      {stripe}
       <header className="bar">
-        <Brand href={base} />
-        <nav className="bar-nav" aria-label="Main">
-          <NavLinks items={sections} />
-        </nav>
-        <button type="button" className="bar-find">
-          <Search aria-hidden />
-          Find
-          <kbd className="ml-auto opacity-80">/</kbd>
-        </button>
-        <Link href={`${base}/shipments/new`} className="bar-new">
-          <Plus aria-hidden />
-          New shipment
-        </Link>
-        <Link href={`${base}/account`} className="avatar">
-          <span aria-hidden>{person.initials}</span>
-          <span className="sr-only">Your account, {person.name}</span>
-        </Link>
+        <Brand href={home} />
+        {!held && (
+          <nav className="bar-nav" aria-label="Main">
+            <Sections bar={bar} company={company} />
+          </nav>
+        )}
+        {find && !held && <Find action={find} />}
+        {book && !held && (
+          <To href={book} className="bar-new">
+            <Plus aria-hidden />
+            New shipment
+          </To>
+        )}
+        <PersonMenu person={person} help={help} held={held} />
       </header>
+      <Notices notices={notices} home={home} resend={resend} />
       <main
         id="content"
         tabIndex={-1}
@@ -83,18 +56,11 @@ export function AppShell({
       >
         {children}
       </main>
-      <nav className="tab-bar" aria-label="Main">
-        <NavLinks items={tabs} />
-      </nav>
-    </div>
-  );
-}
-
-// What everyone in the company has to know before anything else on the page.
-export function Stripe({ bad, children }: { bad?: boolean; children: ReactNode }) {
-  return (
-    <div role="status" className={cx("stripe", bad && "stripe-bad")}>
-      {children}
+      {!held && (
+        <nav className="tab-bar" aria-label="Main">
+          <PhoneTabs tabs={tabs} more={more} />
+        </nav>
+      )}
     </div>
   );
 }

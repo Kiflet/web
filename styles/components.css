@@ -551,8 +551,51 @@
     > [data-highlighted] {
       background: var(--green-soft);
     }
+    > [aria-current] {
+      color: var(--green);
+      font-weight: 600;
+    }
     > .danger {
       color: var(--bad-ink);
+    }
+    > .menu-about {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      min-height: 56px;
+      border-bottom: 1.5px solid var(--rule);
+      border-radius: 0;
+
+      > span {
+        color: var(--mute);
+        font-weight: 400;
+      }
+    }
+    > .menu-choice {
+      gap: 4px;
+      margin: 4px 0;
+      border-block: 1.5px solid var(--rule);
+      border-radius: 0;
+
+      > span {
+        margin-right: auto;
+        padding-right: 10px;
+      }
+      > [role="menuitemradio"] {
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: 5px;
+        outline: none;
+        cursor: pointer;
+      }
+      > [data-highlighted] {
+        background: var(--green-soft);
+      }
+      > [data-state="checked"] {
+        background: var(--green);
+        color: var(--on-green);
+      }
     }
   }
 
@@ -571,8 +614,10 @@
       text-decoration: none;
     }
     .avatar {
+      margin-left: auto;
       background: #fff;
       color: var(--plate-deep);
+      cursor: pointer;
     }
     :focus-visible {
       outline-color: #fff;
@@ -583,7 +628,8 @@
     flex: 1;
     gap: 2px;
 
-    a {
+    a,
+    button {
       display: flex;
       align-items: center;
       gap: 7px;
@@ -591,9 +637,15 @@
       padding: 0 13px;
       border-radius: 6px;
       font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
 
       &:hover {
         background: rgb(255 255 255 / 0.12);
+      }
+      > svg {
+        width: 18px;
+        height: 18px;
       }
     }
     [aria-current] {
@@ -620,9 +672,34 @@
     }
   }
   .bar-find {
-    width: 210px;
+    width: 190px;
     padding: 0 12px;
     background: rgb(255 255 255 / 0.13);
+
+    &:focus-within {
+      outline: 2.5px solid #fff;
+      outline-offset: 2px;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      background: none;
+      color: #fff;
+      outline: none;
+
+      &::placeholder {
+        color: #fff;
+        opacity: 0.85;
+      }
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
+    }
+    kbd {
+      line-height: 1;
+      opacity: 0.8;
+    }
   }
   .bar .bar-new {
     padding: 0 16px;
@@ -669,11 +746,13 @@
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     border-top: 1.5px solid var(--rule);
     background: var(--surface);
 
-    a {
+    a,
+    button {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -711,12 +790,102 @@
       font-weight: 600;
     }
   }
+  .stripe button {
+    min-height: 32px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
   .stripe-bad {
     background: var(--count);
     color: #fff;
   }
+  .stripe-info {
+    border-bottom: 1.5px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* What happened, for a while */
+  .toasts {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 400px;
+    max-width: 100vw;
+    padding: 18px;
+    outline: none;
+  }
+  .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 8px 14px 16px;
+    border: 1.5px solid var(--rule);
+    border-left: 6px solid var(--green);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+
+    a {
+      display: inline-block;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+  }
+  .toast-late {
+    border-left-color: var(--late);
+  }
+  .toast-bad {
+    border-left-color: var(--bad);
+  }
+
+  /* While updates don't arrive by themselves */
+  .live-off-place {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 40;
+  }
+  .live-off {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--edge);
+    border-radius: 8px;
+    background: var(--surface);
+    font-weight: 500;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+    button {
+      min-height: 28px;
+      color: var(--green);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+  }
 
   @media (width < 56.25rem) {
+    /* Above the tabs */
+    .toasts {
+      bottom: 62px;
+      padding: 14px;
+    }
+    .live-off-place {
+      bottom: 76px;
+      left: 14px;
+    }
     .bar {
       justify-content: space-between;
       padding: 0 14px;
@@ -738,6 +907,8 @@
   @media print {
     .bar,
     .tab-bar,
+    .toasts,
+    .live-off,
     .stripe {
       display: none;
     }

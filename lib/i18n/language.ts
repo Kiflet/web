@@ -4,7 +4,7 @@ export type Language = (typeof languages)[number];
 // The cookie the Go pages use, so a choice made on one side holds on the other.
 export const LANGUAGE_COOKIE = "lang";
 export const LANGUAGE_HEADER = "x-kiflet-lang";
-// The address of the page, which Next.js doesn't tell a layout.
+// The address of the page, with its search, which Next.js doesn't tell a layout.
 export const PATH_HEADER = "x-kiflet-path";
 
 export function isLanguage(value: unknown): value is Language {

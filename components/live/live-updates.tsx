@@ -1,0 +1,80 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { WifiOff } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { useToast } from "@/components/ui/toasts";
+import { burst, changed, isLiveMessage, type LiveAlert } from "@/lib/live/messages";
+import { openLive, type LiveState } from "@/lib/live/socket";
+
+const tones: Record<string, "late" | "bad"> = { warning: "late", critical: "bad" };
+
+function alertToast({ label, message, severity, shipment_id }: LiveAlert) {
+  const tone = tones[severity];
+  return (
+    tone && {
+      title: label,
+      words: message,
+      tone,
+      link: shipment_id
+        ? { label: "See the shipment", href: `/app/shipments/${shipment_id}` }
+        : { label: "See the alerts", href: "/app/alerts" },
+    }
+  );
+}
+
+// Keeps the queries on screen up to date from the live socket, and says when it
+// can't.
+export function LiveUpdates() {
+  const [state, setState] = useState<LiveState>("connecting");
+  const queries = useQueryClient();
+  const say = useToast();
+
+  useEffect(() => {
+    const soon = burst((queryKey) => void queries.invalidateQueries({ queryKey }));
+    // In full: browsers from before 2024 take no other address.
+    const close = openLive(`${window.location.origin.replace("http", "ws")}/ws`, {
+      state: setState,
+      missed: () => void queries.invalidateQueries(),
+      message: (message) => {
+        if (!isLiveMessage(message)) return;
+        const keys = changed(message);
+        for (const queryKey of keys.now) void queries.invalidateQueries({ queryKey });
+        soon.add(keys.soon);
+        const toast = message.type === "alert" && alertToast(message.data);
+        if (toast) say(toast);
+      },
+    });
+    return () => {
+      close();
+      soon.stop();
+    };
+  }, [queries, say]);
+
+  return <LiveIndicator state={state} />;
+}
+
+// Nothing while updates arrive. A page that has waited too long can be loaded
+// again by hand.
+export function LiveIndicator({ state }: { state: LiveState }) {
+  return (
+    <div role="status" className="live-off-place">
+      {(state === "reconnecting" || state === "polling") && (
+        <p className="live-off">
+          <WifiOff aria-hidden />
+          {state === "reconnecting" ? (
+            "Reconnecting…"
+          ) : (
+            <>
+              Not live: checking every 30 seconds
+              <button type="button" onClick={() => window.location.reload()}>
+                Reload
+              </button>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}

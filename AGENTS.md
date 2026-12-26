@@ -24,8 +24,10 @@ The app builds, with its security headers, the new look
 (`docs/design.md`, section 16), its components, and the first pages drawn
 with sample data under `/dev`. Wave 1's pages (`/track`, `/c/[token]`) and
 wave 2's (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`) show the
-API's data, and signing in leads to the Go app's dashboard; nothing is served to
-anyone yet. Until a page has moved here
+API's data. The dashboard's frame is built (`app/app/layout.tsx`: the menus of
+each role, banners, live updates, signing out), with `/app/account/password` the
+only page in it; its links lead to the Go app's pages. A page that moves is
+added to `lib/here.ts`. Nothing is served to anyone yet. Until a page has moved here
 (`docs/migration.md`, the page inventory), the Go app in Kiflet/backend is
 what users see, and it is the reference for how the page must behave, except where
 `docs/design.md` (section 19) says otherwise. The Go pages have been
