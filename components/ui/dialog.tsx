@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { Dialog as Radix } from "radix-ui";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 // A question over the page. Escape, the scrim and Close all leave it unanswered.
 export function Dialog({
@@ -12,21 +12,42 @@ export function Dialog({
   actions,
   children,
   defaultOpen,
+  open,
+  onClose,
+  opener,
+  leave = "Not now",
 }: {
-  trigger: ReactNode;
+  trigger?: ReactNode;
   title: string;
   about?: string;
-  actions: ReactNode;
+  actions?: ReactNode;
   children?: ReactNode;
   defaultOpen?: boolean;
+  // For one that something else opens, like a menu.
+  open?: boolean;
+  onClose?: () => void;
+  // Where the keyboard goes back to then.
+  opener?: RefObject<HTMLElement | null>;
+  leave?: string;
 }) {
   return (
-    <Radix.Root defaultOpen={defaultOpen}>
-      <Radix.Trigger asChild>{trigger}</Radix.Trigger>
+    <Radix.Root
+      defaultOpen={defaultOpen}
+      open={open}
+      onOpenChange={(open) => {
+        if (!open) onClose?.();
+      }}
+    >
+      {trigger && <Radix.Trigger asChild>{trigger}</Radix.Trigger>}
       <Radix.Portal>
         <Radix.Overlay className="scrim" />
         <Radix.Content
           className="dialog"
+          onCloseAutoFocus={(event) => {
+            if (!opener) return;
+            event.preventDefault();
+            opener.current?.focus();
+          }}
           {...(!about && { "aria-describedby": undefined })}
         >
           <div className="mb-3.5 flex items-center justify-between gap-3">
@@ -38,7 +59,9 @@ export function Dialog({
           {about && <Radix.Description>{about}</Radix.Description>}
           {children}
           <div className="mt-5 flex flex-wrap justify-end gap-3">
-            <Radix.Close className="btn btn-quiet">Not now</Radix.Close>
+            <Radix.Close className={actions ? "btn btn-quiet" : "btn"}>
+              {leave}
+            </Radix.Close>
             {actions}
           </div>
         </Radix.Content>

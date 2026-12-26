@@ -308,6 +308,10 @@ and `/app/help/[id]` (2026-12-26), whose answers are now in
 `/app/audit` and `/app/reports` (2026-12-26). An address of a report with a
 driver or a date the API refuses starts over with the last 30 days.
 
+**Wave 4 here:** `/app/team`, `/app/team/new` and `/app/team/[id]/edit`
+(2026-12-26). Inviting has its own page only, and what is done to someone is asked
+in a dialog, which then shows their new password.
+
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
 phone over a slow 3G profile. If not, they become plain HTML from route

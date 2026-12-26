@@ -1,6 +1,7 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
@@ -16,12 +17,16 @@ export function useForm<S extends FormState>(action: FormAction<S>, start: S) {
   const [state, act, busy] = useActionState<S, FormData>(action, start as Awaited<S>);
   const form = useRef<HTMLFormElement>(null);
   const say = useToast();
+  const router = useRouter();
   useEffect(() => {
+    if (state.said) say({ title: state.said });
     if (state.go) window.location.assign(state.go);
-    else if (state.said) say({ title: state.said });
-    else form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [state, say]);
-  return { state, act, form, busy: busy || state.go !== undefined };
+    else if (state.to) router.push(state.to);
+    else if (!state.said)
+      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [state, say, router]);
+  const leaving = state.go !== undefined || state.to !== undefined;
+  return { state, act, form, busy: busy || leaving };
 }
 
 // What is wrong with a form, above it: what no field shows, and with several

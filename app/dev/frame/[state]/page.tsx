@@ -4,15 +4,10 @@ import type { ReactNode } from "react";
 import { ChangePassword } from "@/components/account/change-password";
 import { LiveIndicator } from "@/components/live/live-updates";
 import { NoAccess } from "@/components/shell/no-access";
-import type { FormState } from "@/lib/form";
 import { SampleFrame } from "../../frame";
 import { me, now, standing } from "../../samples";
 import { SayToast } from "./say-toast";
-
-async function refuse(): Promise<FormState> {
-  "use server";
-  return { problem: "This page shows sample data: nothing is sent." };
-}
+import { refuse } from "../../refuse";
 
 const inDays = (days: number) =>
   new Date(now.getTime() + days * 86_400_000).toISOString();

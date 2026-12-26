@@ -1,13 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { Question } from "@/components/help/question";
-import type { FormState } from "@/lib/form";
 import { base, now, questions } from "../../../samples";
-
-async function refuse(): Promise<FormState> {
-  "use server";
-  return { problem: "This page shows sample data: nothing is sent." };
-}
+import { refuse } from "../../../refuse";
 
 export default async function Page({ params }: PageProps<"/dev/app/help/[id]">) {
   const { id } = await params;

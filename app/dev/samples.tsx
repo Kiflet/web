@@ -938,3 +938,75 @@ export const auditEntries: Schema<"AuditEntry">[] = [
   id: String(i + 1),
   at: new Date(now.getTime() - i ** 3 * 3_600_000).toISOString(),
 }));
+
+const DISPATCHER = { code: "dispatcher", label: "Dispatcher" };
+const MANAGER = { code: "fleet_manager", label: "Fleet manager" };
+const ADMIN = { code: "admin", label: "Administrator" };
+
+const member = (
+  id: string,
+  name: string,
+  more: Partial<Schema<"TeamMember">> = {},
+): Schema<"TeamMember"> => ({
+  id,
+  name,
+  email: `${name.split(" ")[0]!.toLowerCase()}@abay.example`,
+  phone: null,
+  role: DISPATCHER,
+  you: false,
+  active: true,
+  invited_at: "2026-09-01T07:00:00Z",
+  last_sign_in_at: new Date(now.getTime() - 42 * 60_000).toISOString(),
+  details_removed_at: null,
+  actions: ["edit", "change_role", "reset_password", "deactivate"],
+  ...more,
+});
+
+const left = { active: false, last_sign_in_at: "2026-10-02T07:00:00Z" };
+
+export const team: Schema<"Team"> = {
+  members: [
+    member("1", "Dawit Bekele", { you: true, role: ADMIN, actions: ["edit"] }),
+    member("2", "Hirut Alemu", { phone: "0911039463", role: MANAGER }),
+    member("3", "Mahlet Desta"),
+  ],
+  waiting: [
+    member("4", "Rahel Girma", {
+      phone: "0911072811",
+      email: null,
+      last_sign_in_at: null,
+      invited_at: new Date(now.getTime() - 3 * 86_400_000).toISOString(),
+    }),
+  ],
+  former: [
+    member("5", "Samuel Tesfaye", {
+      ...left,
+      actions: ["edit", "change_role", "reset_password", "reactivate", "anonymise"],
+    }),
+    member("6", "Former staff member", {
+      ...left,
+      email: null,
+      details_removed_at: "2026-11-20T09:00:00Z",
+      actions: [],
+    }),
+  ],
+  roles: [
+    {
+      ...DISPATCHER,
+      can: "Books and assigns shipments, follows them on the map, deals with alerts.",
+    },
+    { ...MANAGER, can: "Everything a dispatcher does, plus drivers and vehicles." },
+    {
+      ...ADMIN,
+      can: "Everything, including the team, billing, settings, alert rules and the audit log.",
+    },
+  ],
+};
+
+export const password: Schema<"Credential"> = {
+  kind: "password",
+  value: "mofa-7K3M-dire",
+  texted_to: "0911 ••• 811",
+  sign_in_as: "0911072811",
+  sign_in_at: "https://app.kiflet.example/login",
+};
