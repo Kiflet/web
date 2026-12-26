@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Reports** (wave 3): the presets and filters, six figures, the deliveries as a
+  chart with what each bar covers and the same as a table, the drivers, routes,
+  customers and cancellations, each with its CSV, and printing, by day whatever is
+  on the screen. Not served yet.
+- **The audit log** (wave 3): who did what, to whom, what changed and from where,
+  50 at a time. Not served yet.
 - **Help** (wave 3): the answers by topic with a search that opens those that
   match, the company's questions to Kiflet with asking, replying and closing, and
   how to reach us. A question sent twice is asked once. Not served yet.

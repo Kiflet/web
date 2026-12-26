@@ -34,6 +34,13 @@ export function day(at: Date, { language, timeZone = ADDIS }: Reader): string {
   }).format(at);
 }
 
+// A day without a time, as the API writes it: "2027-01-01".
+export function calendarDay(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" })
+    .format(new Date(date))
+    .replace(",", "");
+}
+
 // "today 18:30", "tomorrow 09:00", "Fri 1 Jan 09:00".
 export function dayAndTime(at: Date, now: Date, reader: Reader): string {
   const { language, timeZone = ADDIS } = reader;

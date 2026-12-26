@@ -797,3 +797,144 @@ export const questions: Schema<"TicketSummary">[] = [
     updated_at: at,
   };
 });
+
+// Thirty days of deliveries.
+export const report: Schema<"Report"> = {
+  from: "2026-11-25",
+  to: "2026-12-24",
+  presets: [
+    { label: "Last 7 days", from: "2026-12-18", to: "2026-12-24" },
+    { label: "Last 30 days", from: "2026-11-25", to: "2026-12-24" },
+    { label: "This month", from: "2026-12-01", to: "2026-12-24" },
+    { label: "Last month", from: "2026-11-01", to: "2026-11-30" },
+    { label: "Last 90 days", from: "2026-09-26", to: "2026-12-24" },
+    { label: "This year", from: "2026-01-01", to: "2026-12-24" },
+  ],
+  options: {
+    drivers: [
+      { id: "1", name: "Abebe Girma" },
+      { id: "2", name: "Tigist Haile" },
+    ],
+    towns: ["Adama", "Addis Ababa", "Dessie", "Djibouti", "Mekelle"],
+  },
+  summary: {
+    booked: 131,
+    delivered: 118,
+    on_time: 88,
+    with_due_time: 104,
+    on_time_rate: 88 / 104,
+    average_transit_hours: 21.4,
+    with_proof: 116,
+    issues: 7,
+    cancelled: 5,
+  },
+  group: "day",
+  periods: [
+    3, 5, 4, 6, 2, 0, 4, 7, 5, 3, 6, 4, 0, 5, 8, 4, 3, 6, 5, 1, 4, 5, 3, 7, 4, 2, 0, 5, 4,
+    3,
+  ].map((delivered, i) => ({
+    start: new Date(Date.UTC(2026, 10, 25 + i)).toISOString().slice(0, 10),
+    delivered,
+    on_time: Math.max(0, delivered - (i % 3)),
+  })),
+  drivers: [
+    {
+      id: "1",
+      name: "Abebe Girma",
+      delivered: 41,
+      on_time_rate: 0.88,
+      average_transit_hours: 19.2,
+      issues: 1,
+    },
+    {
+      id: "2",
+      name: "Tigist Haile",
+      delivered: 0,
+      on_time_rate: null,
+      average_transit_hours: null,
+      issues: 0,
+    },
+  ],
+  routes: [
+    {
+      origin: "Djibouti",
+      destination: "Addis Ababa",
+      delivered: 52,
+      on_time_rate: 0.79,
+      average_transit_hours: 49.6,
+    },
+    {
+      origin: "Addis Ababa",
+      destination: "Mekelle",
+      delivered: 18,
+      on_time_rate: 0.94,
+      average_transit_hours: 26.1,
+    },
+  ],
+  customers: [
+    {
+      name: "Merkato Cement Traders",
+      phone: "0911223344",
+      shipments: 34,
+      delivered: 31,
+      last_shipment_at: "2026-12-23T09:00:00Z",
+    },
+    {
+      name: "Adama Flour Mill",
+      phone: "0922334455",
+      shipments: 12,
+      delivered: 12,
+      last_shipment_at: "2026-12-20T09:00:00Z",
+    },
+  ],
+  cancellations: [
+    {
+      reason: { code: "customer_cancelled", label: "Customer cancelled" },
+      cancelled: 4,
+      after_departure: 0,
+    },
+    {
+      reason: { code: "vehicle_unavailable", label: "No truck available" },
+      cancelled: 1,
+      after_departure: 1,
+    },
+  ],
+};
+
+export const auditEntries: Schema<"AuditEntry">[] = [
+  {
+    who: "Dawit Bekele",
+    action: { code: "login", label: "Signed in" },
+    subject: { type: "staff", id: "1", name: "Dawit Bekele" },
+    changes: [],
+    ip: "196.188.12.40",
+  },
+  {
+    who: "Dawit Bekele",
+    action: { code: "driver_updated", label: "Edited a driver" },
+    subject: { type: "driver", id: "2", name: "Abebe Girma" },
+    changes: [
+      { field: "phone", from: "0911223345", to: "0911223354" },
+      { field: "licence expires on", from: null, to: "2028-03-14" },
+    ],
+    ip: "196.188.12.40",
+  },
+  {
+    who: null,
+    action: { code: "login_failed", label: "Failed sign-in" },
+    subject: null,
+    changes: [],
+    ip: "41.72.96.1",
+  },
+  {
+    who: null,
+    action: { code: "retention", label: "Removed old customer details" },
+    subject: null,
+    changes: [{ field: "shipments", from: null, to: "12" }],
+    ip: "",
+  },
+].map((entry, i) => ({
+  ...entry,
+  id: String(i + 1),
+  at: new Date(now.getTime() - i ** 3 * 3_600_000).toISOString(),
+}));

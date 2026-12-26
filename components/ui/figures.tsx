@@ -7,6 +7,8 @@ export interface Figure {
   // "17 of 20": the 20.
   of?: number;
   label: string;
+  // A smaller line under it.
+  about?: string;
   href?: string;
   needsYou?: boolean;
 }
@@ -14,7 +16,7 @@ export interface Figure {
 export function Figures({ figures }: { figures: Figure[] }) {
   return (
     <div className="figures">
-      {figures.map(({ value, of, label, href, needsYou }) => {
+      {figures.map(({ value, of, label, about, href, needsYou }) => {
         const content = (
           <>
             <strong>
@@ -22,6 +24,7 @@ export function Figures({ figures }: { figures: Figure[] }) {
               {of !== undefined && <span className="of"> of {of}</span>}
             </strong>
             <span>{label}</span>
+            {about && <small>{about}</small>}
           </>
         );
         const className = cx(needsYou && "needs-you");

@@ -115,7 +115,7 @@ flowchart LR
 | Maps | MapLibre GL JS, its CSP build, loaded on demand | draws the platform's vector tiles in the day and night styles, the trails and gaps (section 9) |
 | Languages | next-intl | English and Amharic |
 | Dates and numbers | `Intl`, in the company's time zone; `lib/format` | no date library |
-| Charts | SVG drawn by server components | no chart library in the browser |
+| Charts | drawn by server components, in HTML and CSS | no chart library in the browser |
 | Tests | Vitest, Testing Library, Playwright, axe, Lighthouse CI | section 15 |
 | Traces and errors | OpenTelemetry's Node SDK; the Sentry SDK, to Sentry or GlitchTip | section 14 |
 
