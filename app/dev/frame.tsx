@@ -24,6 +24,7 @@ export function SampleFrame({
     home: here(real.home),
     bar: pages(real.bar),
     company: pages(real.company),
+    help: real.help && { ...real.help, href: here(real.help.href) },
     tabs: pages(real.tabs),
     more: pages(real.more),
     find: here(real.find),

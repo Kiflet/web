@@ -6,6 +6,9 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Help** (wave 3): the answers by topic with a search that opens those that
+  match, the company's questions to Kiflet with asking, replying and closing, and
+  how to reach us. A question sent twice is asked once. Not served yet.
 - **Your account** (wave 3): changing one's name, email and phone; which alerts
   come by email; notifications of critical alerts from the browser while the tab
   is in the background; and the browsers one is signed in with, each with
