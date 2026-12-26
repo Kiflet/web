@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { TrackPage } from "@/components/public/track-form";
 import { Tracking } from "@/components/public/tracking";
-import { getLoad } from "@/lib/api/customer";
+import { getLoad, part } from "@/lib/api/customer";
 import { refused } from "@/lib/api/refused";
 import { toTracked } from "./view";
 
@@ -19,7 +20,12 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: PageProps<"/track/[number]">) {
-  const { data, refusal } = await getLoad((await params).number);
-  if (refusal) return refused(refusal);
+  const { number } = await params;
+  const { data, refusal } = await getLoad(number);
+  if (refusal) {
+    const t = await getTranslations("form");
+    // The number as it was typed, to be corrected.
+    return refused(refusal, <TrackPage number={part(number)} error={t("unknown")} />);
+  }
   return <Tracking shipment={toTracked(data)} now={new Date()} />;
 }

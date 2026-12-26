@@ -69,7 +69,6 @@ test("a number nobody knows can be corrected", async ({ page }) => {
   const field = page.getByLabel("Tracking number");
   await expect(field).toHaveValue("ET-NOPE1");
   await expect(field).toHaveAccessibleDescription(/couldn't find that tracking number/);
-  expect((await page.reload())?.status()).toBe(404);
   await expect(page).toHaveTitle(/^Track a shipment/);
 
   await field.fill(load!.tracking_number.toLowerCase());
@@ -79,8 +78,7 @@ test("a number nobody knows can be corrected", async ({ page }) => {
 });
 
 test("a link that is no longer good says so", async ({ page }) => {
-  const answer = await page.goto("/c/not-a-link");
-  expect(answer?.status()).toBe(404);
+  await page.goto("/c/not-a-link");
   await expect(heading(page)).toHaveText("This link has expired or is not valid");
 });
 
@@ -131,6 +129,15 @@ test.describe("without JavaScript", () => {
 
     await page.getByRole("link", { name: "See the full tracking page" }).click();
     await expect(page.getByText("Receipt confirmed", { exact: true })).toBeVisible();
+  });
+
+  test("a wrong number or link still gets an answer", async ({ page }) => {
+    await page.goto("/track/ET-NOPE");
+    const field = page.getByLabel("Tracking number");
+    await expect(field).toHaveValue("ET-NOPE");
+    await expect(field).toHaveAccessibleDescription(/couldn't find that tracking number/);
+    await page.goto("/c/not-a-link");
+    await expect(heading(page)).toHaveText("This link has expired or is not valid");
   });
 
   test("a receiver finds their loads", async ({ page }) => {

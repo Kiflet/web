@@ -218,7 +218,7 @@ invalidation:
   | 403, `credential_change_required` | to `/app/account/password` |
   | 403, `company_page` (the operator) | to `/platform` |
   | 403, otherwise | "You don't have access to this page" |
-  | 404 | not found (another company's IDs look like nothing) |
+  | 404 | not found (another company's IDs look like nothing). A customer's page draws its own, with status 200: Next.js draws its not-found page only in the browser, which would be blank without JavaScript |
   | a refusal with `fields` | each message beside its field, all at once |
   | 412, `version_mismatch`, on an edit | the conflict view, from the current record the answer carries (`docs/design.md`, section 5) |
   | 429 | "Slow down", and how long to wait (`Retry-After`). Its status is 200: a Next.js page can't answer 429 |

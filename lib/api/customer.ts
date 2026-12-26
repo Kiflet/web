@@ -8,7 +8,7 @@ import { answer } from "./answer";
 import { api } from "./server";
 
 // A part of an address as the API is to get it. Next.js gives it encoded.
-function part(of: string): string {
+export function part(of: string): string {
   try {
     return decodeURIComponent(of);
   } catch {
