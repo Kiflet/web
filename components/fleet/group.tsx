@@ -1,14 +1,25 @@
-import { CalendarClock, Check, CirclePause, Truck, type LucideIcon } from "lucide-react";
+import {
+  CalendarClock,
+  Check,
+  CirclePause,
+  Coffee,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { Coded } from "@/components/ui/status";
 import { cx } from "@/lib/cx";
 
-// What a truck is doing: each with an icon and a shape, as a load's status.
+// What a truck or a driver is doing: each with an icon and a shape, as a load's
+// status.
 const looks: Record<string, [string, LucideIcon]> = {
   road: ["status-in_transit", Truck],
+  trip: ["status-in_transit", Truck],
   booked: ["status-assigned", CalendarClock],
   available: ["status-delivered", Check],
+  off: ["status-assigned", Coffee],
   out: ["status-pending", CirclePause],
+  inactive: ["status-pending", CirclePause],
 };
 
 export function Group({ code, label }: Coded) {

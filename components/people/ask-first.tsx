@@ -19,6 +19,11 @@ export interface PersonState extends FormState {
 
 export type PersonAction = FormAction<PersonState>;
 
+// The same, before it is known about whom: `About<[id: string]>`.
+export type About<Args extends unknown[]> = (
+  ...args: [...Args, ...Parameters<PersonAction>]
+) => ReturnType<PersonAction>;
+
 export interface Question {
   title: string;
   // What it does, to whom.

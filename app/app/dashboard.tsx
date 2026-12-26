@@ -1,15 +1,16 @@
 "use client";
 
 import type { Schema } from "@kiflet/api";
-import { QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
 
 import { LiveUpdates } from "@/components/live/live-updates";
 import { AppShell } from "@/components/shell/app-shell";
 import type { Resend } from "@/components/shell/notices";
 import { Toasts } from "@/components/ui/toasts";
-import { dashboardQueries, fetched } from "@/lib/api/browser";
+import { dashboardQueries } from "@/lib/api/browser";
 import { frame } from "@/lib/frame";
+import { useLive } from "@/lib/live/use-live";
 
 interface Props {
   me: Schema<"Me">;
@@ -20,19 +21,9 @@ interface Props {
 }
 
 function Shell({ me, asOf, resend, children }: Props) {
-  const queries = useQueryClient();
-  // Drawn again by the server, as when they changed their name.
-  useEffect(() => {
-    queries.setQueryData(["me"], me, { updatedAt: asOf });
-  }, [queries, me, asOf]);
-  const { data, dataUpdatedAt } = useQuery({
-    queryKey: ["me"],
-    queryFn: () => fetched((api) => api.GET("/me")),
-    initialData: me,
-    initialDataUpdatedAt: asOf,
-  });
+  const { data, now } = useLive(["me"], (api) => api.GET("/me"), me, asOf);
   return (
-    <AppShell frame={frame(data, new Date(dataUpdatedAt))} resend={resend}>
+    <AppShell frame={frame(data, now)} resend={resend}>
       {children}
     </AppShell>
   );

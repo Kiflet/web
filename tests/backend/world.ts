@@ -16,21 +16,26 @@ const SIGNATURE =
 const PHOTO =
   "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/2wBDARweHigjKE4rK06kbl1upKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKT/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAH/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAv/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKAIv//Z";
 
+// The API as someone with an address of their own, since each address may sign in
+// only so often.
+const caller = (headers: Record<string, string> = {}) =>
+  createKifletClient({
+    baseUrl: `${API}/api/v1`,
+    headers: {
+      "X-Forwarded-For": `10.200.${randomInt(256)}.${randomInt(256)}`,
+      ...headers,
+    },
+  });
+
 export class DriversPhone {
-  private constructor(private readonly client: ReturnType<typeof createKifletClient>) {}
+  private constructor(private readonly client: ReturnType<typeof caller>) {}
 
   static async of(phone: string) {
-    const { data } = await createKifletClient({ baseUrl: `${API}/api/v1` }).POST(
-      "/driver/login",
-      { body: { phone, pin: PIN, device_id: randomUUID() } },
-    );
+    const { data } = await caller().POST("/driver/login", {
+      body: { phone, pin: PIN, device_id: randomUUID() },
+    });
     if (!data) throw new Error(`The driver ${phone} couldn't sign in`);
-    return new DriversPhone(
-      createKifletClient({
-        baseUrl: `${API}/api/v1`,
-        headers: { Authorization: `Bearer ${data.token}` },
-      }),
-    );
+    return new DriversPhone(caller({ Authorization: `Bearer ${data.token}` }));
   }
 
   private async sync(body: Schema<"SyncRequest">) {
@@ -39,6 +44,14 @@ export class DriversPhone {
     const refused = data.results?.find(({ ok }) => !ok);
     if (refused) throw new Error(`Not taken: ${JSON.stringify(refused)}`);
     return data;
+  }
+
+  // Whether a driver can sign in to their app with this PIN.
+  static async opens(phone: string, pin: string) {
+    const { response } = await caller().POST("/driver/login", {
+      body: { phone, pin, device_id: randomUUID() },
+    });
+    return response.ok;
   }
 
   // The driver's loads that are in one of these statuses.
@@ -135,14 +148,22 @@ export const emailTo = (address: string, wanted: RegExp) =>
     );
   }, wanted);
 
-// The API as someone in an office, in a browser of their own.
-export async function signedIn(identifier: string, password: string) {
-  const at = { baseUrl: `${API}/api/v1` };
-  const { response } = await createKifletClient(at).POST("/session", {
+// Whether someone can sign in to the office with this password.
+export async function opensOffice(identifier: string, password: string) {
+  const { response } = await caller().POST("/session", {
     body: { identifier, password },
   });
+  return response.ok;
+}
+
+// The API as someone in an office, in a browser of their own.
+export async function signedIn(identifier: string, password: string) {
+  const { response, error } = await caller().POST("/session", {
+    body: { identifier, password },
+  });
+  if (error) throw new Error(`${identifier} can't sign in: ${JSON.stringify(error)}`);
   const [cookie = ""] = response.headers.getSetCookie().map((c) => c.split(";")[0]);
-  return createKifletClient({ ...at, headers: { cookie } });
+  return caller({ cookie });
 }
 
 // The API as the demo company's admin.

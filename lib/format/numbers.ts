@@ -20,3 +20,7 @@ export function hours(n: number | null): string {
   if (n === null) return "–";
   return n < 48 ? `${n.toFixed(1)} h` : `${(n / 24).toFixed(1)} days`;
 }
+
+// How much a phone keeps: "640 KB", "48 MB".
+export const kilobytes = (kb: number) =>
+  kb < 1024 ? `${grouped.format(kb)} KB` : `${grouped.format(kb / 1024)} MB`;

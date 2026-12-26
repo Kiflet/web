@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { kilograms, money } from "./numbers";
+import { kilobytes, kilograms, money } from "./numbers";
 import { ago, capitalised, dayAndTime, since } from "./time";
 
 const now = new Date("2026-12-24T14:20:00+03:00");
@@ -48,4 +48,9 @@ it("writes weights and money", () => {
 it("starts a sentence", () => {
   expect(capitalised("today 18:30")).toBe("Today 18:30");
   expect(capitalised("ዛሬ")).toBe("ዛሬ");
+});
+
+it("says how much a phone keeps", () => {
+  expect(kilobytes(640)).toBe("640 KB");
+  expect(kilobytes(49_152)).toBe("48 MB");
 });

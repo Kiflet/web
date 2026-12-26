@@ -1,22 +1,14 @@
 "use client";
 
 import type { Schema } from "@kiflet/api";
-import { Ellipsis, KeyRound, Pencil, UserRoundCheck, UserRoundX } from "lucide-react";
+import { KeyRound, Pencil, UserRoundCheck, UserRoundX } from "lucide-react";
 import { useRef, useState } from "react";
 
-import {
-  AskFirst,
-  type PersonAction,
-  type Question,
-} from "@/components/people/ask-first";
-import { Button, IconButton } from "@/components/ui/button";
-import { Menu, type MenuItem } from "@/components/ui/menu";
+import { AskFirst, type About, type Question } from "@/components/people/ask-first";
+import { PersonMenu } from "@/components/people/person-menu";
+import { Button } from "@/components/ui/button";
 
 export type Member = Schema<"TeamMember">;
-
-type About<Args extends unknown[]> = (
-  ...args: [...Args, ...Parameters<PersonAction>]
-) => ReturnType<PersonAction>;
 
 // What an admin can do to someone, by their ID.
 export interface TeamActions {
@@ -83,7 +75,7 @@ const questions = (
 
 const asked = Object.keys(ICONS) as Asked[];
 
-// What can be done to a member, behind one button.
+// What can be done to a member.
 export function MemberMenu({
   member,
   base,
@@ -93,40 +85,24 @@ export function MemberMenu({
   base: string;
   actions: TeamActions;
 }) {
-  const [asking, ask] = useState<Asked>();
-  const opener = useRef<HTMLButtonElement>(null);
+  const { id, name } = member;
   const can = (action: string) => member.actions.includes(action);
-  const items: MenuItem[] = asked.filter(can).map((action) => ({
-    label: LABELS[action],
-    icon: ICONS[action],
-    danger: action === "deactivate" || action === "anonymise",
-    onSelect: () => ask(action),
-  }));
-  if (can("edit"))
-    items.unshift({
-      label: "Edit",
-      icon: <Pencil aria-hidden />,
-      href: `${base}/team/${member.id}/edit`,
-    });
+  const about = questions(member, actions);
+  const edit = {
+    label: "Edit",
+    icon: <Pencil aria-hidden />,
+    href: `${base}/team/${id}/edit`,
+  };
   return (
-    <>
-      <Menu
-        trigger={
-          <IconButton ref={opener} label={`More for ${member.name}`}>
-            <Ellipsis aria-hidden />
-          </IconButton>
-        }
-        items={items}
-      />
-      {asking && (
-        <AskFirst
-          name={member.name}
-          question={questions(member, actions)[asking]}
-          onClose={() => ask(undefined)}
-          opener={opener}
-        />
-      )}
-    </>
+    <PersonMenu
+      name={name}
+      links={can("edit") ? [edit] : []}
+      asks={asked.filter(can).map((action) => ({
+        label: LABELS[action],
+        icon: ICONS[action],
+        question: about[action],
+      }))}
+    />
   );
 }
 

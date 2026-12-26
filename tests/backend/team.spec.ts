@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { accessible, button, heading, said, signIn } from "./page";
-import { colleague, invited, newPhone, signedIn } from "./world";
+import { colleague, invited, newPhone, opensOffice, signedIn } from "./world";
 
 test.use({ viewport: { width: 1280, height: 900 }, isMobile: false });
 
@@ -80,8 +80,7 @@ test("an invitation is sent again, or taken back", async ({ page }) => {
   await button(page, "Cancel the invitation").click();
   await expect(said(page, `${name} can’t sign in any more.`)).toBeVisible();
   await expect(button(page, `Send again to ${name}`)).toHaveCount(0);
-  const { error } = await (await signedIn(phone, password)).GET("/me");
-  expect(error).toBeDefined();
+  expect(await opensOffice(phone, password)).toBe(false);
 });
 
 test("a member leaves, comes back, and leaves for good", async ({ page }) => {
@@ -98,7 +97,7 @@ test("a member leaves, comes back, and leaves for good", async ({ page }) => {
   await choose(page, name, "Give a temporary password");
   await expect(page.getByLabel("The password")).not.toHaveText("");
   await button(page, "Done").click();
-  expect((await (await signedIn(phone, password)).GET("/me")).error).toBeDefined();
+  expect(await opensOffice(phone, password)).toBe(false);
 
   await choose(page, name, "Deactivate");
   await expect(said(page, `${name} can’t sign in any more.`)).toBeVisible();
