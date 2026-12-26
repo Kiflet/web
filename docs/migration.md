@@ -253,8 +253,7 @@ someone with a password they were given; live updates of the alert count and
 the banners, with toasts for warnings and critical alerts; and the pages for
 no access, not found and a failure inside the shell. The browser tests on the
 backend are `tests/backend/dashboard.spec.ts`. Left for the page that needs
-them first: `useLiveHold` (wave 4) and browser notifications (wave 3, with
-the account page that turns them on). The operator's links lead to
+it first: `useLiveHold` (wave 4). The operator's links lead to
 `/app/platform` until wave 8.
 
 ---
@@ -299,6 +298,11 @@ of its section 11. Signing in leads to the Go app's dashboard, and its
 parity checklist. What differs from the Go pages: phone or e-mail is one field, the
 town is chosen from the list, a wrong form lists what to correct, and the
 hints that texts or e-mail are simulated are gone (development only).
+
+**Wave 3 here:** `/app/account` (2026-12-26), with browser notifications of
+critical alerts, which keep the choice made in the Go app. What differs from the
+Go page: the list of browsers shows five and folds the rest, and what was done
+is said in a message instead of on the next page.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

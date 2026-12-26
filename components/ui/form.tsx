@@ -7,16 +7,20 @@ import { cx } from "@/lib/cx";
 import type { FormAction, FormState } from "@/lib/form";
 import { Button } from "./button";
 import { Note } from "./note";
+import { useToast } from "./say";
 
-// A form and its action's state. The browser goes where the action says, and a
-// form sent back puts the keyboard in the first field to correct.
+// A form and its action's state. The browser goes where the action says, or a
+// message says that it is done, and a form sent back puts the keyboard in the
+// first field to correct.
 export function useForm<S extends FormState>(action: FormAction<S>, start: S) {
   const [state, act, busy] = useActionState<S, FormData>(action, start as Awaited<S>);
   const form = useRef<HTMLFormElement>(null);
+  const say = useToast();
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
+    else if (state.said) say({ title: state.said });
     else form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [state]);
+  }, [state, say]);
   return { state, act, form, busy: busy || state.go !== undefined };
 }
 
@@ -70,5 +74,38 @@ export function Submit({
     >
       {busy ? doing : children}
     </Button>
+  );
+}
+
+// A button that does one thing to something on the page, and says how it went.
+export function Act({
+  action,
+  doing,
+  look,
+  label,
+  children,
+}: {
+  action: FormAction;
+  doing: string;
+  look?: "danger" | "quiet";
+  // What it is called, when its words alone don't say what it does it to.
+  label?: string;
+  children: ReactNode;
+}) {
+  const say = useToast();
+  // Said as the answer comes: what it was done to may be gone from the page then,
+  // and this button with it.
+  const [, act, busy] = useActionState(async (before: FormState, form: FormData) => {
+    const state = await action(before, form);
+    if (state.said) say({ title: state.said });
+    if (state.problem) say({ title: state.problem, tone: "bad" });
+    return state;
+  }, {});
+  return (
+    <form action={act}>
+      <Button type="submit" look={look} disabled={busy} aria-label={label}>
+        {busy ? doing : children}
+      </Button>
+    </form>
   );
 }

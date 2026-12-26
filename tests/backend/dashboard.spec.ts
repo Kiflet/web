@@ -182,7 +182,7 @@ test.describe("on a computer", () => {
       "true",
     );
     await change("one-of-my-own");
-    await expect(page.getByText("Your password is changed.")).toBeVisible();
+    await expect(page.getByText(/^Your password is changed/)).toBeVisible();
     await page.reload();
     await expect(heading(page)).toHaveText("Change password");
   });

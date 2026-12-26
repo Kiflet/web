@@ -2,22 +2,11 @@
 
 import { X } from "lucide-react";
 import { Toast as Radix } from "radix-ui";
-import { createContext, use, useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
+import { Say, type Toast } from "./say";
 import { To } from "./to";
-
-export interface Toast {
-  title: string;
-  words?: string;
-  tone?: "late" | "bad";
-  link?: { label: string; href: string };
-}
-
-const Say = createContext<(toast: Toast) => void>(() => {});
-
-// Says what happened, at the bottom of the page, for a while.
-export const useToast = () => use(Say);
 
 export function Toasts({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<(Toast & { id: number })[]>([]);

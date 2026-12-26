@@ -11,6 +11,7 @@ const pages = [
   "/dev/app/shipments/new",
   "/dev/app/drivers",
   "/dev/app/alerts",
+  "/dev/app/account",
   "/dev/track/on-the-way",
   "/dev/track/on-the-way?lang=am",
   "/dev/track/late",

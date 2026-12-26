@@ -17,4 +17,7 @@ export async function signIn(page: Page, identifier: string, password: string) {
 export const session = async (page: Page) =>
   (await page.context().cookies()).find(({ name }) => name === "session");
 
+// What a message says. A screen reader's copy of it starts with "Message".
+export const said = (page: Page, words: string) => page.getByText(words, { exact: true });
+
 export const heading = (page: Page) => page.getByRole("heading", { level: 1 });

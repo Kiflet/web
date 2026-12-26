@@ -8,6 +8,8 @@ export interface FormState {
   problem?: string;
   // What was typed, to be corrected.
   typed?: Record<string, string>;
+  // What a message says, once it is done and the page stays.
+  said?: string;
   // Where the browser goes, once it is done (lib/leave.ts).
   go?: string;
 }

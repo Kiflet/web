@@ -1,8 +1,8 @@
 "use client";
 
 import type { Schema } from "@kiflet/api";
-import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { LiveUpdates } from "@/components/live/live-updates";
 import { AppShell } from "@/components/shell/app-shell";
@@ -20,6 +20,11 @@ interface Props {
 }
 
 function Shell({ me, asOf, resend, children }: Props) {
+  const queries = useQueryClient();
+  // Drawn again by the server, as when they changed their name.
+  useEffect(() => {
+    queries.setQueryData(["me"], me, { updatedAt: asOf });
+  }, [queries, me, asOf]);
   const { data, dataUpdatedAt } = useQuery({
     queryKey: ["me"],
     queryFn: () => fetched((api) => api.GET("/me")),
