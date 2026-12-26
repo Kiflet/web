@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PageHead } from "@/components/ui/panel";
-import { useToast } from "@/components/ui/toasts";
+import { useToast } from "@/components/ui/say";
 
 // The three kinds of message, said as the page opens and when asked.
 export function SayToast() {

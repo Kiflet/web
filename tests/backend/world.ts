@@ -135,15 +135,18 @@ export const emailTo = (address: string, wanted: RegExp) =>
     );
   }, wanted);
 
-// The API as the demo company's admin.
-async function office() {
+// The API as someone in an office, in a browser of their own.
+export async function signedIn(identifier: string, password: string) {
   const at = { baseUrl: `${API}/api/v1` };
   const { response } = await createKifletClient(at).POST("/session", {
-    body: { identifier: "demo@kiflet.et", password: "kiflet-demo" },
+    body: { identifier, password },
   });
   const [cookie = ""] = response.headers.getSetCookie().map((c) => c.split(";")[0]);
   return createKifletClient({ ...at, headers: { cookie } });
 }
+
+// The API as the demo company's admin.
+const office = () => signedIn("demo@kiflet.et", "kiflet-demo");
 
 // Resolves a load's alerts: while one is open, the same again raises no other.
 export async function settle(shipment: string) {
@@ -158,6 +161,17 @@ export async function settle(shipment: string) {
       api.POST("/alerts/{id}/resolve", { params: { path: { id } }, body: {} }),
     ),
   );
+}
+
+// Someone new in the demo company's office, who has chosen their own password.
+export async function colleague(name: string, role?: string) {
+  const phone = newPhone();
+  const { credential } = await invited(name, phone, role);
+  const api = await signedIn(phone, credential.value!);
+  const password = "one-of-my-own";
+  const { error } = await api.POST("/me/password", { body: { new_password: password } });
+  if (error) throw new Error(`No password of their own: ${JSON.stringify(error)}`);
+  return { phone, password };
 }
 
 // Someone invited to the demo company's office, with the password they were

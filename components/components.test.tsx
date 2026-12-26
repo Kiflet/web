@@ -107,13 +107,17 @@ describe("fields", () => {
 });
 
 test("the section a page is in is the longest address that holds it", () => {
-  const pages = ["/app", "/app/shipments", "/app/ship"].map((href) => ({
-    name: href,
-    href,
-    label: href,
-  }));
+  const page = (name: string, href: string) => ({ name, href, label: name });
+  const pages = [
+    page("overview", "/app"),
+    page("shipments", "/app/shipments"),
+    page("companies", "/app/platform"),
+    page("health", "/app/platform/health"),
+  ];
   expect(currentPage(pages, "/app")?.href).toBe("/app");
   expect(currentPage(pages, "/app/shipments/4F2K")?.href).toBe("/app/shipments");
-  expect(currentPage(pages, "/app/drivers")?.href).toBe("/app");
-  expect(currentPage(pages, "/apple")).toBeUndefined();
+  expect(currentPage(pages, "/app/platform/tenants/7")?.name).toBe("companies");
+  expect(currentPage(pages, "/app/platform/health")?.name).toBe("health");
+  expect(currentPage(pages, "/app/account")).toBeUndefined();
+  expect(currentPage(pages, "/app/shipping")).toBeUndefined();
 });

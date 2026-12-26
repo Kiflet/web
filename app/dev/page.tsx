@@ -14,6 +14,7 @@ const pages: [string, [string, string][]][] = [
       ["Book a load", "/dev/app/shipments/new"],
       ["Drivers", "/dev/app/drivers"],
       ["Alerts", "/dev/app/alerts"],
+      ["Your account", "/dev/app/account"],
     ],
   ],
   [

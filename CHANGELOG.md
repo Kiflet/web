@@ -6,6 +6,10 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Your account** (wave 3): changing one's name, email and phone; which alerts
+  come by email; notifications of critical alerts from the browser while the tab
+  is in the background; and the browsers one is signed in with, each with
+  **Sign out**. Not served yet.
 - **The dashboard's frame** (W3): the bar with each role's pages, search and
   **New shipment**, the tabs on a phone, the person's menu with the colours
   (the system's, day or night), and the banners for the company's standing and

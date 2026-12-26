@@ -32,10 +32,14 @@ const icons: Record<string, LucideIcon> = {
   health: Activity,
 };
 
-// The page whose address is the longest one the open page's starts with.
+// The page whose address is the longest one the open page's starts with. Every
+// address starts with the overview's.
 export function currentPage(pages: Page[], pathname: string): Page | undefined {
   return pages
-    .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
+    .filter(
+      ({ name, href }) =>
+        pathname === href || (name !== "overview" && pathname.startsWith(`${href}/`)),
+    )
     .sort((a, b) => b.href.length - a.href.length)[0];
 }
 
