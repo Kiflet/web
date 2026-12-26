@@ -4,6 +4,9 @@ packages:
 # A new version waits a week before it is installed (docs/architecture.md,
 # section 12).
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # Ours, published by Kiflet/backend's CI.
+  - "@kiflet/api"
 
 # Install scripts run only for a package set to true here. Neither of these
 # needs its own: both ship their binaries as packages.

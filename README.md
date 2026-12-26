@@ -17,7 +17,8 @@ Kiflet is three repositories:
 
 The app is built, but no one is served by it yet: the pages people use are
 still Kiflet/backend's Go app, and move here one at a time. Here so far are
-the new look, its components, and the first pages with sample data.
+the new look, its components, the first pages with sample data, and, on the
+backend's data, tracking a shipment and confirming a delivery.
 
 - [`docs/design.md`](docs/design.md): what each page shows and does,
   for each role, and the words for each audience.
@@ -30,9 +31,16 @@ the new look, its components, and the first pages with sample data.
 
 ## Running it
 
-Node 22 or newer and pnpm (`corepack enable` picks the right version):
+Node 22 or newer, pnpm (`corepack enable` picks the right version), and a
+GitHub token that may read packages (`read:packages`), for `@kiflet/api`. In
+your own `~/.npmrc`, never in this folder's:
+
+```
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
 
 ```bash
+export NODE_AUTH_TOKEN=...   # with the GitHub CLI: $(gh auth token)
 pnpm install
 pnpm dev
 ```
@@ -42,5 +50,21 @@ pnpm dev
   by day and by night.
 
 `docker compose up --build` runs the production image, the sample pages
-included. No backend is needed until the first page uses its API. The
-checks are in [`AGENTS.md`](AGENTS.md).
+included. The checks are in [`AGENTS.md`](AGENTS.md).
+
+### Against the backend
+
+Tracking and confirming a delivery show the backend's data. Start one with
+its demo company, from a clone of Kiflet/backend (`make clients-up`, on
+<http://localhost:8080>), then:
+
+```bash
+export API_INTERNAL_URL=http://localhost:8080
+pnpm dev                          # http://localhost:3000/track
+pnpm build && pnpm test:backend   # the browser tests on it
+```
+
+A tracking number and a confirmation link are in the texts its phones got, in
+the provider sandbox (<http://localhost:8091/phones/0911223344>). The tests
+deliver two of the demo company's loads, so start the backend afresh
+(`make clients-down clients-up`) when they run out.

@@ -340,6 +340,11 @@
       color: var(--surface);
     }
   }
+  /* A language not in use is written in the device's own letters: the page needn't
+     fetch a font for one word. */
+  .segmented > [lang]:not([aria-current]) {
+    font-family: system-ui, sans-serif;
+  }
   .segmented-on-bar {
     border-color: rgb(255 255 255 / 0.6);
     background: none;

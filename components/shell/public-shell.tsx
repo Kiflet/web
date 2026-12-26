@@ -30,9 +30,11 @@ export async function PublicShell({
   company?: string;
   children: ReactNode;
 }) {
-  const t = await getTranslations("common");
+  const [t, language] = await Promise.all([getTranslations("common"), getLocale()]);
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col">
+    // The page around it stays when a link leads from one load to another, whose
+    // company may write to its customers in the other language.
+    <div lang={language} className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col">
       <header className="flex items-center justify-between gap-3 bg-plate-deep px-4 py-3 text-white sm:rounded-b-[10px]">
         {company ? (
           <span className="font-head text-[1.375rem] leading-tight font-semibold">

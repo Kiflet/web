@@ -6,6 +6,15 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The first pages on real data** (wave 1): tracking a shipment, finding
+  one's shipments by phone, and confirming a delivery or saying what is wrong
+  with it, in English and Amharic, without JavaScript too; and the pages for a
+  number or a link nobody knows, too many requests and a failure, with the
+  number to quote. The map is a sketch of the route for now. No one is served
+  by them yet.
+- **The API client** (`lib/api`) on `@kiflet/api`, which needs a GitHub token
+  to install (README.md), and browser tests on a real backend with its demo
+  company (`pnpm test:backend`), in CI on the backend's published images.
 - **The docs say what the API of waves 1 to 4 settled:** the `locations`
   message, the `signup` and `lookup` cookies, the codes of a refused
   sign-in, that tracking doesn't say what the load is, and the operations
@@ -39,6 +48,9 @@ What changed in each release, newest first.
 
 ### Changed
 
+- **The public pages' limit is 150 KB of JavaScript,** checked by a test. The
+  130 of the plan took React and Next.js's part for 100 KB; it is 137.
+- **The docs name the API's operations as they were built,** for every page.
 - **The design:** one bar at the top in place of the sidebar, tabs at the
   bottom on phones, and the road on the overview, a shipment and the
   customer's page (`docs/design.md`, sections 4, 6, 16 and 19).

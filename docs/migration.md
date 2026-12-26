@@ -178,9 +178,8 @@ for codes sent with the data; the map tiles; and the freeze, since
       audit`, the browser tests on the production build, the container
       started and checked, and its image to `ghcr.io/kiflet/web` on
       `main`. Dependabot for npm, Docker and Actions.
-- [ ] `@kiflet/api`, with `.npmrc` for GitHub Packages: this repository's
-      CI needs read access to the package first.
-- [ ] Playwright against the backend's published image and the compose
+- [x] `@kiflet/api`, with `.npmrc` for GitHub Packages.
+- [x] Playwright against the backend's published image and the compose
       file it publishes for the clients' tests, with the demo data (its
       phase 0): with the first page that calls the API.
 - [ ] OpenTelemetry and the Sentry SDK: after W0's choice.
@@ -274,6 +273,13 @@ The walkthrough's section 11 (another company's IDs, forms from another
 site) applies to every page, and its section 13 is the last check, on
 staging.
 
+**Wave 1 here** (2026-12-26): `/track`, `/track/[number]`, `/track/phone`,
+`/track/mine`, `/c/[token]` and the error pages show the API's data, with
+browser tests on the backend. Left before they move: the parity checklist
+(section 9), the performance gate on a real phone, and this app deployed
+beside the backend. The map is a sketch of the route, drawn on the server,
+until W0's choice of tiles.
+
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
 phone over a slow 3G profile. If not, they become plain HTML from route
@@ -284,10 +290,8 @@ handlers before wave 2 starts.
 ## 8. The page inventory
 
 Each row is one page of today's Go app, its route here, and the
-operations it needs from `/api/v1` (the backend builds them in its phase
-4, a wave ahead; none exists yet). The paths are this plan's guesses:
-`api/openapi/v1.yaml` names them, and where a `public` operation already
-does the job (a shipment, the list), the page uses it. Lists take
+operations it needs from `/api/v1`, all of them built (the backend's phase
+4) and described in its `api/openapi/v1.yaml`. Lists take
 `?page=` unless they are endless feeds, which take `?after=`. The pattern
 is that of `docs/architecture.md`, section 4. Tick the last column when
 the page has moved in Caddy.
@@ -324,11 +328,11 @@ the page has moved in Caddy.
 | `app/broadcast.html` | `/app/drivers/message` | `GET` and `POST /api/v1/broadcasts` (recipients with their connection, what was sent) | A | 4 | [ ] |
 | `app/vehicles.html`, `vehicle.html`, `vehicle_form.html` | `/app/vehicles`, `/new`, `/[id]`, `/[id]/edit` | `GET` (`?tab=&q=&page=`) and `POST /api/v1/vehicles`; `GET /api/v1/vehicles/options` (the types); `GET` and `PATCH …/vehicles/{id}` (no delete) | A | 4 | [ ] |
 | `app/team.html`, `team_form.html`, `credential.html` | `/app/team`, `/new`, `/[id]/edit` | `GET` and `POST /api/v1/team` (the temporary password, once; what each role can do); `GET` and `PATCH …/team/{id}`; `POST …/{id}/reset`, `…/active`, `…/anonymise` | A | 4 | [ ] |
-| `app/shipments.html` | `/app/shipments` | `GET /api/v1/shipments?tab=&q=&status=&driver=&vehicle=&priority=&origin=&destination=&from=&to=&sort=&page=` (`status` may repeat; tab counts, rows with `actions`); `GET /api/v1/shipments.csv?…`; `GET`, `POST` and `DELETE /api/v1/views`; `POST /api/v1/shipments/assign` | B | 5 | [ ] |
+| `app/shipments.html` | `/app/shipments` | `GET /api/v1/shipments/board?tab=&q=&status=&driver=&vehicle=&priority=&origin=&destination=&from=&to=&sort=&page=` (`status` may repeat; tab counts, rows with `actions`); `GET /api/v1/shipments.csv?…`; `GET` and `POST /api/v1/views`, `DELETE …/views/{id}`; `POST /api/v1/shipments/assign` | B | 5 | [ ] |
 | `app/shipment_form.html` | `/app/shipments/new` (with `?copy=`), `/app/shipments/[id]/edit` | `GET /api/v1/shipments/options` (towns and their other names, drivers with their loads and `disabled_reason`, vehicles); `GET /api/v1/estimate?from=&to=&pickup=`; `POST /api/v1/shipments`; `PATCH …/shipments/{id}` | A | 5 | [ ] |
-| `app/shipment_import.html` | `/app/shipments/import` | `GET /api/v1/shipments/import/template.csv`; `POST …/shipments/import` (the check); `POST …/shipments/import/confirm` | A | 5 | [ ] |
-| `app/shipment.html` | `/app/shipments/[id]`, with `?tab=` | `GET /api/v1/shipments/{id}` with `actions`; `…/events`, `…/trail`, `…/positions`, `…/positions.csv`; `…/documents` (list, upload, view, delete); `…/charges`; `…/pods/{pod}/accept`, `…/dismiss`; `…/media/{n}`; `POST …/status`, `…/assign`, `…/unassign`, `…/cancel`, `…/reopen`, `…/notes` | B, C | 5 | [ ] |
-| `app/waybill.html` | `/app/shipments/[id]/waybill` | the shipment and the company | A | 5 | [ ] |
+| `app/shipment_import.html` | `/app/shipments/import` | `GET /api/v1/shipments/import` (the columns), `…/import/template.csv`; `POST …/shipments/import` (the check); `POST …/shipments/import/confirm` | A | 5 | [ ] |
+| `app/shipment.html` | `/app/shipments/[id]`, with `?tab=` | `GET /api/v1/shipments/{id}/overview` with `actions`; `…/timeline`, `…/trail`, `…/positions`, `…/positions.csv`; `…/documents` (list, upload, view, delete); `…/charges`; `…/pods/{pod}/accept`, `…/dismiss`, `…/media/{n}`; `POST …/status`, `…/assign`, `…/cancel`, `…/reopen`, `…/notes` | B, C | 5 | [ ] |
+| `app/waybill.html` | `/app/shipments/[id]/waybill` | `GET /api/v1/shipments/{id}/waybill` | A | 5 | [ ] |
 | `app/dashboard.html` | `/app` | `GET /api/v1/overview?board=` (figures, set-up steps, needs attention, the chosen board, activity); `GET /api/v1/map/fleet`; `/ws` | B, C | 6 | [ ] |
 | `app/alerts.html`, `alert_recipients.html` | `/app/alerts`, `/app/alerts/recipients` | `GET /api/v1/alerts?tab=&type=&severity=&page=`; `POST …/alerts/{id}/resolve`; `POST …/alerts/read`; `GET` and `PUT /api/v1/alert-rules`, `…/alert-recipients` | B | 7 | [ ] |
 | `app/settings.html` | `/app/settings` | `GET` and `PATCH /api/v1/settings` (with the texts' previews); `POST /api/v1/export` (the ZIP) | A | 7 | [ ] |
@@ -345,11 +349,11 @@ included.
 
 | Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
 |---|---|---|---|---|---|
-| `app/platform.html` | `/platform` | `GET /api/v1/platform/companies` | A | 8 | [ ] |
-| `app/platform_tenant.html` | `/platform/tenants/[id]` | `GET /api/v1/platform/companies/{id}`; `POST …/{id}/active`, `…/trial`, `…/offer`, `…/delete` | A | 8 | [ ] |
+| `app/platform.html` | `/platform` | `GET /api/v1/platform/companies?q=&page=` | A | 8 | [ ] |
+| `app/platform_tenant.html` | `/platform/tenants/[id]` | `GET /api/v1/platform/companies/{id}`; `POST …/{id}/suspend`, `…/restore`, `…/trial`, `…/delete`; `PUT` and `DELETE …/offer` | A | 8 | [ ] |
 | `app/platform_billing.html` | `/platform/billing` | `GET /api/v1/platform/billing`; `POST /api/v1/platform/payments/{id}/refunded` | A | 8 | [ ] |
-| `app/invoice.html`, the operator's side | `/platform/invoices/[id]` | `GET /api/v1/invoices/{id}` (the operator's view); `POST …/{id}/paid`, `…/void` | A | 8 | [ ] |
-| `app/platform_support.html`, `app/ticket.html` | `/platform/support`, `/platform/support/[id]` | `GET /api/v1/platform/tickets?status=`; the question endpoints of wave 3 | A | 8 | [ ] |
+| `app/invoice.html`, the operator's side | `/platform/invoices/[id]` | `GET /api/v1/platform/invoices/{id}`; `POST …/{id}/paid`, `…/cancel` | A | 8 | [ ] |
+| `app/platform_support.html`, `app/ticket.html` | `/platform/support`, `/platform/support/[id]` | `GET /api/v1/platform/tickets?tab=&page=`; the question endpoints of wave 3 | A | 8 | [ ] |
 | `app/platform_audit.html` | `/platform/audit` | `GET /api/v1/platform/audit?company=&action=&ip=&from=&to=&after=` | A | 8 | [ ] |
 | `app/platform_health.html` | `/platform/health` | `GET /api/v1/platform/health` | A | 8 | [ ] |
 

@@ -218,10 +218,10 @@ invalidation:
   | 403, `credential_change_required` | to `/app/account/password` |
   | 403, `company_page` (the operator) | to `/platform` |
   | 403, otherwise | "You don't have access to this page" |
-  | 404 | not found (another company's IDs look like nothing) |
+  | 404 | not found (another company's IDs look like nothing). A customer's page draws its own, with status 200: Next.js draws its not-found page only in the browser, which would be blank without JavaScript |
   | a refusal with `fields` | each message beside its field, all at once |
   | 412, `version_mismatch`, on an edit | the conflict view, from the current record the answer carries (`docs/design.md`, section 5) |
-  | 429 | "Too many requests", after `Retry-After` |
+  | 429 | "Slow down", and how long to wait (`Retry-After`). Its status is 200: a Next.js page can't answer 429 |
   | 5xx | the error page, with the request ID (`request_id`, `X-Request-Id`) to quote |
 
 ---
@@ -347,6 +347,10 @@ sequenceDiagram
 - **`lib/api/server.ts`** (`server-only`): the base URL
   `API_INTERNAL_URL`, the forwarded headers of section 6, a 10 s timeout,
   one retry of a `GET` on a connection error.
+- **`lib/api/answer.ts`** gives the data or the refusal; an API that can't
+  be reached is a refusal too, so a form keeps what was typed.
+  **`lib/api/refused.tsx`** turns a page's refusal into the pages of
+  section 4.
 - **`lib/api/browser.ts`:** same origin, `credentials: "same-origin"`, an
   `Idempotency-Key` on every create.
 - **No hand-written types for API data.** A missing field is a change in
@@ -457,8 +461,10 @@ served from this app's static files.
   checks they have the same keys.
 - **Customer pages** are in both languages. The language is the first of
   `?lang=`, the `lang` cookie, the company's language, the browser's, and
-  English, as today. The switch sets the `lang` cookie with today's name
-  and lifetime (a year).
+  English, as today. The company's comes with the load or the delivery, so
+  `lib/i18n/request.ts` asks for it, by the address `proxy.ts` passes on,
+  and the page gets the same answer without a second call. The switch sets
+  the `lang` cookie with today's name and lifetime (a year).
 - **Words for codes** (statuses, reasons, moves, alert types, roles,
   invoice and payment states) come with the API's data as `{ "code",
   "label" }`, in the reader's language and for the reader's audience, from
@@ -583,13 +589,19 @@ mistaken for the contract.
 
 | Page | Budget, on a mid-range Android phone over a slow 3G profile |
 |---|---|
-| Tracking, confirmation | 130 KB of JavaScript (gzipped) at most, React and Next.js's runtime being about 100 KB of it; the main content within 2.5 s; everything but the map works without JavaScript |
-| Sign-in, sign-up | 130 KB |
+| Tracking, confirmation | 150 KB of JavaScript (gzipped) at most, React and Next.js's runtime being about 137 KB of it; the main content within 2.5 s; everything works without JavaScript |
+| Sign-in, sign-up | 150 KB |
 | Dashboard pages | 300 KB on first load, the map's code (about 250 KB) loaded only where a map shows; the first view within 3 s (AC-027.6) |
 
 - **A page's server time** is the slowest of its API calls, made in
   parallel, plus rendering; the shell streams first.
-- **Checked in CI:** Lighthouse CI on the public pages, a JavaScript limit
+- **Why 150 KB:** the plan said 130, taking the runtime for 100 KB; Next.js
+  16.5's is 137. What the pages add is about 10. None of it holds up what a
+  customer came for: on a slow 3G profile (400 kbit/s, 400 ms) with a
+  processor slowed four times, the tracking page's main content shows after
+  2.1 s, and its scripts arrive after it (measured 2026-12-26).
+- **Checked in CI:** the public pages' JavaScript, by a browser test. To
+  come: Lighthouse CI on the public pages, a JavaScript limit
   per route on the rest.
 - **The fallback** if the public pages can't meet their budget with React:
   route handlers that return plain HTML for tracking and confirmation,
@@ -642,7 +654,9 @@ without the setting checks that production has no `/dev`.
 From wave 1, Playwright also runs against a published backend image
 (`ghcr.io/kiflet/backend` at a pinned tag, with `ghcr.io/kiflet/sandbox`
 for the providers), started by the compose file the backend publishes for
-the clients' tests, with the demo data (its migration, phase 0, step 4).
+the clients' tests, with the demo data (`tests/backend`, `pnpm
+test:backend`). A small server in front of both does
+Caddy's part.
 That is this side of the contract test: the backend validates every
 response its own API tests receive against the specification, and these
 tests see what the pages do with them.
@@ -654,9 +668,10 @@ tests see what the pages do with them.
 - `next build` with `output: "standalone"`, in Node 24's slim Debian image run
   as a non-root user (`ghcr.io/kiflet/web`), built by CI on every push to
   `main` and tagged with the commit.
-- **Settings,** each added with the code that reads it. Today only
-  `DEV_PAGES` (never in production). To come: `API_INTERNAL_URL`; `APP_URL` and `PUBLIC_PAGES_URL` (the
-  two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
+- **Settings,** each added with the code that reads it. Today
+  `API_INTERNAL_URL` (the backend on the private network, without
+  `/api/v1`) and `DEV_PAGES` (never in production). To come: `APP_URL` and
+  `PUBLIC_PAGES_URL` (the two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
   every replica); `MAP_TILES_URL` (`https://tiles.kiflet.et`, or today's
   tiles until it is up) and a satellite source, if any (section 9);
   `OTEL_EXPORTER_OTLP_ENDPOINT`; the Sentry DSN;
@@ -685,7 +700,7 @@ components/
   live/                 LiveProvider, useLiveHold, what each message invalidates
   shipments/ drivers/ vehicles/ alerts/ billing/ …   feature components
 lib/
-  api/                  server.ts, browser.ts, cookies.ts, errors.ts
+  api/                  server.ts, answer.ts, refused.tsx, cookies.ts, customer.ts; later browser.ts
   format/               dates, money, distances, weights, phone numbers
   i18n/                 next-intl, the public pages' choice of language
   query/                query keys, prefetch and hand-over
@@ -694,7 +709,7 @@ packages/
   tokens/               @kiflet/tokens: source, build, contrast test; later the map styles
 styles/                 components.css, road.css: the components' classes
 scripts/                start.mjs: serves the build as the container does
-tests/                  Playwright
+tests/                  Playwright; tests/backend: on a real backend
 docs/                   architecture.md, design.md, migration.md
 proxy.ts                CSP, headers, the language in the address
 ```

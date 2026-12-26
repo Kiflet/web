@@ -10,7 +10,7 @@ next-env.d.ts
 
 # Tests
 /coverage
-/test-results/
+/test-results*/
 /playwright-report/
 /blob-report/
 /playwright/.cache/

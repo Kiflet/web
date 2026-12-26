@@ -1,0 +1,14 @@
+{
+  "en": {
+    "title": "Something went wrong",
+    "detail": "We couldn't complete that. Please try again.",
+    "again": "Try again",
+    "reference": "If it keeps happening, tell us this number: {digest}"
+  },
+  "am": {
+    "title": "ችግር ተፈጥሯል",
+    "detail": "ጥያቄዎን ማጠናቀቅ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "again": "እንደገና ይሞክሩ",
+    "reference": "በተደጋጋሚ ካጋጠመዎት ይህን ቁጥር ይንገሩን፦ {digest}"
+  }
+}

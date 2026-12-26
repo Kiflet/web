@@ -16,6 +16,8 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
     ignore:
+      # Taken by hand, with the change that needs it.
+      - dependency-name: "@kiflet/api"
       # Its React rules don't run on ESLint 10 yet.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
