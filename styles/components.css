@@ -406,6 +406,9 @@
         padding-right: 22px;
       }
     }
+    .end {
+      text-align: right;
+    }
     thead th {
       padding-block: 9px;
       border-top: 0;
@@ -855,6 +858,7 @@
       }
       th,
       td,
+      td.end,
       th:first-child,
       td:last-child {
         padding: 3px 0;
@@ -864,13 +868,15 @@
       th {
         padding-right: 48px;
       }
-      td:empty {
+      td:empty,
+      td.wide {
         display: none;
       }
-      td[data-label] {
+      td[data-label]:not(.wide, :empty) {
         display: grid;
         grid-template-columns: 110px 1fr;
         gap: 12px;
+        justify-items: start;
 
         &::before {
           content: attr(data-label);
@@ -882,6 +888,42 @@
         top: 6px;
         right: 12px;
       }
+    }
+  }
+
+  /* The way through a long list */
+  .pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 22px;
+    border-top: 1.5px solid var(--rule);
+    color: var(--mute);
+
+    > nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+    }
+    a:not(.btn) {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--sunk);
+      }
+    }
+    [aria-current] {
+      background: var(--green-soft);
+      font-weight: 600;
     }
   }
 

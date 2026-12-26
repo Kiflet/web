@@ -6,6 +6,10 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Vehicles** (wave 4): the list by what they are doing, with a search and the
+  papers running out; a vehicle with its papers, usual drivers and recent
+  shipments; adding and editing one. Number plates written `3-A12345 AA` are drawn
+  as plates. Not served yet.
 - **The team** (wave 4): members, who waits to join and who left, with a search;
   inviting someone and editing them, giving them a new password, deactivating and
   reactivating them, and removing a former member's details, each asked first. A
@@ -113,3 +117,8 @@ What changed in each release, newest first.
   beside the waves, gates for performance and sessions, Caddy keeping
   the Go routes Go pages still call, and a page inventory checked
   against `server.go`, with each page's pattern and endpoints.
+
+### Fixed
+
+- A form that is sent back keeps what was chosen in a list, as it does what was
+  typed.

@@ -114,7 +114,14 @@ export function Select({
   const id = props.id ?? props.name;
   return (
     <Field {...{ id, label, hint, error, now, className }}>
-      <select className="input" {...props} {...describe(id, { hint, error, now })}>
+      <select
+        // A form that is sent back resets a select to the option it was first drawn
+        // with, unless it is drawn anew.
+        key={`${props.defaultValue}`}
+        className="input"
+        {...props}
+        {...describe(id, { hint, error, now })}
+      >
         {children}
       </select>
     </Field>

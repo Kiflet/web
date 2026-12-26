@@ -11,6 +11,7 @@ import { PageHead, Panel } from "@/components/ui/panel";
 import { Print } from "@/components/ui/print";
 import { Segmented } from "@/components/ui/tabs";
 import { To } from "@/components/ui/to";
+import { address } from "@/lib/address";
 import { count, hours, percent } from "@/lib/format/numbers";
 import { calendarDay, day } from "@/lib/format/time";
 import { DeliveriesChart, periodName } from "./chart";
@@ -29,18 +30,13 @@ export interface ReportFilters {
 
 const GROUPS = { day: "Per day", week: "Per week", month: "Per month" };
 
-const query = (filters: Record<string, string | undefined>) =>
-  new URLSearchParams(
-    Object.entries(filters).filter((entry): entry is [string, string] => !!entry[1]),
-  ).toString();
-
 const date = (at: string) =>
   calendarDay(at, { day: "numeric", month: "short", year: "numeric" });
 
 function Csv({ section, filters }: { section: string; filters: ReportFilters }) {
   return (
     <a
-      href={`/api/v1/reports.csv?${query({ section, ...filters })}`}
+      href={address("/api/v1/reports.csv", { section, ...filters })}
       download
       aria-label={`CSV of ${section}`}
       className="inline-flex items-center gap-1.5 font-semibold print:hidden"
@@ -68,13 +64,13 @@ function Filters({
         label="Period"
         views={presets.map((preset) => ({
           label: preset.label,
-          href: `${here}?${query({ ...chosen, from: preset.from, to: preset.to })}`,
+          href: address(here, { ...chosen, from: preset.from, to: preset.to }),
           current: preset.from === from && preset.to === to,
         }))}
       />
       {/* Filled in anew when another period is chosen above. */}
       <Form
-        key={query({ ...chosen, from, to })}
+        key={address(here, { ...chosen, from, to })}
         action={here}
         className="mt-4.5 grid grid-cols-2 items-end gap-4 desk:grid-cols-6"
       >
@@ -122,7 +118,7 @@ function Filters({
             Show
           </Button>
           {narrowed && (
-            <ButtonLink look="quiet" href={`${here}?${query({ from, to, group })}`}>
+            <ButtonLink look="quiet" href={address(here, { from, to, group })}>
               Any driver and route
             </ButtonLink>
           )}
@@ -195,7 +191,7 @@ const customers = (
     title: "Customer",
     width: 31,
     cell: ({ name, phone }) => (
-      <To href={`${base}/shipments?${query({ q: phone })}`}>{name}</To>
+      <To href={address(`${base}/shipments`, { q: phone })}>{name}</To>
     ),
   },
   { title: "Phone", width: 19, cell: (r) => r.phone },
