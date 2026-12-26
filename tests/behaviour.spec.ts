@@ -186,6 +186,24 @@ test("a message can be closed, and says itself to a screen reader", async ({ pag
   ).toBeVisible();
 });
 
+test("the answers can be searched", async ({ page }) => {
+  await page.goto("/dev/app/help");
+  const forgot = page.getByText("They can reset it from the app’s sign-in screen");
+  await expect(forgot).toBeHidden();
+  await page.getByText("A driver forgot their PIN").click();
+  await expect(forgot).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Search the answers" });
+  await search.fill("pin code");
+  await expect(page.getByRole("status").getByText("1 answer")).toBeVisible();
+  await expect(forgot).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Billing" })).toHaveCount(0);
+  await search.fill("teleport");
+  await expect(page.getByText("Nothing matches. Ask us below.")).toBeVisible();
+  await search.fill("");
+  await expect(page.getByRole("heading", { name: "Billing" })).toBeVisible();
+  await expect(forgot).toBeHidden();
+});
+
 test("the link that confirms an email can be asked for again", async ({ page }) => {
   await page.goto("/dev/frame/trial");
   await expect(page.getByText(/Your free trial ends/)).toBeVisible();

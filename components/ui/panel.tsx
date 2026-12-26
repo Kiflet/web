@@ -1,6 +1,8 @@
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
+import { To } from "./to";
 
 export function Panel({
   title,
@@ -34,12 +36,24 @@ export function Panel({
   );
 }
 
+export function Back({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <To href={href} className="mb-1.5 inline-flex items-center gap-1.5 font-medium">
+      <ArrowLeft aria-hidden className="size-4.5" />
+      {children}
+    </To>
+  );
+}
+
 // What a page is, and what can be done from it.
 export function PageHead({
+  back,
   title,
   about,
   actions,
 }: {
+  // To the section it is in.
+  back?: ReactNode;
   title: string;
   about?: ReactNode;
   actions?: ReactNode;
@@ -47,7 +61,8 @@ export function PageHead({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1>{title}</h1>
+        {back}
+        <h1 className="wrap-anywhere">{title}</h1>
         {about && <div className="mt-1.5 flex flex-wrap gap-3 text-mute">{about}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-3">{actions}</div>}

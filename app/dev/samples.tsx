@@ -772,3 +772,28 @@ export const signUpChoices: SignUpChoices = {
     { code: "business", name: "Business", monthlySantim: 900000, annualSantim: 9000000 },
   ],
 };
+
+// Questions to Kiflet.
+export const questions: Schema<"TicketSummary">[] = [
+  ["A driver can’t sign in", "open", "Open", 1, 25],
+  ["Paying by bank transfer", "answered", "Answered", 4, 60 * 26],
+  [
+    "How do I import last month’s loads from our spreadsheet?",
+    "closed",
+    "Closed",
+    3,
+    60 * 24 * 12,
+  ],
+].map(([subject, code, label, messages, minutes], i) => {
+  const at = new Date(now.getTime() - Number(minutes) * 60_000).toISOString();
+  return {
+    id: String(i + 1),
+    number: 140 - i,
+    subject: String(subject),
+    status: { code: String(code), label: String(label) },
+    opened_by: i === 1 ? "" : "Dawit Bekele",
+    messages: Number(messages),
+    created_at: at,
+    updated_at: at,
+  };
+});

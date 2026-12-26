@@ -302,7 +302,9 @@ hints that texts or e-mail are simulated are gone (development only).
 **Wave 3 here:** `/app/account` (2026-12-26), with browser notifications of
 critical alerts, which keep the choice made in the Go app. What differs from the
 Go page: the list of browsers shows five and folds the rest, and what was done
-is said in a message instead of on the next page.
+is said in a message instead of on the next page. `/app/help`, `/app/help/new`
+and `/app/help/[id]` (2026-12-26), whose answers are now in
+`components/help/topics.tsx`; how to reach Kiflet is the API's `GET /support`.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
@@ -342,7 +344,7 @@ the page has moved in Caddy.
 | Page (Go template) | Route here | Needs from the API | Pattern | Wave | Moved |
 |---|---|---|---|---|---|
 | `app/account.html`, `password.html` | `/app/account`, `/app/account/password` | `GET` and `PATCH /api/v1/me`; `POST /api/v1/me/password`, `…/me/verify-email`; `GET` and `PUT …/me/alert-emails`; `GET …/me/sessions`, `POST …/me/sessions/{id}/revoke`, `…/me/sessions/revoke-others` | A | 3 | [ ] |
-| `app/help.html`, `help_new.html`, `ticket.html` | `/app/help`, `/app/help/new` (with `?subject=`), `/app/help/[id]` | `GET` and `POST /api/v1/tickets`; `GET …/tickets/{id}`; `POST …/{id}/reply`, `…/{id}/close`. The help topics become this repository's content | A | 3 | [ ] |
+| `app/help.html`, `help_new.html`, `ticket.html` | `/app/help`, `/app/help/new` (with `?subject=`), `/app/help/[id]` | `GET` and `POST /api/v1/tickets`; `GET …/tickets/{id}`; `POST …/{id}/reply`, `…/{id}/close`; `GET /api/v1/support`. The help topics become this repository's content | A | 3 | [ ] |
 | `app/audit.html` | `/app/audit` | `GET /api/v1/audit?after=` (no filters, as today) | A | 3 | [ ] |
 | `app/reports.html` | `/app/reports` | `GET /api/v1/reports?from=&to=&driver=&group=&origin=&destination=` (with the date presets); `GET /api/v1/reports.csv?section=` (daily, drivers, routes, customers, cancellations). Printing is the browser's | A | 3 | [ ] |
 | `app/error.html` | `app/error.tsx`, the 403 pages | none | A | 3 | [ ] |
