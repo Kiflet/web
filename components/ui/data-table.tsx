@@ -7,6 +7,8 @@ export interface Column<Row> {
   // Its share of the width, in percent.
   width: number;
   right?: boolean;
+  // Left out of a phone's cards, which hold three or four things.
+  wide?: boolean;
   cell: (row: Row) => ReactNode;
 }
 
@@ -41,7 +43,7 @@ export function DataTable<Row>({
               <th
                 key={title}
                 scope="col"
-                className={cx(right && "text-right")}
+                className={cx(right && "end")}
                 style={{ width: `${width}%` }}
               >
                 {title || <span className="sr-only">Actions</span>}
@@ -52,7 +54,7 @@ export function DataTable<Row>({
         <tbody>
           {rows.map((row) => (
             <tr key={rowKey(row)}>
-              {columns.map(({ title, right, cell }, i) =>
+              {columns.map(({ title, right, wide, cell }, i) =>
                 i === 0 ? (
                   <th key={title} scope="row">
                     {cell(row)}
@@ -61,7 +63,7 @@ export function DataTable<Row>({
                   <td
                     key={title}
                     data-label={title || undefined}
-                    className={cx(right && "text-right")}
+                    className={cx(right && "end", wide && "wide")}
                   >
                     {cell(row)}
                   </td>

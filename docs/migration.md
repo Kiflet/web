@@ -310,7 +310,10 @@ driver or a date the API refuses starts over with the last 30 days.
 
 **Wave 4 here:** `/app/team`, `/app/team/new` and `/app/team/[id]/edit`
 (2026-12-26). Inviting has its own page only, and what is done to someone is asked
-in a dialog, which then shows their new password.
+in a dialog, which then shows their new password. `/app/vehicles`,
+`/app/vehicles/new`, `/app/vehicles/[id]` and `…/edit` (2026-12-26). The list shows
+three papers running out, with the rest behind a link, and every tab, also an empty
+one.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

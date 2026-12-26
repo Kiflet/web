@@ -54,7 +54,7 @@ export function PageHead({
 }: {
   // To the section it is in.
   back?: ReactNode;
-  title: string;
+  title: ReactNode;
   about?: ReactNode;
   actions?: ReactNode;
 }) {

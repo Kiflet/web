@@ -1,11 +1,11 @@
 import type { Schema } from "@kiflet/api";
-import { Search, UserPlus } from "lucide-react";
-import Form from "next/form";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { ButtonLink } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Columns, PageHead, Panel } from "@/components/ui/panel";
+import { Search } from "@/components/ui/search";
 import { To } from "@/components/ui/to";
 import { ago, day } from "@/lib/format/time";
 import { InvitationButtons, MemberMenu, type Member, type TeamActions } from "./person";
@@ -129,20 +129,12 @@ export function TeamPage({
         }
       >
         <section className="panel panel-flush">
-          <Form action={`${base}/team`} role="search" className="flex gap-3 px-5.5 py-4">
-            <input
-              key={search}
-              type="search"
-              name="q"
-              className="input max-w-[420px]"
-              aria-label="Find someone"
-              placeholder="Name, email or phone"
-              defaultValue={search}
-            />
-            <button type="submit" className="btn" aria-label="Search">
-              <Search aria-hidden />
-            </button>
-          </Form>
+          <Search
+            action={`${base}/team`}
+            label="Find someone"
+            placeholder="Name, email or phone"
+            value={search}
+          />
           {members.length > 0 && table("Members", members)}
           {none && (
             <p className="px-5.5 pb-5 text-mute">

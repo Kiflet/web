@@ -9,24 +9,32 @@ const regions: Record<string, string> = {
   OR: "ኦሮ",
 };
 
-// A truck's number plate. One that isn't written code-region-number is shown
-// as it was typed.
+// The code, the region and the number, as people write them: "3-AA-47210" or
+// "3-A47210 AA".
+function parts(number: string): [string, string, string] | undefined {
+  const [, code, region, digits] = /^(\d)-([A-Z]{2})-(\w+)$/.exec(number) ?? [];
+  if (code) return [code, region!, digits!];
+  const [, before, serial, after] = /^(\d)-(\w+) ([A-Z]{2})$/.exec(number) ?? [];
+  return before ? [before, after!, serial!] : undefined;
+}
+
+// A truck's number plate. One written otherwise is shown as it was typed.
 export function Plate({ number, large }: { number: string; large?: boolean }) {
-  const parts = /^(\d)-([A-Z]{2})-(\w+)$/.exec(number);
+  const [code, region, digits] = parts(number) ?? [];
   return (
     <span
       className={cx("plate", large && "plate-large")}
       role="img"
       aria-label={`Plate ${number}`}
     >
-      {parts ? (
+      {region ? (
         <>
-          <span className="plate-code">{parts[1]}</span>
+          <span className="plate-code">{code}</span>
           <span className="plate-region">
-            <span lang="am">{regions[parts[2] ?? ""]}</span>
-            <span>{parts[2]}</span>
+            <span lang="am">{regions[region]}</span>
+            <span>{region}</span>
           </span>
-          <span>{parts[3]}</span>
+          <span>{digits}</span>
         </>
       ) : (
         <span>{number}</span>

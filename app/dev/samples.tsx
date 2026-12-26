@@ -1010,3 +1010,129 @@ export const password: Schema<"Credential"> = {
   sign_in_as: "0911072811",
   sign_in_at: "https://app.kiflet.example/login",
 };
+
+const VALID = { code: "valid", label: "Valid" };
+const DUE = { code: "due", label: "Runs out soon" };
+const LAPSED = { code: "lapsed", label: "Ran out" };
+const HEAVY = { code: "heavy_truck", label: "Heavy truck (over 15 t)" };
+export const vehicleTypes = [
+  { code: "medium_truck", label: "Medium truck (7–15 t)" },
+  HEAVY,
+  { code: "trailer", label: "Truck and trailer" },
+];
+
+const paper = (until: string, state = VALID) => ({ until, state });
+
+const vehicle = (
+  id: string,
+  plate: string,
+  group: Schema<"VehicleRow">["group"],
+  drivers: string,
+  more: Partial<Schema<"VehicleRow">> = {},
+): Schema<"VehicleRow"> => ({
+  id,
+  plate,
+  type: HEAVY,
+  capacity_kg: 25_000,
+  group,
+  drivers,
+  insurance: paper("2027-10-22"),
+  inspection: paper("2027-03-11"),
+  actions: ["edit"],
+  ...more,
+});
+
+const ROAD = { code: "road", label: "On the road" };
+
+export const fleet: Schema<"Vehicles"> = {
+  tabs: [
+    { code: "all", label: "All", count: 64 },
+    { ...ROAD, count: 38 },
+    { code: "booked", label: "Waiting to leave", count: 9 },
+    { code: "available", label: "Available", count: 15 },
+    { code: "out", label: "Out of service", count: 2 },
+    { code: "papers", label: "Papers due", count: 2 },
+  ],
+  capacity_kg: 1_480_000,
+  papers_due: [
+    {
+      vehicle: { id: "2", plate: "3-B33210 AA" },
+      paper: { code: "insurance", label: "Insurance" },
+      until: "2026-12-20",
+      state: LAPSED,
+      on_road: true,
+      drivers: "Yonas Tadesse",
+    },
+    {
+      vehicle: { id: "3", plate: "2-C77881 OR" },
+      paper: { code: "inspection", label: "Annual inspection (ቦሎ)" },
+      until: "2027-01-04",
+      state: DUE,
+      on_road: false,
+      drivers: "",
+    },
+  ],
+  vehicles: [
+    vehicle("1", "3-A47210 AA", ROAD, "Abebe Girma"),
+    vehicle("2", "3-B33210 AA", ROAD, "Yonas Tadesse", {
+      insurance: paper("2026-12-20", LAPSED),
+    }),
+    vehicle("3", "2-C77881 OR", { code: "booked", label: "Waiting to leave" }, "", {
+      type: vehicleTypes[0],
+      capacity_kg: 12_000,
+      inspection: paper("2027-01-04", DUE),
+    }),
+    vehicle("4", "3-D11604 AM", { code: "available", label: "Available" }, "Hana Girma", {
+      type: null,
+      capacity_kg: null,
+      insurance: null,
+      inspection: null,
+    }),
+    vehicle("5", "UN 0142", { code: "out", label: "Out of service" }, ""),
+  ],
+  page: 1,
+  per_page: 5,
+  total: 64,
+  actions: ["add_vehicle"],
+};
+
+export const recent: Schema<"ShipmentLine">[] = [
+  {
+    id: "1",
+    tracking_number: "ET-20261224-MWFZPRQ7HP",
+    customer: "Adama Flour Mill",
+    driver: "Abebe Girma",
+    origin: "Addis Ababa",
+    destination: "Mekelle",
+    status: { code: "in_transit", label: "In transit" },
+    created_at: "2026-12-24T06:44:00Z",
+    delivered_at: null,
+  },
+  {
+    id: "2",
+    tracking_number: "ET-20261215-RJSTZ6YV41",
+    customer: "Jimma Coffee Export",
+    driver: null,
+    origin: "Adama",
+    destination: "Addis Ababa",
+    status: { code: "delivered", label: "Delivered" },
+    created_at: "2026-12-15T10:42:00Z",
+    delivered_at: "2026-12-15T19:08:00Z",
+  },
+];
+
+export const oneVehicle: Schema<"VehicleDetail"> = {
+  id: "1",
+  plate: "3-A47210 AA",
+  type: HEAVY,
+  capacity_kg: 25_000,
+  in_service: true,
+  insurance: paper("2027-10-22"),
+  inspection: paper("2027-01-04", DUE),
+  drivers: [
+    { id: "1", name: "Abebe Girma", active: true },
+    { id: "9", name: "Samuel Tesfaye", active: false },
+  ],
+  recent_shipments: recent,
+  actions: ["edit"],
+};
