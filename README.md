@@ -18,7 +18,8 @@ Kiflet is three repositories:
 The app is built, but no one is served by it yet: the pages people use are
 still Kiflet/backend's Go app, and move here one at a time. Here so far are
 the new look, its components, the first pages with sample data, and, on the
-backend's data, tracking a shipment and confirming a delivery.
+backend's data, tracking a shipment, confirming a delivery, signing in and up,
+and the dashboard's frame.
 
 - [`docs/design.md`](docs/design.md): what each page shows and does,
   for each role, and the words for each audience.
@@ -54,9 +55,8 @@ included. The checks are in [`AGENTS.md`](AGENTS.md).
 
 ### Against the backend
 
-Tracking, confirming a delivery, signing in and signing up show the backend's
-data. Start one with
-its demo company, from a clone of Kiflet/backend (`make clients-up`, on
+Tracking, confirming a delivery, signing in and up and the dashboard's frame
+show the backend's data. Start one with its demo company, from a clone of Kiflet/backend (`make clients-up`, on
 <http://localhost:8080>), then:
 
 ```bash

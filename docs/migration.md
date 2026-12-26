@@ -232,7 +232,7 @@ Built with wave 2, since signing in is how a session starts here.
 
 **The session gate,** before any dashboard page moves:
 
-- [ ] A Playwright test signs in here, opens a Go page, comes back, and
+- [x] A Playwright test signs in here, opens a Go page, comes back, and
       signs out from each side.
 - [x] The backend's cross-origin check refuses a change posted from
       another site to `/api/v1/*` with the cookie, and accepts this app's,
@@ -240,11 +240,22 @@ Built with wave 2, since signing in is how a session starts here.
 - [x] Sign-ins are limited by each person's own address: one client
       that reaches the backend's sign-in limit is refused, and another
       client can still sign in (the address is forwarded).
-- [ ] The shell is right for the dispatcher, fleet manager, admin and
+- [x] The shell is right for the dispatcher, fleet manager, admin and
       operator, and for a person holding a temporary password.
-- [ ] The indicator shows a dropped socket, and a reconnect refreshes the
+- [x] The indicator shows a dropped socket, and a reconnect refreshes the
       page.
-- [ ] Live messages about payments and invoices reach admins only.
+- [x] Live messages about payments and invoices reach admins only (the
+      backend's `tests/integration/instances_test.go`).
+
+**Here** (2026-12-26): the shell for each role, with its banners, menus,
+colours and search; signing out; `/app/account/password`, which holds
+someone with a password they were given; live updates of the alert count and
+the banners, with toasts for warnings and critical alerts; and the pages for
+no access, not found and a failure inside the shell. The browser tests on the
+backend are `tests/backend/dashboard.spec.ts`. Left for the page that needs
+them first: `useLiveHold` (wave 4) and browser notifications (wave 3, with
+the account page that turns them on). The operator's links lead to
+`/app/platform` until wave 8.
 
 ---
 
@@ -284,9 +295,8 @@ until W0's choice of tiles.
 `/forgot`, `/reset/[token]`, `/reset/phone` and `/verify-email/[token]`, with
 browser tests on the backend for the walkthrough's section 1 and the lockout
 of its section 11. Signing in leads to the Go app's dashboard, and its
-**Sign out** back here. Left before they move: W3's shell, the parity
-checklist, and the result of signing out, which the Go app says on its own
-next page. What differs from the Go pages: phone or e-mail is one field, the
+**Sign out** back here, where the page says so. Left before they move: the
+parity checklist. What differs from the Go pages: phone or e-mail is one field, the
 town is chosen from the list, a wrong form lists what to correct, and the
 hints that texts or e-mail are simulated are gone (development only).
 

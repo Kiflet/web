@@ -54,10 +54,14 @@ export async function answer<T>(call: Promise<Result<T>>): Promise<Answer<T>> {
 // but shows its digest, which the error page gives as the number to quote.
 export class ApiError extends Error {
   readonly digest?: string;
+  readonly status: number;
+  readonly code: string;
 
   constructor({ status, code, message, requestId }: Refusal) {
     super(`The API answered ${status} ${code}: ${message}`);
     this.name = "ApiError";
+    this.status = status;
+    this.code = code;
     this.digest = requestId;
   }
 }

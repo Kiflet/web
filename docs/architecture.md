@@ -169,6 +169,9 @@ proxy.ts                          (Next.js 16's name for middleware) CSP nonce a
   (`/c/…`) on the public pages' address, the landing page on `kiflet.et`,
   everything else on `app.kiflet.et`. Caddy maps each host to these routes, so the
   routes don't change with the choice of public address.
+- **Links to pages still in the Go app** are plain ones, which the browser
+  loads whole (`components/ui/to.tsx`). `lib/here.ts` lists this app's
+  pages; the browser tests' stand-in for Caddy reads the same list.
 - **Links the backend sends** keep resolving: `/track/{number}`,
   `/c/{token}`, `/reset/{token}`, `/verify-email/{token}`, `/app/billing`,
   `/app/billing/invoices/{id}`, `/app/billing/payments/{id}` (the payment
@@ -215,8 +218,8 @@ invalidation:
   | Answer | Here |
   |---|---|
   | 401 | to `/login?next=…` |
-  | 403, `credential_change_required` | to `/app/account/password` |
-  | 403, `company_page` (the operator) | to `/platform` |
+  | 403, `password_change_required` | to `/app/account/password` |
+  | 403, for the operator, who has no company | to their own pages |
   | 403, otherwise | "You don't have access to this page" |
   | 404 | not found (another company's IDs look like nothing). A customer's page draws its own, with status 200: Next.js draws its not-found page only in the browser, which would be blank without JavaScript |
   | a refusal with `fields` | each message beside its field, all at once |
@@ -385,7 +388,7 @@ this app does with each:
 
 ## 8. Live updates
 
-`LiveProvider`, in the `/app` layout, opens `wss://app.kiflet.et/ws`. The
+`LiveUpdates` (`components/live`), in the `/app` layout, opens `wss://app.kiflet.et/ws`. The
 backend serves the live socket at `/ws` as well as today's `/app/live`,
 with the same checks, from W3 (its migration, phase 4), so Caddy can send
 `/app/*` here and `/ws` there. It runs in the backend's `web` role until
@@ -404,12 +407,13 @@ does with each (`live.yaml` fixes their final shapes):
 
 | `type` | `data` | What this app does |
 |---|---|---|
-| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the overview and the fleet map after 1 s, once for a burst |
+| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
 | `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
 | `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 
-- **What is in use waits** (`useLiveHold`): while a part of the page has a
+- **What is in use waits** (`useLiveHold`, to come with the first page that
+  needs it, in wave 4): while a part of the page has a
   focused field, a menu or dialog opened from it, or selected rows, the
   invalidations of its keys queue, and run 5 s after it is free.
 - **Reconnecting:** backoff from 1 s to 30 s, with jitter; on reconnect,
@@ -418,6 +422,8 @@ does with each (`live.yaml` fixes their final shapes):
 - **Without WebSockets** (a proxy that blocks them), after three failed
   attempts in a row the live queries poll every 30 s until the socket
   connects.
+- **A session that ended** while a page is open is found by the next query,
+  which leads to signing in, and back.
 - **A hidden tab** keeps its socket (critical alerts need it); its queries
   refetch when it comes back after a minute or more.
 - **Best effort:** whatever the socket did, a page is right after its next
@@ -537,11 +543,11 @@ The rest are in `tokens.json`; copy from there, never from here.
 
 Built: the shell, the public pages' frame, buttons, fields, checks, status
 badges, panels, figures, notes, tabs and segmented controls, tables (rows
-that become cards on phones), dialogs, menus, the road and its parts, and
+that become cards on phones), dialogs, menus, banners, toasts, the live
+indicator, the road and its parts, and
 the route's sketch, which stands in for the map until there are tiles.
 
-To come with the page that needs them first: banners and the live
-indicator's states (W3), toasts, the town picker, sorting, column choice
+To come with the page that needs them first: the town picker, sorting, column choice
 and selection in tables, skeletons, the map.
 
 **View props.** A page component takes what it shows as props typed beside
@@ -704,13 +710,16 @@ components/
   road/                 the road, trucks, signs, number plates, the route's sketch
   shell/                the top bar and the phone's tabs, the public pages' frame, banners
   map/                  the MapLibre map, its layers and store
-  live/                 LiveProvider, useLiveHold, what each message invalidates
+  live/                 LiveUpdates and its indicator; later useLiveHold
   shipments/ drivers/ vehicles/ alerts/ billing/ …   feature components
 lib/
-  api/                  server.ts, answer.ts, refused.tsx, cookies.ts, customer.ts; later browser.ts
+  api/                  server.ts, answer.ts, refused.tsx, cookies.ts, customer.ts, browser.ts, gate.ts
+  frame.ts              what the shell shows a person, from GET /api/v1/me
+  here.ts               the pages that are this app's; every other is the Go app's
+  live/                 the live socket, and what each message invalidates
   format/               dates, money, distances, weights, phone numbers
   i18n/                 next-intl, the public pages' choice of language
-  query/                query keys, prefetch and hand-over
+  query/                query keys, prefetch and hand-over (wave 3)
 messages/               en.json, am.json
 packages/
   tokens/               @kiflet/tokens: source, build, contrast test; later the map styles

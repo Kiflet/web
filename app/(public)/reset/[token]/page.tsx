@@ -23,13 +23,11 @@ export default async function Page({ params }: PageProps<"/reset/[token]">) {
   const { data, refusal } = await answer(
     api().GET("/password/reset/{token}", { params: { path: { token } } }),
   );
+  if (refusal)
+    return <Keep>{await refused(refusal, <Recover action={recover} expired />)}</Keep>;
   return (
     <Keep>
-      {refusal ? (
-        refused(refusal, <Recover action={recover} expired />)
-      ) : (
-        <ResetByLink action={choosePassword.bind(null, token)} {...data} />
-      )}
+      <ResetByLink action={choosePassword.bind(null, token)} {...data} />
     </Keep>
   );
 }

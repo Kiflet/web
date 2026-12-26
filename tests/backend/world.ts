@@ -47,6 +47,22 @@ export class DriversPhone {
     return (shipments ?? []).filter(({ status }) => statuses.includes(status));
   }
 
+  // Moves a load on, or says what went wrong with it.
+  async report(shipment: string, status: string, reason?: string, note?: string) {
+    await this.sync({
+      statuses: [
+        {
+          client_id: randomUUID(),
+          shipment_id: shipment,
+          status,
+          reason,
+          note,
+          recorded_at: new Date().toISOString(),
+        },
+      ],
+    });
+  }
+
   async deliver(shipment: string, to: string) {
     await this.sync({
       pods: [
@@ -119,18 +135,37 @@ export const emailTo = (address: string, wanted: RegExp) =>
     );
   }, wanted);
 
-// Someone invited to the demo company's office, with the password they were
-// given.
-export async function invited(name: string, phone: string) {
+// The API as the demo company's admin.
+async function office() {
   const at = { baseUrl: `${API}/api/v1` };
   const { response } = await createKifletClient(at).POST("/session", {
     body: { identifier: "demo@kiflet.et", password: "kiflet-demo" },
   });
   const [cookie = ""] = response.headers.getSetCookie().map((c) => c.split(";")[0]);
-  const { data, error } = await createKifletClient({ ...at, headers: { cookie } }).POST(
-    "/team",
-    { body: { full_name: name, phone, role: "dispatcher" } },
+  return createKifletClient({ ...at, headers: { cookie } });
+}
+
+// Resolves a load's alerts: while one is open, the same again raises no other.
+export async function settle(shipment: string) {
+  const api = await office();
+  const { data, error } = await api.GET("/alerts", {
+    params: { query: { per_page: 100 } },
+  });
+  if (!data) throw new Error(`No alerts: ${JSON.stringify(error)}`);
+  const its = data.alerts.filter((alert) => alert.shipment?.id === shipment);
+  await Promise.all(
+    its.map(({ id }) =>
+      api.POST("/alerts/{id}/resolve", { params: { path: { id } }, body: {} }),
+    ),
   );
+}
+
+// Someone invited to the demo company's office, with the password they were
+// given.
+export async function invited(name: string, phone: string, role = "dispatcher") {
+  const { data, error } = await (
+    await office()
+  ).POST("/team", { body: { full_name: name, phone, role } });
   if (!data) throw new Error(`${name} wasn't invited: ${JSON.stringify(error)}`);
   return data;
 }

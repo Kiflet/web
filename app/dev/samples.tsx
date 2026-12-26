@@ -1,7 +1,8 @@
 // Made-up people, companies and loads for the pages under /dev.
-import type { SignUpChoices } from "@/components/account/sign-up";
+import type { Schema } from "@kiflet/api";
 import { ImageIcon } from "lucide-react";
 
+import type { SignUpChoices } from "@/components/account/sign-up";
 import type { Alert } from "@/components/alerts/alert-list";
 import type { AlertRule } from "@/components/alerts/alerts-page";
 import type { DriverSummary } from "@/components/drivers/driver-list";
@@ -18,7 +19,45 @@ import type { Coded } from "@/components/ui/status";
 
 export const base = "/dev/app";
 export const now = new Date("2026-12-24T14:20:00+03:00");
-export const person = { name: "Dawit Bekele", initials: "DB" };
+// Someone of a made-up company, as the API describes them.
+export const me = (of: Partial<Schema<"Me">> = {}): Schema<"Me"> => ({
+  person: {
+    id: "1",
+    name: "Dawit Bekele",
+    phone: "0911000003",
+    email: "dawit@abay.et",
+    email_confirmed: true,
+  },
+  role: { code: "admin", label: "Admin" },
+  company: { id: "1", name: "Abay Freight PLC" },
+  must_change_password: false,
+  navigation: [
+    {
+      section: "dispatch",
+      pages: ["overview", "shipments", "drivers", "vehicles", "alerts", "reports"],
+    },
+    { section: "company", pages: ["team", "billing", "settings"] },
+    { section: "help", pages: ["help"] },
+  ],
+  actions: ["book_shipment"],
+  counts: { alerts: 3, support: 0 },
+  standing: standing({ state: "active" }),
+  time_zone: "Africa/Addis_Ababa",
+  simulated: [],
+  ...of,
+});
+
+export const standing = (of: Partial<Schema<"Standing">>): Schema<"Standing"> => ({
+  state: "active",
+  read_only: false,
+  days_left: 0,
+  trial_ends_at: null,
+  ends_at: null,
+  invoice: null,
+  read_only_at: null,
+  action: null,
+  ...of,
+});
 
 const today = (time: string) => `2026-12-24T${time}:00+03:00`;
 const tomorrow = (time: string) => `2026-12-25T${time}:00+03:00`;

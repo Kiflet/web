@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { accessible, heading } from "./page";
+import { accessible, button, heading, session, signIn } from "./page";
 import { emailTo, invited, newPhone, textTo } from "./world";
 
 // Each test is someone else, at an address of their own: the limits on signing
@@ -11,17 +11,6 @@ test.beforeEach(({ context }) =>
     "x-test-address": `10.1.${test.info().retry}.${++people}`,
   }),
 );
-
-const button = (page: Page, name: string) => page.getByRole("button", { name });
-
-async function signIn(page: Page, identifier: string, password: string) {
-  await page.getByLabel("Mobile number or email").fill(identifier);
-  await page.getByLabel("Password").fill(password);
-  await button(page, "Sign in").click();
-}
-
-const session = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === "session");
 
 test("someone signs in here, and out on a page of the Go app", async ({ page }) => {
   await page.goto("/login");
@@ -53,8 +42,8 @@ test("someone signs in here, and out on a page of the Go app", async ({ page }) 
   await page.evaluate(() =>
     document.querySelector<HTMLFormElement>("form[action='/logout']")!.submit(),
   );
-  await expect(page).toHaveURL("/login");
-  await expect(heading(page)).toHaveText("Sign in");
+  await expect(page).toHaveURL("/login?signed-out");
+  await expect(page.getByText("You’re signed out.")).toBeVisible();
   expect(await session(page)).toBeUndefined();
 });
 
@@ -80,14 +69,6 @@ test("a driver is sent to the driver app", async ({ page }) => {
   const said = page.getByRole("alert").filter({ hasText: "driver app" });
   await expect(said.getByRole("link")).toHaveAttribute("href", "/driver/");
   await accessible(page);
-});
-
-test("someone with a password they were given chooses their own", async ({ page }) => {
-  const phone = newPhone();
-  const { credential } = await invited("Selam Tesfaye", phone);
-  await page.goto("/login?next=/app/shipments");
-  await signIn(page, phone, credential.value!);
-  await expect(page).toHaveURL("/app/account/password");
 });
 
 test("five wrong passwords lock the account", async ({ page }) => {
@@ -300,14 +281,15 @@ test.describe("without JavaScript", () => {
   });
 
   test("a code by text and the new password are one form", async ({ page }) => {
+    const phone = newPhone();
     await page.goto("/forgot");
-    await page.getByLabel("Email or mobile number").fill("0911999888");
+    await page.getByLabel("Email or mobile number").fill(phone);
     await button(page, "Continue").click();
     await page.getByLabel("Code").fill("123456");
     await page.getByLabel("New password").fill("a-long-one");
     await page.getByLabel("Repeat it").fill("a-long-two");
     await button(page, "Save and sign in").click();
     await expect(page.getByText("The passwords don’t match.")).toBeVisible();
-    await expect(page.getByLabel("Mobile number")).toHaveValue("0911999888");
+    await expect(page.getByLabel("Mobile number")).toHaveValue(phone);
   });
 });

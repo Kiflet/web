@@ -10,7 +10,7 @@ const ADDIS = "Africa/Addis_Ababa";
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
-function day(at: Date, timeZone: string): number {
+function dayNumber(at: Date, timeZone: string): number {
   // en-CA writes the date as 2026-12-24.
   return Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone }).format(at));
 }
@@ -24,10 +24,20 @@ export function clock(at: Date, { language, timeZone = ADDIS }: Reader): string 
   }).format(at);
 }
 
+// "1 Jan 2027".
+export function day(at: Date, { language, timeZone = ADDIS }: Reader): string {
+  return new Intl.DateTimeFormat(language === "en" ? "en-GB" : language, {
+    timeZone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(at);
+}
+
 // "today 18:30", "tomorrow 09:00", "Fri 1 Jan 09:00".
 export function dayAndTime(at: Date, now: Date, reader: Reader): string {
   const { language, timeZone = ADDIS } = reader;
-  const away = Math.round((day(at, timeZone) - day(now, timeZone)) / DAY);
+  const away = Math.round((dayNumber(at, timeZone) - dayNumber(now, timeZone)) / DAY);
   const date =
     Math.abs(away) <= 1
       ? new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(away, "day")

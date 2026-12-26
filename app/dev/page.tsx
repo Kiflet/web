@@ -17,6 +17,18 @@ const pages: [string, [string, string][]][] = [
     ],
   ],
   [
+    "The frame",
+    [
+      ["The operator's", "/dev/frame/operator"],
+      ["A dispatcher's, an invoice overdue", "/dev/frame/dispatcher"],
+      ["A trial that ends, an email to confirm", "/dev/frame/trial"],
+      ["Read-only, reconnecting", "/dev/frame/read-only"],
+      ["Messages, not live", "/dev/frame/messages"],
+      ["Change password", "/dev/frame/password"],
+      ["A password they were given", "/dev/frame/password-given"],
+    ],
+  ],
+  [
     "Signing in and up",
     [
       ["Sign in", "/dev/account/login"],

@@ -142,13 +142,20 @@ change it.
   in place of breadcrumbs.
 - **Alerts** carries this person's unread count (D13); there is no bell
   beside it.
-- **The live indicator** (section 5) is under the page's title.
+- **The live indicator** (section 5) is at the bottom left, only while
+  updates don't arrive.
 - **Banners,** under the top bar, at most two, the most urgent first:
   - the account's standing: trial, trial ended, invoice due, past due,
     read-only, ended, each with its one action (choose a plan, pay,
     resume renewal);
   - e-mail not confirmed, with **Send the link again**;
-  - mock text messages or e-mail (development and staging only).
+  - mock text messages, e-mail or payments (development and staging only).
+
+  An invoice that is only due, and what is simulated, are said on the
+  overview alone; the standing isn't repeated on Billing.
+- **The person's menu:** who and where they are, their account, changing the
+  password, Help, public tracking, the driver app, the colours, and signing
+  out.
 - **Toasts** for the results of actions, bottom right, read out by screen
   readers.
 - **A temporary password** hides the navigation and shows only the
@@ -270,11 +277,11 @@ from the data; this app never works them out.
   an open menu or dialog, or selected rows, its update waits, and comes
   5 s after it is free (today's rule in `static/app.js`).
 - **What changed is highlighted** for 2 s (not with reduced motion).
-- **The live indicator** in the top bar: **Live**; **Reconnecting…**; or
-  **Not live: updates paused** with **Reload**. On reconnecting, every
-  part on screen is fetched again, since messages missed meanwhile are
-  not replayed.
-- **New alerts:** the bell's count; a toast for warnings and critical
+- **The live indicator** says nothing while updates arrive. After a drop:
+  **Reconnecting…**; after three failed tries, **Not live: checking every
+  30 seconds** with **Reload**. On reconnecting, every part on screen is
+  fetched again, since messages missed meanwhile are not replayed.
+- **New alerts:** the count beside Alerts; a toast for warnings and critical
   ones; a browser notification for critical ones when the tab is hidden,
   if the person turned them on in Account (never asked on first visit).
 
