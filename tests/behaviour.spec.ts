@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { noTiles } from "./tiles";
+
 const production = "http://127.0.0.1:3101";
 
 test("every page has the security headers, with a nonce of its own", async ({
@@ -241,6 +243,33 @@ test("what is done to someone is asked first, and the keyboard comes back", asyn
   await cancel.click();
   await page.getByRole("dialog").getByRole("button", { name: "Not now" }).click();
   await expect(cancel).toBeFocused();
+});
+
+test("a map draws a truck, and lets the page scroll past it", async ({
+  page,
+  isMobile,
+}) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  const asked = await noTiles(page.context());
+  await page.goto("/dev/app/drivers/3");
+  const truck = page.getByRole("img", { name: "Yonas Tadesse" });
+  await expect(truck).toBeVisible();
+  await expect(page.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  expect(problems, "errors in the browser, a blocked worker included").toEqual([]);
+
+  if (isMobile) return;
+  // Beside the truck.
+  await page
+    .getByRole("region", { name: "Map: Yonas Tadesse" })
+    .hover({ position: { x: 60, y: 60 } });
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
 });
 
 test("the link that confirms an email can be asked for again", async ({ page }) => {

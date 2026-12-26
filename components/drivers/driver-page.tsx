@@ -16,6 +16,8 @@ import { To } from "@/components/ui/to";
 import { address } from "@/lib/address";
 import { count, hours, kilobytes, percent } from "@/lib/format/numbers";
 import { ago, dayAndTime } from "@/lib/format/time";
+import type { Tiles } from "@/lib/map/tiles";
+import { LastPosition } from "./last-position";
 
 export type Driver = Schema<"DriverDetail">;
 
@@ -124,6 +126,7 @@ export function DriverPage({
   timeZone,
   appAddress,
   smsNumber,
+  tiles,
   actions: on,
   base,
 }: {
@@ -133,10 +136,11 @@ export function DriverPage({
   // Where drivers get the app, and where they text updates without data.
   appAddress: string;
   smsNumber: string | null;
+  tiles: Tiles;
   actions: DriverActions;
   base: string;
 }) {
-  const { id, name, phone, active, group, vehicle, licence, figures, position } = driver;
+  const { id, name, phone, active, group, vehicle, licence, figures } = driver;
   const { last_30_days: month, app, reports, recent_shipments, actions } = driver;
   const removed = driver.details_removed_at !== null;
   const reader = { language: "en", timeZone } as const;
@@ -283,18 +287,7 @@ export function DriverPage({
           </>
         }
       >
-        <Panel title="Last known position">
-          {position ? (
-            <p>
-              {ago(new Date(position.at), now)}
-              {position.speed_kph !== null && `, at ${count(position.speed_kph)} km/h`}
-            </p>
-          ) : (
-            <p className="text-mute">
-              None yet. It appears once their app has a position and is online.
-            </p>
-          )}
-        </Panel>
+        <LastPosition driver={driver} now={now} tiles={tiles} />
         <RecentShipments
           shipments={recent_shipments}
           who="customer"

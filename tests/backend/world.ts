@@ -76,6 +76,23 @@ export class DriversPhone {
     });
   }
 
+  // Says where the truck with a load is, and how fast it goes, in km/h.
+  async drives(shipment: string, lat: number, lng: number, kph: number) {
+    await this.sync({
+      locations: [
+        {
+          client_id: randomUUID(),
+          shipment_id: shipment,
+          lat,
+          lng,
+          speed: kph,
+          accuracy: 8,
+          recorded_at: new Date().toISOString(),
+        },
+      ],
+    });
+  }
+
   async deliver(shipment: string, to: string) {
     await this.sync({
       pods: [

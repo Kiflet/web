@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { accessible, button, heading, said, signIn } from "./page";
+import { noTiles } from "../tiles";
 import { DriversPhone, newPhone, signedIn, textTo } from "./world";
 
 test.use({ viewport: { width: 1280, height: 900 }, isMobile: false });
@@ -154,6 +155,33 @@ test("what a driver reports is in the list and on their page within seconds", as
   await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
   await button(page, "Not now").click();
   await expect(page.getByText("On a trip", { exact: true })).toBeVisible();
+});
+
+test("the truck moves on its driver's page as the phone says where it is", async ({
+  page,
+}) => {
+  const phone = await DriversPhone.of(YONAS);
+  const [load] = await phone.loads("in_transit", "delayed", "issue");
+  await phone.drives(load!.id, 9.1, 40.42, 45);
+  await noTiles(page.context());
+  await drivers(page, YONAS);
+  await rows(page).getByRole("link", { name: "Yonas Tadesse", exact: true }).click();
+  const truck = page.getByRole("img", { name: "Yonas Tadesse" });
+  await expect(truck).toBeVisible();
+  const where = () => truck.evaluate((element) => element.style.transform);
+  await expect(page.getByText("at 45 km/h")).toBeVisible();
+  const centre = await where();
+  await accessible(page);
+
+  // Before the page is asked for again: positions only are half a minute apart.
+  await phone.drives(load!.id, 9.11, 40.45, 47);
+  await expect(page.getByText("just now, at 47 km/h")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(where).not.toBe(centre);
+
+  // Off the map's edge, which follows.
+  await phone.drives(load!.id, 9.31, 40.71, 49);
+  await expect(page.getByText("just now, at 49 km/h")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(where).toBe(centre);
 });
 
 test("a driver is reminded of their licence by SMS", async ({ page }) => {

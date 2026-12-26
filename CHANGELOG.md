@@ -11,7 +11,8 @@ What changed in each release, newest first.
   shipments and what their phone last said of itself; adding and editing one, giving
   them a new PIN, deactivating and reactivating them, and removing a former driver's
   details; and a message to everyone on the road. The list and a driver's page change
-  while they are open. The map comes next. Not served yet.
+  while they are open, and the page has a map on which the truck moves. Not served
+  yet.
 - **Vehicles** (wave 4): the list by what they are doing, with a search and the
   papers running out; a vehicle with its papers, usual drivers and recent
   shipments; adding and editing one. Number plates written `3-A12345 AA` are drawn

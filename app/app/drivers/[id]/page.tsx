@@ -4,6 +4,7 @@ import { answer } from "@/lib/api/answer";
 import { getMe } from "@/lib/api/me";
 import { refused } from "@/lib/api/refused";
 import { api } from "@/lib/api/server";
+import { tiles } from "@/lib/map/tiles";
 import { anonymise, remind, reset, setActive } from "../actions";
 import { LiveDriver } from "../live";
 
@@ -26,6 +27,7 @@ export default async function Page({ params }: PageProps<"/app/drivers/[id]">) {
       timeZone={me.data.time_zone}
       appAddress={support.data.driver_app_url}
       smsNumber={support.data.sms_number}
+      tiles={tiles()}
       actions={{ reset, setActive, anonymise, remind }}
       base="/app"
     />

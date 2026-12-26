@@ -112,7 +112,7 @@ flowchart LR
 | URL state | nuqs | filters, tabs and pages in the URL, typed |
 | Forms | server actions with `useActionState`; Zod only to parse `FormData` | the server validates; no second set of rules in TypeScript |
 | Tables | TanStack Table (headless) | column choice, selection |
-| Maps | MapLibre GL JS, its CSP build, loaded on demand | draws the platform's vector tiles in the day and night styles, the trails and gaps (section 9) |
+| Maps | MapLibre GL JS, loaded on demand | draws the platform's vector tiles in the day and night styles, the trails and gaps (section 9) |
 | Languages | next-intl | English and Amharic |
 | Dates and numbers | `Intl`, in the company's time zone; `lib/format` | no date library |
 | Charts | drawn by server components, in HTML and CSS | no chart library in the browser |
@@ -124,9 +124,9 @@ drift from the server's), a chart library, a global client state store,
 CSS-in-JS.
 
 Installed so far: the framework, styling, Radix, the icons, the fonts,
-next-intl and the test tools. The rest (TanStack Query and Table, nuqs,
-Zod, MapLibre, OpenTelemetry, Sentry, `@kiflet/api`) come with the first
-page that uses them. ESLint stays at 9 until its React rules run on 10,
+next-intl, TanStack Query, MapLibre, `@kiflet/api` and the test tools. The rest
+(TanStack Table, nuqs, Zod, OpenTelemetry, Sentry) come with the first page that
+uses them. ESLint stays at 9 until its React rules run on 10,
 and TypeScript at 6.0 until `eslint-config-next` reads a newer one.
 
 ---
@@ -437,8 +437,9 @@ does with each (`live.yaml` fixes their final shapes):
 ## 9. Maps
 
 One `Map` client component on MapLibre GL JS, loaded with `next/dynamic`
-only where a map shows. It uses MapLibre's CSP build, with its worker
-served from this app's static files.
+only where a map shows (`components/map`). Its worker is served from this
+app's static files, so `worker-src 'self'` holds. The page scrolls past a map:
+moving it takes two fingers, and zooming it Ctrl and the wheel.
 
 | Map | Where | Draws |
 |---|---|---|
@@ -462,7 +463,12 @@ served from this app's static files.
   style, dimmed at night as today's `--map-tiles` filter does; W0 decides
   (`docs/migration.md`, section 3). OpenStreetMap's own servers are not
   for production apps, so that lasts only until the platform's tiles are
-  up.
+  up. A driver's page uses today's tiles, dark by night through a CSS filter
+  on the map's canvas; `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION` are the
+  backend's settings, with the same defaults.
+- **Where trucks are now** comes from the live socket into a small store
+  (`lib/live/positions.ts`), outside the queries: a position every few seconds
+  moves a marker and fetches nothing.
 - **Satellite** (AC-028.7): `MAP_SATELLITE_URL`, offered only when the
   backend sets a source whose licence covers this use (`docs/design.md`,
   section 20).
@@ -686,10 +692,10 @@ tests see what the pages do with them.
   `main` and tagged with the commit.
 - **Settings,** each added with the code that reads it. Today
   `API_INTERNAL_URL` (the backend on the private network, without
-  `/api/v1`) and `DEV_PAGES` (never in production). To come: `APP_URL` and
+  `/api/v1`), `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION` (section 9; the first's
+  host goes into the CSP) and `DEV_PAGES` (never in production). To come: `APP_URL` and
   `PUBLIC_PAGES_URL` (the two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
-  every replica); `MAP_TILES_URL` (`https://tiles.kiflet.et`, or today's
-  tiles until it is up) and a satellite source, if any (section 9);
+  every replica); a satellite source, if any (section 9);
   `OTEL_EXPORTER_OTLP_ENDPOINT`; the Sentry DSN;
   `NEXT_PUBLIC_DEV_PAYMENTS`.
 - **Deployed** by Kiflet/backend's `deployments/` compose files: two or more

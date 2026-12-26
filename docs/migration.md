@@ -147,7 +147,8 @@ on, the waves take about 7 weeks.
       the backend's phase 5, before wave 5 (`docs/architecture.md`,
       section 9). The tracking page (wave 1) and a driver's page (wave 4)
       wait for it, or use today's tiles until then; decided with the
-      backend.
+      backend. For now a driver's page uses today's tiles and the tracking
+      page a sketch.
 - [ ] **Satellite imagery:** a licensed provider, or none.
 - [ ] **Crash reports:** Sentry's service or GlitchTip, with the driver app.
 - [ ] **GitHub Packages:** access for CI and developers to `@kiflet/api`
@@ -315,8 +316,8 @@ in a dialog, which then shows their new password. `/app/vehicles`,
 three papers running out, with the rest behind a link, and every tab, also an empty
 one. `/app/drivers`, `/app/drivers/new`, `/app/drivers/message`, `/app/drivers/[id]`
 and `…/edit` (2026-12-26). The list and a driver's page are the first that change
-while they are open. Still to come: the map on a driver's page, which has only the
-time and speed of the last position until then.
+while they are open, and a driver's page has the first map, on which their truck
+moves as their phone says where it is.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
