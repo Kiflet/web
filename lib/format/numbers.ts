@@ -10,3 +10,13 @@ export const count = (n: number) => grouped.format(n);
 
 // Money travels in santim, a hundredth of a birr.
 export const money = (santim: number) => `ETB ${birr.format(santim / 100)}`;
+
+// Of 0 to 1; "–" when there is nothing to count among.
+export const percent = (rate: number | null) =>
+  rate === null ? "–" : `${Math.round(rate * 100)}%`;
+
+// "17.3 h", and from two days on "2.1 days".
+export function hours(n: number | null): string {
+  if (n === null) return "–";
+  return n < 48 ? `${n.toFixed(1)} h` : `${(n / 24).toFixed(1)} days`;
+}

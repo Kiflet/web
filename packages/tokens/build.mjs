@@ -24,14 +24,17 @@ ${block("day")}
 ${fixed.map(([name, { value }]) => `  --${name}: ${value};`).join("\n")}
 }
 
-@media (prefers-color-scheme: dark) {
+/* Printed by day, whatever is on the screen. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) {
 ${block("night", "    ")}
   }
 }
 
-[data-theme="night"] {
-${block("night")}
+@media screen {
+  [data-theme="night"] {
+${block("night", "    ")}
+  }
 }
 `;
 

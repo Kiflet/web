@@ -585,8 +585,10 @@ also get it by SMS, and what was sent before.
   follows the filters.
 - **Print / PDF** prints the page in light colours (there is no PDF from
   the server).
-- **Charts** are drawn on the server as SVG, with tooltips, and each has a
-  table that a screen reader or keyboard can use.
+- **Charts** are drawn on the server, with tooltips, and each has a table that
+  a screen reader or keyboard can use. The deliveries on time are green, the
+  others grey: yellow says that a load is late now, and here some had no due
+  time.
 
 ---
 

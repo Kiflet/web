@@ -33,7 +33,8 @@
   --truck-issue: #ff6a5c;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Printed by day, whatever is on the screen. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) {
     color-scheme: dark;
     --ground: #0d1210;
@@ -60,27 +61,29 @@
   }
 }
 
-[data-theme="night"] {
-  color-scheme: dark;
-  --ground: #0d1210;
-  --surface: #171e1a;
-  --sunk: #222b26;
-  --rule: #333f38;
-  --edge: #78887e;
-  --ink: #ebf1ec;
-  --mute: #a3b2a8;
-  --green: #4fc98a;
-  --green-deep: #8be0b3;
-  --green-soft: #17382a;
-  --on-green: #06170e;
-  --late-soft: #3a2f0a;
-  --late-ink: #ffda66;
-  --bad: #ff7d6e;
-  --bad-soft: #41201c;
-  --bad-ink: #ff9c90;
-  --on-bad: #171e1a;
-  --bar: #062a1a;
-  --road: #050807;
-  --chart-on-time: #188a55;
-  --chart-late: #c99400;
+@media screen {
+  [data-theme="night"] {
+    color-scheme: dark;
+    --ground: #0d1210;
+    --surface: #171e1a;
+    --sunk: #222b26;
+    --rule: #333f38;
+    --edge: #78887e;
+    --ink: #ebf1ec;
+    --mute: #a3b2a8;
+    --green: #4fc98a;
+    --green-deep: #8be0b3;
+    --green-soft: #17382a;
+    --on-green: #06170e;
+    --late-soft: #3a2f0a;
+    --late-ink: #ffda66;
+    --bad: #ff7d6e;
+    --bad-soft: #41201c;
+    --bad-ink: #ff9c90;
+    --on-bad: #171e1a;
+    --bar: #062a1a;
+    --road: #050807;
+    --chart-on-time: #188a55;
+    --chart-late: #c99400;
+  }
 }

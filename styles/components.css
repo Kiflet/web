@@ -210,15 +210,27 @@
     grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
     gap: 1.5px;
     border-radius: 10px;
-    background: var(--rule);
+    background: var(--surface);
     overflow: clip;
 
+    /* Six fill their rows at every width */
+    &:has(> :nth-child(6):last-child) {
+      grid-template-columns: repeat(2, 1fr);
+
+      @media (min-width: 40rem) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      @media (min-width: 70rem) {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
     > * {
       display: flex;
       flex-direction: column;
       gap: 2px;
       padding: 16px 20px 14px;
       background: var(--surface);
+      box-shadow: 0 0 0 1.5px var(--rule);
       color: var(--ink);
       text-decoration: none;
     }
@@ -239,9 +251,14 @@
     .needs-you strong {
       color: var(--bad-ink);
     }
-    > * > span {
+    > * > span,
+    > * > small {
       color: var(--mute);
       font-size: 0.9375rem;
+    }
+    > * > span:has(+ small) {
+      color: var(--ink);
+      font-weight: 500;
     }
   }
   .note {
@@ -807,6 +824,112 @@
     color: var(--ink);
   }
 
+  /* Bars over time: what is counted, and the part of it in green */
+  .chart {
+    position: relative;
+    height: 230px;
+    margin: 26px 0 30px 34px;
+    print-color-adjust: exact;
+  }
+  .chart-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--rule);
+
+    > span {
+      position: absolute;
+      right: 100%;
+      margin-right: 8px;
+      transform: translateY(-50%);
+      color: var(--mute);
+      font-size: 0.875rem;
+    }
+  }
+  .chart-slots {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  .chart-slot {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+
+    &:hover {
+      background: color-mix(in srgb, var(--rule) 45%, transparent);
+    }
+    > b {
+      position: absolute;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+  }
+  .chart-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: calc(100% - 2px);
+    max-width: 28px;
+    border-radius: 4px 4px 0 0;
+    overflow: clip;
+
+    > * {
+      min-height: 0;
+      background: var(--edge);
+    }
+    > .on-time {
+      background: var(--green);
+    }
+  }
+  .chart-label {
+    position: absolute;
+    top: 100%;
+    margin-top: 6px;
+    color: var(--mute);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .chart-tip {
+    position: absolute;
+    z-index: 10;
+    display: none;
+    padding: 8px 12px;
+    border: 1.5px solid var(--edge);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    pointer-events: none;
+
+    /* Inside the panel at both ends */
+    &.from-left {
+      left: 0;
+    }
+    &.from-right {
+      right: 0;
+    }
+  }
+  .chart-slot:hover > .chart-tip {
+    display: block;
+  }
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 7px;
+    border-radius: 3px;
+    background: var(--edge);
+    print-color-adjust: exact;
+
+    &.on-time {
+      background: var(--green);
+    }
+  }
+
   /* What happened, for a while */
   .toasts {
     position: fixed;
@@ -911,6 +1034,11 @@
     .live-off,
     .stripe {
       display: none;
+    }
+    .panel,
+    .figures,
+    tr {
+      break-inside: avoid;
     }
   }
 }

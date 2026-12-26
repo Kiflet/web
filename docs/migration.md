@@ -305,6 +305,8 @@ Go page: the list of browsers shows five and folds the rest, and what was done
 is said in a message instead of on the next page. `/app/help`, `/app/help/new`
 and `/app/help/[id]` (2026-12-26), whose answers are now in
 `components/help/topics.tsx`; how to reach Kiflet is the API's `GET /support`.
+`/app/audit` and `/app/reports` (2026-12-26). An address of a report with a
+driver or a date the API refuses starts over with the last 30 days.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
