@@ -22,6 +22,7 @@ import {
   narrowed,
   type FleetFilter,
 } from "@/lib/fleet";
+import { cx } from "@/lib/cx";
 import { count } from "@/lib/format/numbers";
 import { ago } from "@/lib/format/time";
 import { usePosition } from "@/lib/live/positions";
@@ -60,7 +61,7 @@ function Road({ loads, base }: { loads: Load[]; base: string }) {
     );
   return (
     <>
-      <div className="flex flex-1 flex-col justify-around gap-4.5">
+      <div className="flex flex-col gap-6">
         {shown.map(({ from, to, loads }) => {
           // Those that go one way are beside those that go the other.
           const placed = [false, true].flatMap((way) => {
@@ -310,7 +311,8 @@ export function Fleet({ view: first, ...props }: FleetProps) {
     <Panel
       title="On the road"
       flush={view === "map"}
-      className="flex flex-1 flex-col"
+      // The map fills the height beside it; a few roads stay together.
+      className={cx("flex flex-col", view === "map" && "flex-1")}
       actions={
         <div role="group" aria-labelledby={title} className="segmented">
           <span id={title} hidden>
