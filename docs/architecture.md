@@ -577,13 +577,13 @@ mistaken for the contract.
   https://files.kiflet.et; font-src 'self';
   connect-src 'self' wss://app.kiflet.et https://tiles.kiflet.et <a satellite source, if any>;
   worker-src 'self'; frame-ancestors 'none'; base-uri 'self';
-  object-src 'none'; form-action 'self' <the payment providers' checkout origins>
+  object-src 'none'; form-action 'self'
   ```
 
   As strict for scripts as the Go app's `script-src 'self'`. A nonce
   makes every page rendered per request, which these pages are anyway.
-  `form-action` names the providers' checkouts because paying an invoice
-  is a form that ends at the provider, as today. MapLibre fetches its
+  Paying an invoice ends at the provider's page, but no form is sent there: the
+  action answers with the address, and the browser goes to it. MapLibre fetches its
   tiles, so the map's hosts are in `connect-src`; until `tiles.kiflet.et`
   is up, the host of the tiles in use takes its place (section 9).
 - **Cross-site requests:** the backend's cross-origin check, with no

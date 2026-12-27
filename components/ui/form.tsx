@@ -92,18 +92,21 @@ export function Act({
 }: {
   action: FormAction;
   doing: string;
-  look?: "danger" | "quiet";
+  look?: "primary" | "danger" | "quiet";
   // What it is called, when its words alone don't say what it does it to.
   label?: string;
   children: ReactNode;
 }) {
   const say = useToast();
+  const router = useRouter();
   // Said as the answer comes: what it was done to may be gone from the page then,
   // and this button with it.
   const [, act, busy] = useActionState(async (before: FormState, form: FormData) => {
     const state = await action(before, form);
     if (state.said) say({ title: state.said });
     if (state.problem) say({ title: state.problem, tone: "bad" });
+    if (state.go) window.location.assign(state.go);
+    else if (state.to) router.push(state.to);
     return state;
   }, {});
   return (

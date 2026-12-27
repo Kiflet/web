@@ -59,8 +59,12 @@ export function changed(message: LiveMessage): Changed {
     case "alert":
       return { now: [["me"], ["alerts"]], soon: [["overview"]] };
     case "payment":
+      // The invoice it is for shows it too, and the message doesn't name it.
+      return {
+        now: [["payment", message.data.id], ["invoice"], ["billing"], ["me"]],
+      };
     case "invoice":
-      return { now: [[message.type, message.data.id], ["billing"], ["me"]] };
+      return { now: [["invoice", message.data.id], ["billing"], ["me"]] };
     case "locations":
       return {
         now: [],

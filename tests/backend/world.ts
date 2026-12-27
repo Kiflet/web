@@ -9,6 +9,8 @@ const MAIL = process.env.MAIL_URL ?? "http://localhost:8025";
 
 // The demo company's drivers (the backend's README).
 const PIN = "2580";
+// What pays from a wallet of the sandbox.
+export const WALLET_PIN = "1234";
 
 // A signature and a photo, as small as they come.
 const SIGNATURE =
@@ -188,6 +190,23 @@ export async function signedIn(identifier: string, password: string) {
 
 // The API as the demo company's admin.
 const office = () => signedIn("demo@kiflet.et", "kiflet-demo");
+
+// A company of its own, on its free trial, and its first admin.
+export async function newCompany(company: string) {
+  const [phone, password] = [newPhone(), "one-of-my-own"];
+  const email = `${phone}@example.com`;
+  const { response, error } = await caller().POST("/signup", {
+    body: { company, full_name: "Meron Haile", email, phone, password },
+  });
+  if (error) throw new Error(`${company} wasn't taken: ${JSON.stringify(error)}`);
+  const [cookie = ""] = response.headers.getSetCookie().map((c) => c.split(";")[0]);
+  const code = await textTo(phone, /\b\d{6}\b/);
+  const { error: refused } = await caller({ cookie }).POST("/signup/verify", {
+    body: { code },
+  });
+  if (refused) throw new Error(`${company} wasn't made: ${JSON.stringify(refused)}`);
+  return { phone, email, password };
+}
 
 // Loads of one customer that wait for a driver, to these towns, in this order.
 export async function booked(

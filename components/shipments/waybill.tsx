@@ -72,7 +72,7 @@ export function Waybill({
           actions={<Print />}
         />
       </div>
-      <article className="waybill">
+      <article className="sheet">
         <header>
           <div className="min-w-0">
             <h2 className="wrap-anywhere">{company.name}</h2>

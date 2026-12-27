@@ -99,15 +99,19 @@ export function Columns({
   );
 }
 
-export function Facts({ facts }: { facts: [string, ReactNode][] }) {
+// What is known, by name. One that doesn't hold is left out: `late && ["Late", by]`.
+export function Facts({ facts }: { facts: ([string, ReactNode] | false)[] }) {
   return (
     <dl className="facts">
-      {facts.map(([name, value]) => (
-        <div key={name} className="contents">
-          <dt>{name}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
+      {facts.map(
+        (fact) =>
+          fact && (
+            <div key={fact[0]} className="contents">
+              <dt>{fact[0]}</dt>
+              <dd>{fact[1]}</dd>
+            </div>
+          ),
+      )}
     </dl>
   );
 }

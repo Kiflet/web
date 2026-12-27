@@ -895,6 +895,19 @@
     font: 600 0.875rem/20px var(--font-head);
     text-align: center;
   }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 2px #fff,
+      inset 0 0 0 3.5px var(--plate);
+    color: var(--plate-deep);
+    font: 600 1.25rem/1 var(--font-head);
+  }
   .brand {
     display: inline-flex;
     align-items: center;
@@ -905,19 +918,6 @@
 
     &:hover {
       color: inherit;
-    }
-    > span:first-child {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      background: #fff;
-      box-shadow:
-        inset 0 0 0 2px #fff,
-        inset 0 0 0 3.5px var(--plate);
-      color: var(--plate-deep);
-      font-size: 1.25rem;
     }
   }
   .tab-bar {
@@ -1325,7 +1325,7 @@
   }
 
   /* A sheet of A4: on the screen a panel, on paper all there is */
-  .waybill {
+  .sheet {
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -1363,6 +1363,63 @@
     @media print {
       max-width: none;
       padding: 0;
+    }
+  }
+  .invoice-lines {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 10px 0 10px 16px;
+      border-bottom: 1.5px solid var(--rule);
+      text-align: right;
+      vertical-align: top;
+    }
+    th:first-child {
+      padding-left: 0;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    thead th {
+      color: var(--mute);
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+    tbody th {
+      font-weight: 500;
+    }
+    td {
+      white-space: nowrap;
+    }
+    .narrow {
+      display: none;
+      color: var(--mute);
+    }
+    @media screen and (max-width: 37.4375rem) {
+      .wide {
+        display: none;
+      }
+      .narrow {
+        display: block;
+      }
+    }
+  }
+  .invoice-sum {
+    align-self: flex-end;
+    width: min(320px, 100%);
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 4px 0;
+    }
+    > :last-child {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 3px solid var(--ink);
+      font: 600 1.375rem/1.2 var(--font-head);
     }
   }
   .waybill-boxes {
@@ -1433,6 +1490,26 @@
     @media print {
       grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  /* How much of an allowance is used */
+  .meter {
+    height: 10px;
+    margin: 6px 0;
+    border-radius: 5px;
+    background: var(--sunk);
+    overflow: hidden;
+    print-color-adjust: exact;
+
+    > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+    }
+  }
+  .meter-near > span {
+    background: var(--ink);
   }
 
   /* Bars over time: what is counted, and the part of it in green */

@@ -6,6 +6,11 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Billing** (wave 7), the last of the wave: the plan, until when it is paid for and
+  what changes after that; how much of it is used; what is to pay; the plans, by the
+  month or by the year, with what each would do; and every invoice, printed on one
+  sheet. An invoice is paid at the provider's page or from a phone, and its page and
+  the payment's change as the money arrives. Not served yet.
 - **Settings** (wave 7), in tabs, the audit log among them. The company's details, and
   everything Kiflet holds for it in one file. The texts to customers, each shown as it
   is sent, in English or Amharic, with what it costs. API keys, shown once when they are

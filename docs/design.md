@@ -623,12 +623,13 @@ each role can do" comes from the API.
 
 - **The standing** with its action: resume renewal, pay, choose a plan.
 - **Use:** figures for the month, and the allowances (drivers, texts) as
-  meters that warn at 80% (AC-045.3).
+  meters that warn at 80% (AC-045.3), in words and in black: yellow is only for
+  what is late.
 - **To pay,** and every invoice.
 - **Plans:** monthly or yearly; a plan too small for the company's active
   drivers is disabled with the reason; Enterprise is asked for through
   Help.
-- **Stop renewing,** inside a fold, saying what happens (D31).
+- **Stop renewing,** asked first in a dialog that says what happens (D31).
 - **How to pay** and what goes on the invoice (company, TIN, e-mail).
 - **An invoice** (`/app/billing/invoices/{id}`) prints on one page. Paying
   needs a confirmed e-mail; if it isn't, the button to confirm it is
