@@ -3,16 +3,31 @@ import {
   CircleAlert,
   Clock,
   Info,
+  MessageSquareText,
   Phone,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
 
-import { Button, ButtonLink } from "@/components/ui/button";
+import { AskButton } from "@/components/people/ask-button";
+import type { About } from "@/components/people/ask-first";
+import { ButtonLink } from "@/components/ui/button";
+import { TextArea } from "@/components/ui/field";
 import { cx } from "@/lib/cx";
 import { ago, capitalised } from "@/lib/format/time";
 
 type Alert = Schema<"Alert">;
+
+export type Resolve = About<[id: string]>;
+
+interface Shown {
+  now: Date;
+  base: string;
+  // Only the next thing to do about each, in short.
+  brief?: boolean;
+  // Where they can be resolved.
+  resolve?: Resolve;
+}
 
 // About a time that has passed, or soon will.
 const DUE = [
@@ -52,18 +67,50 @@ function open({ shipment, driver, vehicle }: Alert, base: string) {
     };
 }
 
-function Item({
-  alert,
-  now,
-  base,
-  brief,
-}: {
-  alert: Alert;
-  now: Date;
-  base: string;
-  brief?: boolean;
-}) {
-  const { type, message, at, driver, actions } = alert;
+// How it ended, and who saw to it.
+function Ended({ resolved, now }: { resolved: Schema<"AlertResolution">; now: Date }) {
+  const { by, note, at } = resolved;
+  return (
+    <p className="text-mute">
+      {by ? `${by} resolved it` : "It ended by itself"} {ago(new Date(at), now)}
+      {note && <span className="wrap-anywhere">: “{note}”</span>}
+    </p>
+  );
+}
+
+function ResolveButton({ alert, resolve }: { alert: Alert; resolve: Resolve }) {
+  const { id, type, message } = alert;
+  return (
+    <AskButton
+      look="quiet"
+      name={type.label}
+      label={`Resolve: ${message}`}
+      question={{
+        title: "Resolve this alert?",
+        about: message,
+        verb: "Resolve",
+        doing: "Saving…",
+        fields: ({ fields = {}, typed }) => (
+          <TextArea
+            name="note"
+            label="What was done (optional)"
+            hint="Your colleagues see it beside the alert."
+            rows={2}
+            maxLength={300}
+            defaultValue={typed?.note}
+            error={fields.note}
+          />
+        ),
+        action: resolve.bind(null, id),
+      }}
+    >
+      Resolve
+    </AskButton>
+  );
+}
+
+function Item({ alert, now, base, brief, resolve }: Shown & { alert: Alert }) {
+  const { type, message, at, driver, customer, resolved, actions } = alert;
   const [Icon, colour] = look(alert);
   const to = open(alert, base);
   return (
@@ -74,9 +121,10 @@ function Item({
           <h3 className="text-[1.0625rem]">{type.label}</h3>
           <p className="wrap-anywhere">{message}</p>
           <p className="text-mute">{capitalised(ago(new Date(at), now))}</p>
+          {resolved && <Ended resolved={resolved} now={now} />}
         </div>
         <div className="flex flex-wrap gap-2">
-          {driver?.phone && (
+          {driver?.phone && !resolved && (
             <a
               className="btn"
               href={`tel:${driver.phone}`}
@@ -86,13 +134,23 @@ function Item({
               Call {driver.name.split(" ")[0]}
             </a>
           )}
+          {!brief && customer && !resolved && (
+            <a
+              className="btn"
+              href={`sms:${customer.phone}`}
+              aria-label={`Text the customer, ${customer.name}`}
+            >
+              <MessageSquareText aria-hidden />
+              Text the customer
+            </a>
+          )}
           {to && (
             <ButtonLink href={to.href} aria-label={`${to.words} ${to.about}`}>
               {brief ? "Open" : to.words}
             </ButtonLink>
           )}
-          {!brief && actions.includes("resolve") && (
-            <Button look="quiet">Mark as handled</Button>
+          {resolve && actions.includes("resolve") && (
+            <ResolveButton alert={alert} resolve={resolve} />
           )}
         </div>
       </div>
@@ -100,17 +158,8 @@ function Item({
   );
 }
 
-// What needs someone, each with the next thing to do about it. A brief list leaves
-// marking them as handled to the alerts page.
-export function AlertList({
-  alerts,
-  ...rest
-}: {
-  alerts: Alert[];
-  now: Date;
-  base: string;
-  brief?: boolean;
-}) {
+// What needs someone, each with what can be done about it.
+export function AlertList({ alerts, ...rest }: Shown & { alerts: Alert[] }) {
   return (
     <ul className="list">
       {alerts.map((alert) => (

@@ -3,7 +3,6 @@ import type { Schema } from "@kiflet/api";
 import { ImageIcon } from "lucide-react";
 
 import type { SignUpChoices } from "@/components/account/sign-up";
-import type { AlertRule } from "@/components/alerts/alerts-page";
 import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
 import type { MyShipment } from "@/components/public/my-shipments";
@@ -67,47 +66,6 @@ export const statuses: Coded[] = [
   { code: "cancelled", label: "Cancelled" },
 ];
 export const status = (code: string) => statuses.find((s) => s.code === code)!;
-
-const views = (names: [string, number?][], href: string) =>
-  names.map(([label, count], i) => ({
-    label,
-    count,
-    href: i === 0 ? href : `${href}?view=${i}`,
-    current: i === 0,
-  }));
-
-export const alertViews = views(
-  [["Need you", 3], ["Good to know", 4], ["Handled today", 6], ["All"]],
-  `${base}/alerts`,
-);
-
-export const rules: AlertRule[] = [
-  { code: "problem", label: "A driver reports a problem or a delay", on: true },
-  {
-    code: "late",
-    label: "A load runs late",
-    about: "More than 30 minutes past its due time",
-    on: true,
-  },
-  {
-    code: "quiet",
-    label: "A phone goes quiet",
-    about: "For 2 hours with a load on board",
-    on: true,
-  },
-  {
-    code: "long_stop",
-    label: "A long stop",
-    about: "Over 90 minutes outside a town",
-    on: true,
-  },
-  {
-    code: "wrong_way",
-    label: "Moving the wrong way",
-    about: "20 km further from the drop-off than an hour ago",
-    on: false,
-  },
-];
 
 const stepNames = [
   ["booked", "Booked"],

@@ -933,6 +933,7 @@ a skip link, labels, reduced motion and dark mode).
 | One bar at the top in place of the sidebar; on phones, tabs at the bottom in place of a drawer (section 4) | room for the tables; one tap on a phone | W3 |
 | The road above the fleet map on the overview | it says at a glance which routes have trouble, and needs no tiles | wave 6 |
 | On the map, a truck says what it carries; a destination no longer opens a card | the loads are listed below it, and a truck may carry several | wave 6 |
+| An alert is resolved in a dialog, and the alerts can be filtered by how bad they are | the note has room, and says who sees it | wave 7 |
 | The dashboard at `app.kiflet.et` and the public pages at their own address; old links redirect | the backend's plan | W1 |
 | The audit logs and the activity end with **Older** instead of page numbers | the API pages endless feeds by cursor (the backend's plan) | waves 3, 6 and 8 |
 | What changed live is highlighted | a dispatcher notices without staring | W3 |

@@ -1,14 +1,25 @@
 import { AlertsPage } from "@/components/alerts/alerts-page";
-import { alerts } from "../../overview-samples";
-import { alertViews, base, now, rules } from "../../samples";
+import { RulesPanel } from "@/components/alerts/rules";
+import { alertList, alertRules, resolvedToday } from "../../overview-samples";
+import { refuse } from "../../refuse";
+import { base, now } from "../../samples";
 
-export default function Page() {
+export default async function Page({ searchParams }: PageProps<"/dev/app/alerts">) {
+  const { show } = await searchParams;
+  const calm = show === "none";
   return (
     <AlertsPage
-      title="3 things need you"
-      views={alertViews}
-      alerts={alerts}
-      rules={rules}
+      list={alertList(calm ? { alerts: [] } : {})}
+      resolved={calm ? [] : resolvedToday}
+      query={{}}
+      resolve={refuse}
+      canChoose={!calm}
+      rules={
+        <RulesPanel
+          rules={calm ? { ...alertRules, actions: [] } : alertRules}
+          save={refuse}
+        />
+      }
       now={now}
       base={base}
     />

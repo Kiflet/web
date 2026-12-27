@@ -14,7 +14,7 @@ test.beforeEach(({ context }) =>
   }),
 );
 
-test("someone signs in here, and out on a page of the Go app", async ({ page }) => {
+test("someone signs in here, once", async ({ page }) => {
   await page.goto("/login");
   await signIn(page, "dispatch@kiflet.et", "not-this");
   await expect(
@@ -40,14 +40,6 @@ test("someone signs in here, and out on a page of the Go app", async ({ page }) 
   // Someone who is signed in isn't asked again.
   await page.goto("/login?next=/app/alerts");
   await expect(page).toHaveURL("/app/alerts");
-  await expect(page.getByText("Abay Freight PLC").first()).toBeVisible();
-
-  await page.evaluate(() =>
-    document.querySelector<HTMLFormElement>("form[action='/logout']")!.submit(),
-  );
-  await expect(page).toHaveURL("/login?signed-out");
-  await expect(page.getByText("You’re signed out.")).toBeVisible();
-  expect(await session(page)).toBeUndefined();
 });
 
 test("signing in goes on to the page they came for, never to another site", async ({

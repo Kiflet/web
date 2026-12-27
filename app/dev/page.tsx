@@ -39,6 +39,8 @@ const pages: [string, [string, string][]][] = [
       ["Edit a driver", "/dev/app/drivers/3/edit"],
       ["Message drivers", "/dev/app/drivers/message"],
       ["Alerts", "/dev/app/alerts"],
+      ["Alerts, when nothing needs anyone", "/dev/app/alerts?show=none"],
+      ["Who gets a copy of alerts", "/dev/app/alerts/recipients"],
       ["Vehicles", "/dev/app/vehicles"],
       ["Vehicles, a first day", "/dev/app/vehicles/none"],
       ["A vehicle", "/dev/app/vehicles/1"],
