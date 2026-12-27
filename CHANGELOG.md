@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The list of shipments** (wave 5): tabs with counts, a search that marks what
+  matches, every filter in a dialog, views saved under a name, columns to sort by
+  and to hide, and the list as a CSV file. Several that wait for a driver are given
+  to one together, and what can't be says why. The list changes while it is open,
+  but not under someone who is ticking rows. Needs `@kiflet/api` 1.0.24. Not served
+  yet.
 - **Drivers** (wave 4): the list by what they are doing, with a search, the licences
   running out and a reminder by SMS; a driver with their figures, licence, recent
   shipments and what their phone last said of itself; adding and editing one, giving

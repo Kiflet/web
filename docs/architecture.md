@@ -408,17 +408,15 @@ does with each (`live.yaml` fixes their final shapes):
 | `type` | `data` | What this app does |
 |---|---|---|
 | `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the drivers, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
-| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen", at most every 30 s |
+| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" and the shipments' progress, at most every 30 s |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
 | `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 
 - **A live part of a page** is drawn by the server first and kept by `useLive`
   (`lib/live/use-live.ts`), which also moves "4 min ago" on each minute. React
   changes only what differs, so focus, an open menu and an open dialog stay.
-- **What is in use waits** (`useLiveHold`, to come with the first page that
-  needs it, in wave 5): while a part of the page has a
-  focused field, a menu or dialog opened from it, or selected rows, the
-  invalidations of its keys queue, and run 5 s after it is free.
+- **What is in use waits** (`useLive`'s `inUse`): while rows are ticked, their list
+  isn't fetched again, and it catches up 5 s after none is.
 - **Reconnecting:** backoff from 1 s to 30 s, with jitter; on reconnect,
   every query on screen is fetched again, since the socket doesn't replay
   what was missed. The shell's indicator shows the state.

@@ -106,7 +106,7 @@ it("knows what each message changes", () => {
   // Positions come every few seconds: only the words about them follow, seldom.
   expect(changed({ type: "locations", data: { drivers: [] } })).toEqual({
     now: [],
-    seldom: [["drivers"]],
+    seldom: [["drivers"], ["shipments"]],
   });
 });
 

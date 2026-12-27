@@ -436,6 +436,136 @@
     }
   }
 
+  .sorts {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: -9px -6px;
+    padding: 9px 6px;
+    border-radius: 5px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  [aria-sort] .sorts {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .tick {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--green);
+  }
+  mark {
+    border-radius: 3px;
+    background: var(--green-soft);
+    color: inherit;
+    font-weight: 600;
+    box-shadow: 0 0 0 2px var(--green-soft);
+  }
+  @keyframes just-come {
+    from {
+      background: var(--green-soft);
+    }
+  }
+  .just-come > * {
+    animation: just-come 2s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  /* How much a load matters, when it isn't as any other. */
+  .priority {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1.5px solid var(--edge);
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .priority-urgent {
+    border-color: var(--bad);
+    color: var(--bad-ink);
+  }
+
+  /* Short choices side by side: filters that are on, saved views. */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 8px 0 14px;
+    border: 1.5px solid var(--rule);
+    border-radius: 19px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:is(a):hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    b {
+      font-weight: 600;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+  }
+  .chip-view {
+    gap: 0;
+    padding-right: 0;
+
+    a {
+      color: var(--ink);
+      font-weight: 500;
+      line-height: 35px;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    .icon-btn {
+      width: 36px;
+      height: 35px;
+    }
+    &:has([aria-current]) {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+  }
+
+  /* What is done with the rows that are ticked. */
+  .assign-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 22px 16px;
+    border-top: 1.5px solid var(--rule);
+    background: var(--green-soft);
+  }
+
   /* A shipment's status: icon, words and shape, never colour alone. The
      colours of each are @kiflet/tokens' `status`. */
   .status {

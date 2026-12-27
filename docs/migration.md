@@ -225,7 +225,7 @@ Built with wave 2, since signing in is how a session starts here.
    switch, the hold on a temporary password, the operator sent to
    `/platform`, the driver app's links.
 3. **Live updates:** `LiveProvider` on `/ws`, the messages of
-   `api/asyncapi/live.yaml`, the indicator, `useLiveHold`, reconnecting
+   `api/asyncapi/live.yaml`, the indicator, `useLive`, reconnecting
    with every query refetched, polling when WebSockets are blocked.
 4. **Errors:** not found, no access, a company page (operator), too many
    requests, sign-in required, a refusal's fields, the error page with
@@ -253,8 +253,7 @@ colours and search; signing out; `/app/account/password`, which holds
 someone with a password they were given; live updates of the alert count and
 the banners, with toasts for warnings and critical alerts; and the pages for
 no access, not found and a failure inside the shell. The browser tests on the
-backend are `tests/backend/dashboard.spec.ts`. Left for the page that needs
-it first: `useLiveHold` (wave 5). The operator's links lead to
+backend are `tests/backend/dashboard.spec.ts`. The operator's links lead to
 `/app/platform` until wave 8.
 
 ---
@@ -318,6 +317,11 @@ one. `/app/drivers`, `/app/drivers/new`, `/app/drivers/message`, `/app/drivers/[
 and `…/edit` (2026-12-26). The list and a driver's page are the first that change
 while they are open, and a driver's page has the first map, on which their truck
 moves as their phone says where it is.
+
+**Wave 5 here:** `/app/shipments` (2026-12-27). The list opens on all of them, as
+the Go page does. Its filters are in a dialog, and what is on is shown above the
+list, each with a way to stop it. Several shipments are given to one driver from the
+**Unassigned** tab. While some are ticked the list stays as it is.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

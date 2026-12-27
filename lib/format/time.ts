@@ -81,6 +81,15 @@ export function ago(at: Date, now: Date): string {
   return count === 1 ? "yesterday" : `${count} days ago`;
 }
 
+// How long after it was due: "20 min late".
+export function lateBy(due: Date, now: Date): string {
+  const { unit, count } = since(due, now);
+  if (unit === "now") return "late";
+  if (unit === "minutes") return `${count} min late`;
+  if (unit === "hours") return `${count} h late`;
+  return `${count} ${count === 1 ? "day" : "days"} late`;
+}
+
 export function capitalised(words: string): string {
   return words.charAt(0).toLocaleUpperCase() + words.slice(1);
 }

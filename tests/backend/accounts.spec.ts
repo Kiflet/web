@@ -1,3 +1,5 @@
+import { randomInt } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
 import { accessible, button, heading, session, signIn } from "./page";
@@ -50,10 +52,10 @@ test("someone signs in here, and out on a page of the Go app", async ({ page }) 
 test("signing in goes on to the page they came for, never to another site", async ({
   page,
 }) => {
-  await page.goto("/login?next=/app/shipments%3Ftab%3Dlate");
+  await page.goto("/login?next=/app/shipments%3Ftab%3Dactive");
   await page.getByLabel("Stay signed in for 30 days").check();
   await signIn(page, "demo@kiflet.et", "kiflet-demo");
-  await expect(page).toHaveURL("/app/shipments?tab=late");
+  await expect(page).toHaveURL("/app/shipments?tab=active");
   const month = Date.now() / 1000 + 29 * 24 * 60 * 60;
   expect((await session(page))?.expires).toBeGreaterThan(month);
 
@@ -85,15 +87,21 @@ test("five wrong passwords lock the account", async ({ page }) => {
 });
 
 test("one person's tries don't keep another out", async ({ page, request }) => {
-  const from = { "x-test-address": "10.2.0.1" };
+  // Nobody's yet, also when this runs again: what is left of a minute's tries would
+  // fade, and let one more in.
+  const address = () => `10.2.${1 + randomInt(255)}.${randomInt(256)}`;
+  const from = { "x-test-address": address() };
+  const tries = (n: number) =>
+    request.post("/api/v1/session", {
+      headers: from,
+      data: { identifier: `nobody${n}@kiflet.et`, password: "not-this-one" },
+    });
+  // The tries are counted by the minute, which mustn't turn before the browser's.
+  const turns = Number((await tries(0)).headers()["x-ratelimit-reset"]) * 1000;
+  const left = turns - Date.now();
+  if (left < 15_000) await page.waitForTimeout(left);
   const statuses = await Promise.all(
-    Array.from({ length: 31 }, async (_, n) => {
-      const answer = await request.post("/api/v1/session", {
-        headers: from,
-        data: { identifier: `nobody${n}@kiflet.et`, password: "not-this-one" },
-      });
-      return answer.status();
-    }),
+    Array.from({ length: 31 }, async (_, n) => (await tries(n)).status()),
   );
   expect(statuses).toContain(429);
 
@@ -102,7 +110,7 @@ test("one person's tries don't keep another out", async ({ page, request }) => {
   await signIn(page, "dispatch@kiflet.et", "kiflet-demo");
   await expect(page.getByRole("alert").getByText(/too many/i)).toBeVisible();
 
-  await page.context().setExtraHTTPHeaders({ "x-test-address": "10.2.0.2" });
+  await page.context().setExtraHTTPHeaders({ "x-test-address": address() });
   await signIn(page, "dispatch@kiflet.et", "kiflet-demo");
   await expect(page).toHaveURL("/app");
 });
