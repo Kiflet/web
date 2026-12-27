@@ -72,13 +72,27 @@ export function PageHead({
 
 // The page's main column and the one beside it, which goes under it when there
 // is no room.
-export function Columns({ children, side }: { children: ReactNode; side: ReactNode }) {
+export function Columns({
+  children,
+  side,
+  follows,
+}: {
+  children: ReactNode;
+  side: ReactNode;
+  // The side stays in view while a long main column scrolls.
+  follows?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-start gap-6 max-desk:gap-4.5">
       <div className="flex min-w-0 flex-[999_1_min(620px,100%)] flex-col gap-6 self-stretch max-desk:gap-4.5">
         {children}
       </div>
-      <div className="flex min-w-0 flex-[1_1_min(340px,100%)] flex-col gap-6 max-desk:gap-4.5">
+      <div
+        className={cx(
+          "flex min-w-0 flex-[1_1_min(340px,100%)] flex-col gap-6 max-desk:gap-4.5",
+          follows && "desk:sticky desk:top-6",
+        )}
+      >
         {side}
       </div>
     </div>

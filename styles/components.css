@@ -331,6 +331,36 @@
       font: 600 1rem/1 var(--font-head);
     }
   }
+  /* The receiver's fields, only when someone else receives it. */
+  .receiver:not(:has(> .check :checked)) > .receiver-fields {
+    display: none;
+  }
+
+  /* One of a few, side by side. */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    > label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 16px 0 12px;
+      border: 1.5px solid var(--edge);
+      border-radius: 7px;
+      font-weight: 500;
+
+      &:has(:checked) {
+        border-color: var(--green);
+        background: var(--green-soft);
+      }
+    }
+    .tick {
+      margin: 0;
+    }
+  }
   .segmented {
     display: inline-flex;
     max-width: 100%;
@@ -458,12 +488,6 @@
   [aria-sort] .sorts {
     color: var(--ink);
     font-weight: 600;
-  }
-  .tick {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    accent-color: var(--green);
   }
   mark {
     border-radius: 3px;
@@ -1081,6 +1105,19 @@
     display: grid;
     place-items: center;
     color: var(--mute);
+  }
+  .map-pin {
+    color: var(--truck);
+    cursor: grab;
+
+    svg {
+      display: block;
+      width: 40px;
+      height: 40px;
+      fill: var(--plate);
+      stroke-width: 1.75;
+      filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+    }
   }
   .map-truck {
     display: grid;

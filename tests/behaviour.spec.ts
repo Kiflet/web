@@ -302,3 +302,42 @@ test.describe("without JavaScript", () => {
     await expect(page.getByLabel("What's wrong?")).toBeVisible();
   });
 });
+
+test("what was filled in isn't lost by a click on a link", async ({ page }) => {
+  await page.goto("/dev/app/shipments/new");
+  await page.getByLabel("Customer").fill("Selam");
+  await page.getByRole("link", { name: "Cancel" }).click();
+  const dialog = page.getByRole("dialog", { name: "Leave this page?" });
+  await dialog.getByRole("button", { name: "Stay here" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByLabel("Customer")).toHaveValue("Selam");
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await dialog.getByRole("button", { name: "Leave" }).click();
+  await expect(page).toHaveURL("/dev/app/shipments");
+
+  // With nothing filled in there is nothing to ask.
+  await page.goto("/dev/app/shipments/new");
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await expect(page).toHaveURL("/dev/app/shipments");
+});
+
+test("a pin is put on the map, and goes when another town is chosen", async ({
+  page,
+}) => {
+  await noTiles(page.context());
+  await page.goto("/dev/app/shipments/new");
+  await page.getByLabel("To town").fill("Mekelle");
+  await page.getByRole("button", { name: "Put a pin on the drop-off" }).click();
+  await page.locator(".map canvas").click({ position: { x: 100, y: 120 } });
+  const remove = page.getByRole("button", { name: "Remove the pin" });
+  await expect(remove).toBeVisible();
+  const lat = page.locator("input[name=destination_lat]");
+  await expect(lat).toHaveValue(/^13\.\d+$/);
+  await page.getByLabel("To town").fill("Nazret");
+  await expect(remove).toHaveCount(0);
+  await expect(lat).toHaveValue("");
+  await page.getByLabel("To town").fill("Mekelle");
+  await expect(lat).toHaveValue(/^13\.\d+$/);
+  await remove.click();
+  await expect(lat).toHaveValue("");
+});

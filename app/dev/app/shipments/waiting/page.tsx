@@ -1,4 +1,4 @@
-import { assignOptions, waitingBoard } from "../../../samples";
+import { shipmentOptions, waitingBoard } from "../../../samples";
 import { SampleBoard } from "../board";
 
 // Two of them ticked, to give to a driver.
@@ -7,7 +7,7 @@ export default function Page() {
     <SampleBoard
       board={waitingBoard}
       query={{ tab: "pending" }}
-      options={assignOptions}
+      options={shipmentOptions}
       start={["1", "3"]}
     />
   );

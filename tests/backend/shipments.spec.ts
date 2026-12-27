@@ -2,7 +2,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { accessible, button, heading, said, signIn } from "./page";
-import { booked, newPhone, signedIn } from "./world";
+import { noTiles } from "../tiles";
+import { booked, newPhone, signedIn, textTo } from "./world";
 
 test.use({ viewport: { width: 1280, height: 900 }, isMobile: false });
 
@@ -175,4 +176,141 @@ test("an address that asks for what isn't there starts over", async ({ page }) =
   await page.goto("/app/shipments?page=900");
   await page.getByRole("link", { name: "Go to the first page" }).click();
   await expect(rows(page)).toHaveCount(25);
+});
+
+// Where the browser is once the shipment is booked or saved: its own page.
+const its = /\/app\/shipments\/([0-9a-f-]{36})$/;
+
+test("a shipment is booked, with its summary, and once more another day", async ({
+  page,
+}) => {
+  const api = await signedIn("demo@kiflet.et", "kiflet-demo");
+  const [vehicle] = (await api.GET("/shipments/options")).data!.vehicles.filter(
+    ({ capacity_kg }) => capacity_kg,
+  );
+  const driver = { full_name: someone().name, phone: newPhone() };
+  await api.POST("/drivers", { body: { ...driver, vehicle_id: vehicle!.id } });
+  const customer = someone();
+  const receiver = someone();
+  await noTiles(page.context());
+  await shipments(page);
+  await page.getByRole("link", { name: "New shipment" }).first().click();
+  await expect(heading(page)).toHaveText("Book a shipment");
+  await accessible(page);
+  await expect(page.getByLabel("From town")).toHaveValue("Addis Ababa");
+  await expect(page.getByLabel("Receiver", { exact: true })).toBeHidden();
+  await page.getByLabel("Customer").fill(customer.name);
+  await page.getByLabel("Their mobile number").fill("12");
+  await page.getByLabel("Someone else receives it").check();
+  await page.getByLabel("Receiver", { exact: true }).fill(receiver.name);
+  await page.getByLabel("Receiver’s mobile number").fill(receiver.phone);
+  await page.getByLabel("Pickup place").fill("Kality, gate 2");
+  // By another of its names.
+  await page.getByLabel("To town").fill("Nazret");
+  await page.getByLabel("Drop-off place").fill("Bus station");
+  await expect(page.getByText(/^About \d+ km, .* on the road/)).toBeVisible();
+  await expect(page.getByText("Arrives about")).toBeVisible();
+  await page.getByLabel("Weight, kg").fill(`${vehicle!.capacity_kg! + 500}`);
+  await page.getByLabel("Pieces").fill("152 bales");
+  await page
+    .getByLabel("Driver", { exact: true })
+    .selectOption({ label: `${driver.full_name} (free)` });
+  await expect(page.getByText("500 kg more than")).toBeVisible();
+  await page.getByLabel("Weight, kg").fill("900");
+  await expect(page.getByText(/% of the .* it carries/)).toBeVisible();
+  await page.getByLabel("High").check();
+
+  await button(page, "Put a pin on the drop-off").click();
+  await button(page, "Put the pin in the middle").click();
+  await expect(button(page, "Remove the pin")).toBeVisible();
+  await accessible(page);
+  await button(page, "Book and give to Selam").click();
+
+  // The number is wrong; everything else is still there.
+  await expect(page.getByLabel("Their mobile number")).toBeFocused();
+  await expect(page.getByLabel("High")).toBeChecked();
+  await expect(page.getByLabel("Someone else receives it")).toBeChecked();
+  await expect(page.getByLabel("Driver", { exact: true })).not.toHaveValue("");
+  await page.getByLabel("Their mobile number").fill(customer.phone);
+  await button(page, "Book and give to Selam").click();
+  await page.waitForURL(its);
+  const [, id = ""] = its.exec(page.url()) ?? [];
+  const { data } = await api.GET("/shipments/{ref}/overview", {
+    params: { path: { ref: id } },
+  });
+  expect(data).toMatchObject({
+    destination_pinned: true,
+    due_by_office: false,
+    driver: { name: driver.full_name },
+    shipment: {
+      status: { code: "assigned" },
+      priority: { code: "high" },
+      destination: { city: "Adama", address: "Bus station" },
+      customer,
+      receiver,
+      cargo: { weight_kg: 900, pieces: 152, unit: "bales" },
+    },
+  });
+  await textTo(receiver.phone, /track/);
+
+  await page.goto(`/app/shipments/new?copy=${id}`);
+  await expect(page.getByLabel("Customer")).toHaveValue(customer.name);
+  await expect(button(page, "Remove the pin")).toBeVisible();
+  await expect(page.getByLabel("Pieces")).toHaveValue("152 bales");
+  await page.getByLabel("Pickup (optional)").fill("2027-01-04T07:30");
+  await expect(page.getByText("Mon 4 Jan 07:30")).toBeVisible();
+  await button(page, "Book the shipment").click();
+  await page.waitForURL(its);
+  const again = await api.GET("/shipments/{ref}", {
+    params: { path: { ref: its.exec(page.url())![1]! } },
+  });
+  expect(again.data!.id).not.toBe(id);
+  expect(again.data!.planned_pickup).toBe("2027-01-04T04:30:00Z");
+});
+
+test("two people edit a shipment, and neither saves over the other unseen", async ({
+  page,
+}) => {
+  const api = await signedIn("demo@kiflet.et", "kiflet-demo");
+  const [shipment] = await booked(someone(), { to: "Mekelle" });
+  const path = { ref: shipment!.id };
+  await page.goto(`/login?next=/app/shipments/${shipment!.id}/edit`);
+  await signIn(page, "dispatch@kiflet.et", "kiflet-demo");
+  await expect(heading(page)).toHaveText("Edit the shipment");
+  await expect(page.getByText(/^Now estimated for/)).toBeVisible();
+  await accessible(page);
+  const { error } = await api.PATCH("/shipments/{ref}", {
+    params: { path },
+    body: {
+      destination: { city: "Gondar", address: "Piassa" },
+      estimated_delivery: "2027-01-08T15:00:00Z",
+    },
+  });
+  expect(error).toBeUndefined();
+
+  await page.getByLabel("What it is").fill("Cement, in bags");
+  await button(page, "Save").click();
+  await expect(page.getByText("Now it is “Gondar”")).toBeVisible();
+  await expect(page.getByText("Now it is “Piassa”")).toBeVisible();
+  await expect(page.getByText("Now it is “Fri 8 Jan 18:00”")).toBeVisible();
+  await expect(page.getByLabel("What it is")).toHaveValue("Cement, in bags");
+  await page.getByLabel("To town").fill("Gondar");
+  await page.getByLabel("Drop-off place").fill("Piassa");
+  await page.getByLabel("Due (optional)").fill("2027-01-08T18:00");
+  await button(page, "Save").click();
+  await page.waitForURL(its);
+  const { data } = await api.GET("/shipments/{ref}", { params: { path } });
+  expect(data).toMatchObject({
+    destination: { city: "Gondar", address: "Piassa" },
+    cargo: { description: "Cement, in bags" },
+    estimated_delivery: "2027-01-08T15:00:00Z",
+  });
+
+  // One that is over is a record, which its page shows.
+  await api.POST("/shipments/{ref}/cancel", {
+    params: { path },
+    body: { reason: "duplicate" },
+  });
+  await page.goto(`/app/shipments/${shipment!.id}/edit`);
+  await expect(page).toHaveURL(its);
 });

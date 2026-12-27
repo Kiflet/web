@@ -1,6 +1,12 @@
-import { Booking } from "@/components/shipments/booking";
-import { base, booking, choices } from "../../../samples";
+import { tiles } from "@/lib/map/tiles";
+import { shipmentOptions } from "../../../samples";
+import { SampleBooking } from "./form";
 
 export default function Page() {
-  return <Booking {...booking} drivers={choices} chosen="ruth" base={base} />;
+  return (
+    <SampleBooking
+      values={{ origin_city: shipmentOptions.office_town }}
+      tiles={tiles()}
+    />
+  );
 }
