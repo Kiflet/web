@@ -1,0 +1,32 @@
+{
+  "en": {
+    "title": "Waybill",
+    "from": "From",
+    "to": "To",
+    "shipper": "Shipper",
+    "consignee": "Consignee",
+    "carrier": "Carrier",
+    "cargo": "Description",
+    "pieces": "Pieces",
+    "weight": "Weight",
+    "value": "Declared value",
+    "shipperSigns": "Shipper’s signature and date",
+    "driverSigns": "Driver’s signature and date",
+    "receiverSigns": "Received in good order: name, signature and date"
+  },
+  "am": {
+    "title": "የጭነት ሰነድ",
+    "from": "ከ",
+    "to": "ወደ",
+    "shipper": "ላኪ",
+    "consignee": "ተቀባይ",
+    "carrier": "አጓጓዥ",
+    "cargo": "መግለጫ",
+    "pieces": "ብዛት",
+    "weight": "ክብደት",
+    "value": "ዋጋ",
+    "shipperSigns": "የላኪ ፊርማ",
+    "driverSigns": "የሹፌር ፊርማ",
+    "receiverSigns": "ተቀባይ"
+  }
+}

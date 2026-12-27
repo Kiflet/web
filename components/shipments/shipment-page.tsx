@@ -322,7 +322,6 @@ function More({
           label: "Print the waybill",
           icon: <Printer aria-hidden />,
           href: `${base}/shipments/${id}/waybill`,
-          aside: true,
         },
         ...(details_removed_at
           ? []

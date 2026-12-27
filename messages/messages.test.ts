@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import am from "./am.json";
 import en from "./en.json";
 import failed from "./failed.json";
+import waybill from "./waybill.json";
 
 // { "track": { "from": "From" } } as { "track.from": "From" }.
 function flat(messages: object, prefix = ""): Record<string, string> {
@@ -20,8 +21,8 @@ const args = (words: string) =>
     .filter((name) => words.includes(`{${name},`) || words.includes(`{${name}}`))
     .sort();
 
-const english = flat({ ...en, failed: failed.en });
-const amharic = flat({ ...am, failed: failed.am });
+const english = flat({ ...en, failed: failed.en, waybill: waybill.en });
+const amharic = flat({ ...am, failed: failed.am, waybill: waybill.am });
 
 it("has every key in both languages", () => {
   expect(Object.keys(amharic)).toEqual(Object.keys(english));

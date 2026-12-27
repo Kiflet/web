@@ -428,7 +428,8 @@ FR-011).
 ### Import
 
 `/app/shipments/import` (AC-013.1): the template, then the file (up to 200
-rows). A preview lists each row's result, with errors by row and column;
+rows). A preview lists the rows to correct first, each with what is wrong in
+which column, then those that are fine;
 nothing is booked until every row is clean; **Book 48 shipments** books
 them all.
 

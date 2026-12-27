@@ -6,6 +6,11 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Importing shipments and the waybill** (wave 5), the last of the shipments' pages. A
+  spreadsheet is checked row by row: those to correct come first, each with what is
+  wrong in which column, and nothing is booked until every row is right. The waybill is
+  one sheet of A4 in English and Amharic, dark on white whatever the theme. Not served
+  yet.
 - **A shipment's page** (wave 5). The truck stands on a road between the stages, by how
   far along the load is; the map draws the road driven, dashed where the phone had no
   signal and for how long, the circle in which a delivery counts, and the truck as it
