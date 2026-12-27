@@ -1168,6 +1168,126 @@
     }
   }
 
+  /* The fleet on a map: each truck a button. How lately it was heard from is its
+     fill and its edge, how its loads are doing a ring and a badge. */
+  .map-with-card {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    border-block: 1.5px solid var(--rule);
+
+    > .map {
+      flex: 1 0 460px;
+
+      @media (max-width: 37.4375rem) {
+        flex-basis: 360px;
+      }
+    }
+  }
+  .map-card {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 300px;
+    max-height: calc(100% - 24px);
+    padding: 14px 16px;
+    overflow-y: auto;
+    border: 1.5px solid var(--edge);
+    border-radius: 8px;
+    background: var(--surface);
+
+    @media (max-width: 37.4375rem) {
+      position: static;
+      width: auto;
+      max-height: none;
+      border-width: 1.5px 0 0;
+      border-radius: 0;
+    }
+  }
+  .map-driver-place:has([aria-pressed="true"], :focus-visible) {
+    z-index: 1;
+  }
+  .map-driver {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--truck);
+    border-radius: 50%;
+    background: var(--plate);
+    color: var(--truck);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+    /* On the map's own ground, which stays light by day only. */
+    &:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+    &[aria-pressed="true"] {
+      width: 46px;
+      height: 46px;
+    }
+  }
+  .map-driver-stale {
+    border-color: var(--plate);
+    background: var(--truck);
+    color: var(--plate);
+  }
+  .map-driver-offline,
+  .map-driver-never {
+    border: 3px dashed #526058;
+    background: var(--truck);
+    color: #526058;
+  }
+  .map-driver-late {
+    box-shadow: 0 0 0 4px var(--truck-late);
+  }
+  .map-driver-issue {
+    box-shadow: 0 0 0 4px var(--count);
+  }
+  .map-driver-badge {
+    position: absolute;
+    top: -11px;
+    right: -11px;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--truck-late);
+    color: var(--on-late);
+
+    .map-driver-issue > & {
+      background: var(--count);
+      color: #fff;
+    }
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .map-driver-key {
+    width: 20px;
+    height: 20px;
+    border-width: 2.5px;
+
+    &.map-driver-live {
+      border-color: var(--plate);
+    }
+    &.map-driver-late,
+    &.map-driver-issue {
+      width: 14px;
+      height: 14px;
+      margin: 3px;
+    }
+  }
+
   /* The way through a long list */
   .pages {
     display: flex;

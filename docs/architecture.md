@@ -201,7 +201,7 @@ invalidation:
 | Key | What |
 |---|---|
 | `['me']` | the person, company, role, standing, unread count |
-| `['overview']` | figures, needs attention, the board, activity |
+| `['overview', { board }]` | figures, needs attention, the board, activity |
 | `['map', 'fleet']` | drivers' last positions and active loads |
 | `['shipments', filters]` | a page of the list, with tab counts |
 | `['shipment', id]` | a shipment's overview: also how far along it is, so it is asked for again as its driver moves |
@@ -409,7 +409,7 @@ does with each (`live.yaml` fixes their final shapes):
 | `type` | `data` | What this app does |
 |---|---|---|
 | `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]` and `['of-shipment', id]`; the lists, the drivers, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
-| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" and the shipments' progress, at most every 30 s. An open shipment's map draws the road on from the last position it fetched |
+| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" and the shipments' progress, at most every 30 s. An open shipment's map draws the road on from the last position it fetched, and the fleet map is asked for again at most every 30 s too, for how far along each load is |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
 | `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 

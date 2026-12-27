@@ -8,6 +8,8 @@ const pages = [
   "/dev",
   "/dev/components",
   "/dev/app",
+  "/dev/app?show=map",
+  "/dev/app?show=new",
   "/dev/app/shipments",
   "/dev/app/shipments/waiting",
   "/dev/app/shipments/filtered",

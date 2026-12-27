@@ -4,14 +4,8 @@ import { Check, Columns3 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 
 import { Button } from "@/components/ui/button";
+import { remember } from "@/lib/remember";
 import { COLUMNS_COOKIE } from "@/lib/shipments";
-
-const YEAR = 60 * 60 * 24 * 365;
-
-// In a cookie, so that the server draws the table that way.
-function remember(hidden: string[]) {
-  document.cookie = `${COLUMNS_COOKIE}=${hidden.join(".")}; path=/app; samesite=lax; max-age=${YEAR}`;
-}
 
 // Which columns a table shows.
 export function ColumnsMenu({
@@ -25,7 +19,7 @@ export function ColumnsMenu({
 }) {
   const show = (key: string, shown: boolean) => {
     const next = shown ? hidden.filter((other) => other !== key) : [...hidden, key];
-    remember(next);
+    remember(COLUMNS_COOKIE, next.join("."));
     onChange(next);
   };
   return (

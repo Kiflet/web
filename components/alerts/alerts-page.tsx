@@ -1,10 +1,11 @@
+import type { Schema } from "@kiflet/api";
 import { Mail } from "lucide-react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Check } from "@/components/ui/field";
 import { Columns, PageHead, Panel } from "@/components/ui/panel";
 import { Tabs, type View } from "@/components/ui/tabs";
-import { AlertList, type Alert } from "./alert-list";
+import { AlertList } from "./alert-list";
 
 export interface AlertRule {
   code: string;
@@ -18,12 +19,14 @@ export function AlertsPage({
   views,
   alerts,
   rules,
+  now,
   base,
 }: {
   title: string;
   views: View[];
-  alerts: Alert[];
+  alerts: Schema<"Alert">[];
   rules: AlertRule[];
+  now: Date;
   base: string;
 }) {
   return (
@@ -64,7 +67,7 @@ export function AlertsPage({
         <section className="panel panel-flush">
           <Tabs views={views} className="px-3 pt-1.5" />
           <h2 className="sr-only">{views.find((view) => view.current)?.label}</h2>
-          <AlertList alerts={alerts} />
+          <AlertList alerts={alerts} now={now} base={base} />
         </section>
       </Columns>
     </>

@@ -3,14 +3,11 @@ import type { Schema } from "@kiflet/api";
 import { ImageIcon } from "lucide-react";
 
 import type { SignUpChoices } from "@/components/account/sign-up";
-import type { Alert } from "@/components/alerts/alert-list";
 import type { AlertRule } from "@/components/alerts/alerts-page";
-import type { OverviewData } from "@/components/overview/overview";
 import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
 import type { MyShipment } from "@/components/public/my-shipments";
 import type { TrackedShipment } from "@/components/public/tracking";
-import type { ShipmentSummary } from "@/components/shipments/types";
 import type { Coded } from "@/components/ui/status";
 import type { BookingValues } from "@/lib/booking";
 
@@ -71,146 +68,6 @@ export const statuses: Coded[] = [
 ];
 export const status = (code: string) => statuses.find((s) => s.code === code)!;
 
-const load = (
-  day: string,
-  ref: string,
-  rest: Omit<ShipmentSummary, "ref" | "number" | "href" | "driver"> & { driver?: string },
-): ShipmentSummary => ({
-  ...rest,
-  ref,
-  number: `ET-${day}-${ref}`,
-  href: `${base}/shipments/${ref}`,
-  driver: rest.driver ? { name: rest.driver, href: `${base}/drivers` } : undefined,
-});
-
-export const shipments: ShipmentSummary[] = [
-  load("20261223", "4F2K", {
-    from: "Djibouti",
-    to: "Addis Ababa",
-    customer: "Merkato Cement Traders",
-    driver: "Abel Tadesse",
-    plate: "3-AA-47210",
-    status: status("in_transit"),
-    going: "ok",
-    progress: 68,
-    place: "near Awash",
-    due: today("18:30"),
-  }),
-  load("20261223", "8QWM", {
-    from: "Addis Ababa",
-    to: "Mekelle",
-    customer: "Mekelle Steel Works",
-    driver: "Yonas Haile",
-    plate: "3-AA-31842",
-    status: status("delayed"),
-    going: "late",
-    progress: 57,
-    place: "near Woldia",
-    due: today("12:00"),
-    trouble: "2 h 20 min late",
-  }),
-  load("20261223", "7CPD", {
-    from: "Addis Ababa",
-    to: "Dire Dawa",
-    customer: "Dire Dawa Textile Share Co.",
-    driver: "Samuel Worku",
-    plate: "3-OR-20975",
-    status: status("issue"),
-    going: "issue",
-    progress: 44,
-    place: "near Awash",
-    due: today("19:00"),
-    trouble: "Breakdown",
-  }),
-  load("20261224", "2HXR", {
-    from: "Addis Ababa",
-    to: "Hawassa",
-    customer: "Hawassa Agro PLC",
-    driver: "Hana Girma",
-    plate: "3-AA-58316",
-    status: status("in_transit"),
-    going: "ok",
-    progress: 80,
-    place: "near Shashamane",
-    due: today("16:00"),
-  }),
-  load("20261224", "5VNB", {
-    from: "Addis Ababa",
-    to: "Bahir Dar",
-    customer: "Bahir Dar Coffee Union",
-    driver: "Bereket Alemu",
-    plate: "3-AM-11604",
-    status: status("in_transit"),
-    going: "ok",
-    progress: 36,
-    place: "near Fiche",
-    due: today("21:30"),
-  }),
-  load("20261222", "6RDA", {
-    from: "Addis Ababa",
-    to: "Djibouti",
-    customer: "Jimma Coffee Export",
-    driver: "Tigist Mamo",
-    plate: "3-AA-60033",
-    status: status("arrived"),
-    going: "ok",
-    progress: 100,
-    place: "Djibouti",
-    due: today("13:00"),
-  }),
-  load("20261224", "9JTL", {
-    from: "Addis Ababa",
-    to: "Jimma",
-    customer: "Jimma Coffee Export",
-    driver: "Kebede Assefa",
-    plate: "3-OR-18450",
-    status: status("assigned"),
-    going: "ok",
-    place: "Leaves 15:30",
-    due: tomorrow("09:00"),
-  }),
-  load("20261224", "3KYE", {
-    from: "Adama",
-    to: "Addis Ababa",
-    customer: "Adama Flour Mill",
-    status: status("pending"),
-    going: "ok",
-    place: "Pickup tomorrow 07:00",
-    due: tomorrow("12:00"),
-  }),
-];
-
-export const alerts: Alert[] = [
-  {
-    id: "1",
-    kind: "problem",
-    title: "Breakdown near Awash",
-    about:
-      "Samuel Worku, 7CPD to Dire Dawa: “Front axle. Waiting for a mechanic from Awash.”",
-    when: "Today 13:52",
-    call: { name: "Samuel", phone: "0912 555 031" },
-    href: `${base}/shipments/7CPD`,
-  },
-  {
-    id: "2",
-    kind: "late",
-    title: "2 h 20 min late to Mekelle",
-    about: "Yonas Haile, 8QWM: held at a security checkpoint near Woldia.",
-    when: "Due today 12:00",
-    call: { name: "Yonas", phone: "0912 555 042" },
-    href: `${base}/shipments/8QWM`,
-  },
-  {
-    id: "3",
-    kind: "customer",
-    title: "A customer reported a problem",
-    about: "Gondar Malt Factory, 1LGS: “3 sacks are missing”.",
-    when: "Today 12:05",
-    call: { name: "the customer", phone: "0918 555 031" },
-    href: `${base}/shipments/1LGS`,
-  },
-];
-
 const views = (names: [string, number?][], href: string) =>
   names.map(([label, count], i) => ({
     label,
@@ -218,110 +75,6 @@ const views = (names: [string, number?][], href: string) =>
     href: i === 0 ? href : `${href}?view=${i}`,
     current: i === 0,
   }));
-
-const toLoad = (ref: string) => ({
-  href: `${base}/shipments/${ref}`,
-  label: `Open load ${ref}`,
-});
-
-export const overview: OverviewData = {
-  title: "14 loads on the road, 3 need you",
-  about: (
-    <>
-      <span>Thursday 24 December, 14:20</span>
-      <span className="live">Live</span>
-    </>
-  ),
-  figures: [
-    { value: 14, label: "On the road", href: `${base}/shipments` },
-    { value: 17, of: 20, label: "Drivers on duty", href: `${base}/drivers` },
-    { value: 3, label: "Late or in trouble", href: `${base}/alerts`, needsYou: true },
-    { value: 4, label: "Waiting for a driver", href: `${base}/shipments?view=1` },
-    { value: 9, label: "Delivered today", href: `${base}/shipments?view=3` },
-  ],
-  lanes: [
-    {
-      from: "Addis Ababa",
-      to: "Djibouti",
-      trucks: [
-        { at: 32, back: true, ...toLoad("4F2K") },
-        { at: 58, back: true, ...toLoad("5GQA") },
-        { at: 22, ...toLoad("8HKA") },
-        { at: 96, ...toLoad("6RDA") },
-      ],
-    },
-    {
-      from: "Addis Ababa",
-      to: "Mekelle",
-      trucks: [
-        { at: 14, ...toLoad("2BXN") },
-        { at: 57, going: "late", ...toLoad("8QWM") },
-      ],
-    },
-    {
-      from: "Addis Ababa",
-      to: "Dire Dawa",
-      trucks: [
-        { at: 70, back: true, ...toLoad("9KLP") },
-        { at: 44, going: "issue", ...toLoad("7CPD") },
-      ],
-    },
-    {
-      from: "Addis Ababa",
-      to: "Bahir Dar",
-      trucks: [
-        { at: 36, ...toLoad("5VNB") },
-        { at: 78, ...toLoad("6TYC") },
-      ],
-    },
-    {
-      from: "Addis Ababa",
-      to: "Hawassa",
-      trucks: [
-        { at: 25, back: true, ...toLoad("3MWA") },
-        { at: 80, ...toLoad("2HXR") },
-      ],
-    },
-    { from: "Dire Dawa", to: "Jijiga", trucks: [{ at: 52, ...toLoad("1TBW") }] },
-  ],
-  alerts,
-  views: views(
-    [
-      ["Active", 19],
-      ["On the road", 14],
-      ["Need you", 3],
-      ["Waiting for a driver", 4],
-      ["Delivered today", 9],
-    ],
-    base,
-  ),
-  shipments,
-  activity: [
-    { at: "14:16", who: "Abel Tadesse", what: "passed Awash with 4F2K." },
-    { at: "13:52", who: "Samuel Worku", what: "reported a breakdown." },
-    { at: "13:07", who: "Tigist Mamo", what: "arrived in Djibouti with 6RDA." },
-    { at: "12:31", who: "Dawit Bekele", what: "gave 9JTL to Kebede Assefa." },
-    {
-      at: "11:40",
-      who: "Lemma Desta",
-      what: "delivered 1LGS to Gondar Malt Factory. Signed, 3 photos.",
-    },
-  ],
-  free: [
-    {
-      name: "Ruth Mengistu",
-      href: `${base}/drivers`,
-      plate: "3-AA-52708",
-      place: "Addis Ababa, back since 10:15",
-    },
-    {
-      name: "Mulugeta Abebe",
-      href: `${base}/drivers`,
-      plate: "3-OR-40192",
-      place: "Adama, back since yesterday",
-    },
-  ],
-};
 
 export const alertViews = views(
   [["Need you", 3], ["Good to know", 4], ["Handled today", 6], ["All"]],
@@ -1146,7 +899,7 @@ export const estimate: Schema<"Estimate"> = {
   from_history: true,
 };
 
-const boarded = (
+export const boarded = (
   n: number,
   code: string,
   more: Partial<Schema<"BoardShipment">> = {},

@@ -24,7 +24,7 @@ import { Note } from "@/components/ui/note";
 import { Facts, Panel } from "@/components/ui/panel";
 import { Status } from "@/components/ui/status";
 import { Segmented, Tabs } from "@/components/ui/tabs";
-import { overview, statuses } from "../samples";
+import { statuses } from "../samples";
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -90,7 +90,14 @@ function Theme({ theme }: { theme: "day" | "night" }) {
           </div>
         </div>
         <Panel>
-          <Lane {...overview.lanes[2]!} />
+          <Lane
+            from="Addis Ababa"
+            to="Dire Dawa"
+            trucks={[
+              { at: 70, back: true },
+              { at: 44, going: "issue" },
+            ]}
+          />
           <RoadKey />
         </Panel>
         <Panel className="max-w-[420px]">
@@ -165,7 +172,14 @@ function Theme({ theme }: { theme: "day" | "night" }) {
         </div>
       </Part>
       <Part title="Panels, figures and notes">
-        <Figures figures={overview.figures} />
+        <Figures
+          figures={[
+            { value: 14, label: "On the road", href: "#on-the-road" },
+            { value: 17, of: 20, label: "Drivers on duty" },
+            { value: 3, label: "Late or in trouble", needsYou: true },
+            { value: 9, label: "Delivered today" },
+          ]}
+        />
         <div className="grid items-start gap-5 desk:grid-cols-2">
           <Panel title="What’s on the truck">
             <Facts
@@ -192,7 +206,14 @@ function Theme({ theme }: { theme: "day" | "night" }) {
         </Note>
       </Part>
       <Part title="Views">
-        <Tabs label={`Tabs, ${theme}`} views={overview.views} />
+        <Tabs
+          label={`Tabs, ${theme}`}
+          views={[
+            { label: "Active", count: 19, href: "#active", current: true },
+            { label: "Waiting for a driver", count: 4, href: "#waiting" },
+            { label: "Delivered today", href: "#delivered" },
+          ]}
+        />
         <Segmented
           label={`Road or map, ${theme}`}
           views={[
