@@ -1,6 +1,7 @@
 "use client";
 
 import type { Schema } from "@kiflet/api";
+import { useRouter } from "next/navigation";
 import { useActionState, useId, type ReactNode, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -56,12 +57,15 @@ export function AskFirst({
   const { title, about, verb, doing, danger, forGood, fields, action } = question;
   const form = useId();
   const say = useToast();
+  const router = useRouter();
   const [state, act, busy] = useActionState(
     async (before: PersonState, sent: FormData) => {
       const state = await action(before, sent);
       if (state.said) {
         say({ title: state.said });
         onClose();
+        // What it was about may be gone, and its page with it.
+        if (state.to) router.push(state.to);
       }
       return state;
     },

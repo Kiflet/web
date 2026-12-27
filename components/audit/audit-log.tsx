@@ -1,8 +1,8 @@
 import type { Schema } from "@kiflet/api";
 
+import { SettingsHead } from "@/components/settings/head";
 import { ButtonLink } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { Back, PageHead } from "@/components/ui/panel";
 import { To } from "@/components/ui/to";
 import { capitalised, dayAndTime } from "@/lib/format/time";
 
@@ -97,8 +97,9 @@ export function AuditLog({
 }) {
   return (
     <>
-      <PageHead
-        back={<Back href={`${base}/settings`}>Settings</Back>}
+      <SettingsHead
+        part="audit"
+        base={base}
         title="Audit log"
         about="Sign-ins and changes to people, vehicles and settings. Shipment changes are in each shipment’s history."
       />

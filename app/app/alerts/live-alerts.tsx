@@ -65,7 +65,7 @@ export function LiveAlerts({
     (api) => api.GET("/alerts", { params: { query: RESOLVED } }),
     resolved ?? null,
     asOf,
-    !resolved,
+    { inUse: !resolved },
   );
   return (
     <AlertsPage

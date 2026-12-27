@@ -616,7 +616,7 @@ each role can do" comes from the API.
 | Messages | which texts customers get (six switches, AC-037.3); their language, with a live preview of each text and how many SMS parts it costs; texting drivers when assigned; the load limit per driver (1–50); an alert on each delivery |
 | API keys | make a key (shown once, with copy), the keys with their prefix, when made and last used, revoke; the base URL and a link to the API's description |
 | Webhooks | addresses with their events and last delivery, paused and failing marked; add (HTTPS, public addresses only); an address's page: send a test, pause, resume, the deliveries with details and resend, edit, the secret (reveal, copy, roll), remove after typing to confirm |
-| Text messages | every text sent and received, phone numbers masked, codes hidden, 50 a page; the SMS codes drivers use |
+| SMS log | every text sent and received, phone numbers masked, codes hidden, 50 a page; the SMS codes drivers use |
 | Audit log | who did what and when, with before and after, from which address; 50 at a time, with **Older** |
 
 **Billing** (admins, `/app/billing`):

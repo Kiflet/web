@@ -341,7 +341,11 @@ does, with its loads and the road driven with each.
 
 **Wave 7 here:** `/app/alerts` and `/app/alerts/recipients` (2026-12-27). The filter by
 how bad an alert is, which the Go page doesn't have. An alert is seen once the page is on
-screen, not when it was fetched for a tab in the background.
+screen, not when it was fetched for a tab in the background. Then `/app/settings` and all
+under it (2026-12-27): the Go page's one form is two here, the company's details and, at a
+new address, `/app/settings/messages`; each sends only its own fields. The live socket says
+nothing of webhooks, so a message on its way is asked about every two seconds until it is
+delivered or put off.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
