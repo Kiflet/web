@@ -27,7 +27,7 @@ wave 2's (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`) show the
 API's data. The dashboard's frame is built (`app/app/layout.tsx`: the menus of
 each role, banners, live updates, signing out), with the first of
 its pages (`/app`, `/app/account`, `/app/help`, `/app/audit`, `/app/reports`,
-`/app/team`, `/app/vehicles`, `/app/drivers`, `/app/alerts`, `/app/settings` with all under it, and `/app/shipments` with all under it); every other link leads to the Go app's. A page that moves is added to `lib/here.ts`. Nothing is served to anyone yet. Until a page has moved here
+`/app/team`, `/app/vehicles`, `/app/drivers`, `/app/alerts`, `/app/settings` and `/app/billing` with all under them, and `/app/shipments` with all under it); every other link leads to the Go app's. A page that moves is added to `lib/here.ts`. Nothing is served to anyone yet. Until a page has moved here
 (`docs/migration.md`, the page inventory), the Go app in Kiflet/backend is
 what users see, and it is the reference for how the page must behave, except where
 `docs/design.md` (section 19) says otherwise. The Go pages have been

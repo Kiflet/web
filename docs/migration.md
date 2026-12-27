@@ -345,7 +345,11 @@ screen, not when it was fetched for a tab in the background. Then `/app/settings
 under it (2026-12-27): the Go page's one form is two here, the company's details and, at a
 new address, `/app/settings/messages`; each sends only its own fields. The live socket says
 nothing of webhooks, so a message on its way is asked about every two seconds until it is
-delivered or put off.
+delivered or put off. And `/app/billing` with its invoices and payments (2026-12-27):
+the price shown follows the choice of a month or a year, and a plan's button says what it
+does. Stopping the renewal is asked first, in a dialog. A meter that is almost full is
+black, since yellow is for what is late. The Go invoice also has Kiflet's support address on
+it, which the API doesn't give yet.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

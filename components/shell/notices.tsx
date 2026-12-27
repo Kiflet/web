@@ -13,13 +13,14 @@ export interface Resent {
 }
 export type Resend = (before: Resent) => Promise<Resent>;
 
-function SendAgain({ action }: { action: Resend }) {
+// Sends the link that confirms an email address once more.
+export function SendAgain({ action, className }: { action: Resend; className?: string }) {
   const [{ sent, problem }, act, busy] = useActionState(action, {});
   if (sent) return <span role="status">Sent. It can take a few minutes.</span>;
   return (
     <form action={act} className="contents">
       {problem && <span role="alert">{problem}</span>}
-      <button type="submit" disabled={busy}>
+      <button type="submit" disabled={busy} className={className}>
         {busy ? "Sending…" : "Send the link again"}
       </button>
     </form>

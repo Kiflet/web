@@ -112,6 +112,13 @@ it("knows what each message changes", () => {
     "invoice",
     "3",
   ]);
+  // The invoice a payment is for shows it too.
+  expect(changed({ type: "payment", data: { id: "4" } }).now).toEqual([
+    ["payment", "4"],
+    ["invoice"],
+    ["billing"],
+    ["me"],
+  ]);
   // Positions come every few seconds: only the words about them follow, seldom.
   expect(changed({ type: "locations", data: { drivers: [] } })).toEqual({
     now: [],
