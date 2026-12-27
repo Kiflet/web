@@ -7,6 +7,9 @@ const start = (port: number, env: Record<string, string> = {}) => ({
   reuseExistingServer: false,
 });
 
+// Nothing answers there: these tests have no backend.
+const away = { API_INTERNAL_URL: "http://127.0.0.1:1" };
+
 // Against the production build: `pnpm build` first.
 export default defineConfig({
   testDir: "tests",
@@ -27,8 +30,8 @@ export default defineConfig({
     },
   ],
   webServer: [
-    start(3100, { DEV_PAGES: "1" }),
+    start(3100, { DEV_PAGES: "1", ...away }),
     // As production runs it, with no sample pages, while the backend is away.
-    start(3101, { API_INTERNAL_URL: "http://127.0.0.1:1" }),
+    start(3101, away),
   ],
 });

@@ -5,8 +5,7 @@
     "call": "Call {name}"
   },
   "start": {
-    "track": "Track a shipment",
-    "signIn": "Sign in"
+    "track": "Track a shipment"
   },
   "track": {
     "onTheWay": "On the way to {town}",

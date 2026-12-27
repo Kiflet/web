@@ -156,7 +156,6 @@ app/
   platform/                       /platform: the operator's pages, in the same shell
     page.tsx  tenants/[id]/  billing/  invoices/[id]/  support/  support/[id]/  audit/  health/
   dev/                            the parts and pages with sample data: `pnpm dev`, or DEV_PAGES=1
-    payments/[reference]/  cbebirr/   (later) only with the mock payment provider
   healthz/route.ts                the container's health check
   web-vitals/route.ts             Web Vitals from browsers (section 14)
 proxy.ts                          (Next.js 16's name for middleware) CSP nonce and headers; to /login without a session cookie
@@ -702,9 +701,8 @@ tests see what the pages do with them.
   replicas behind Caddy, restarted one at a time; one image per release, so
   every replica serves the same assets and server actions; a health check
   on `GET /healthz`, called only by the container runtime.
-- **Caddy** sends `/_next/*` here on both hosts from the first
-  deployment, then each wave's pages as they move (`docs/migration.md`,
-  section 1).
+- **Caddy** sends `/_next/*` and every page here once `WEB_PAGES` is on
+  (`docs/migration.md`, section 1).
 - **Caching:** `/_next/static/*` for a year (the names carry a hash);
   pages `no-store`.
 
@@ -760,7 +758,7 @@ What this app relies on, where the backend's `docs/migration.md` and
 | The cross-origin check on every request the cookie authenticates, in place of today's exemption for all of `/api/` | phase 2, step 5 (audit A2) | wave 1 |
 | Each wave's operations, a wave ahead (the page inventory) | phase 4, its table | each wave |
 | `POST` and `DELETE /api/v1/session` (the cookie both apps read); sign-up, resets and e-mail confirmation; `GET /api/v1/me`; the socket at `/ws` beside `/app/live`, with `api/asyncapi/live.yaml` | phase 4, "W3 and 2" | W3 and wave 2 |
-| Caddy moving each wave's pages in one pull request; one session for both apps; a Go page deleted a week after it moves, once its flows are tested through the API | phase 4, steps 1 to 3; section 8 | each wave |
+| Caddy moving the pages with one switch, `WEB_PAGES`; one session for both apps; a Go page deleted a week after it moves, once its flows are tested through the API | phase 4, steps 1 to 3; section 8 | each wave |
 | Map tiles at `tiles.kiflet.et`, with the day and night styles | phase 5, step 6 | wave 5 |
 | An OpenTelemetry collector on the monitoring server | phase 5, step 7 | traces, optional until then |
 

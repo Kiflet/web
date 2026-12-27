@@ -28,6 +28,15 @@ test("production has no sample pages", async ({ request }) => {
   expect((await request.get(`${production}/healthz`)).status()).toBe(200);
 });
 
+test("the front page opens without the API, and says no prices", async ({ page }) => {
+  await page.goto(production);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Follow every load. Prove every delivery.",
+  );
+  await expect(page.getByRole("link", { name: "Start a free trial" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What it costs" })).toHaveCount(0);
+});
+
 test("the language is asked for once, then remembered", async ({ page }) => {
   await page.goto("/dev/track/on-the-way");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

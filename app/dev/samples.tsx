@@ -3,7 +3,6 @@ import type { Schema } from "@kiflet/api";
 import { ImageIcon } from "lucide-react";
 
 import type { SignUpChoices } from "@/components/account/sign-up";
-import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
 import type { MyShipment } from "@/components/public/my-shipments";
 import type { TrackedShipment } from "@/components/public/tracking";
@@ -248,27 +247,40 @@ export const deliveries: Record<string, Delivery> = {
   problem: { ...delivery, problem: "3 bags missing" },
 };
 
-export const landing: {
-  plans: Plan[];
-  trialDays: number;
-  vatPercent: number;
-  supportEmail: string;
-} = {
+export const prices: Schema<"Plans"> = {
+  trial_days: 14,
+  vat_percent: 15,
+  extra_text_santim: 50,
+  support_email: "support@example.com",
   plans: [
-    { code: "starter", name: "Starter", monthlySantim: 250_000, drivers: 10, texts: 500 },
+    {
+      code: "starter",
+      label: "Starter",
+      self_serve: true,
+      monthly_santim: 250_000,
+      annual_santim: 2_500_000,
+      drivers: 10,
+      texts: 500,
+    },
     {
       code: "business",
-      name: "Business",
-      monthlySantim: 900_000,
+      label: "Business",
+      self_serve: true,
+      monthly_santim: 900_000,
+      annual_santim: 9_000_000,
       drivers: 50,
       texts: 3000,
-      popular: true,
     },
-    { code: "enterprise", name: "Enterprise", drivers: 500, texts: 10_000 },
+    {
+      code: "enterprise",
+      label: "Enterprise",
+      self_serve: false,
+      monthly_santim: null,
+      annual_santim: null,
+      drivers: 500,
+      texts: 10_000,
+    },
   ],
-  trialDays: 14,
-  vatPercent: 15,
-  supportEmail: "support@example.com",
 };
 
 export const signUpChoices: SignUpChoices = {

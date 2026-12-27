@@ -1,21 +1,16 @@
-import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-import { PublicShell } from "@/components/shell/public-shell";
-import { ButtonLink } from "@/components/ui/button";
+import { Landing } from "@/components/public/landing";
+import { answer } from "@/lib/api/answer";
+import { api } from "@/lib/api/server";
+import { signedIn } from "@/lib/api/session";
 
-// Until the landing page moves here (docs/migration.md, wave 9). Both links are
-// the Go app's pages.
-export default async function Start() {
-  const t = await getTranslations("start");
-  return (
-    <PublicShell>
-      <h1 className="mt-6">Kiflet</h1>
-      <ButtonLink look="primary" large href="/track" prefetch={false}>
-        {t("track")}
-      </ButtonLink>
-      <ButtonLink large href="/login" prefetch={false}>
-        {t("signIn")}
-      </ButtonLink>
-    </PublicShell>
-  );
+export const metadata: Metadata = {
+  title: { absolute: "Kiflet: follow every load, prove every delivery" },
+};
+
+export default async function Page() {
+  // The page is worth reading without the prices, so it doesn't fail with them.
+  const [prices, known] = await Promise.all([answer(api().GET("/plans")), signedIn()]);
+  return <Landing prices={prices.data} signedIn={known} />;
 }

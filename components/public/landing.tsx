@@ -1,3 +1,4 @@
+import type { Schema } from "@kiflet/api";
 import { Check, CircleCheck, WifiOff } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -9,15 +10,10 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/lib/cx";
 import { count, money } from "@/lib/format/numbers";
 
-export interface Plan {
-  code: string;
-  name: string;
-  // None: its price is agreed with each company.
-  monthlySantim?: number;
-  drivers: number;
-  texts: number;
-  popular?: boolean;
-}
+type Prices = Schema<"Plans">;
+type Plan = Prices["plans"][number];
+
+const inWhole = (santim: number) => money(santim).replace(".00", "");
 
 function Claim({
   title,
@@ -39,40 +35,51 @@ function Claim({
   );
 }
 
-function PlanCard({ plan, supportEmail }: { plan: Plan; supportEmail: string }) {
-  const { code, name, monthlySantim, drivers, texts, popular } = plan;
+// The plan that stands out.
+const OURS = "business";
+
+function PlanCard({
+  plan: { code, label, self_serve, monthly_santim, drivers, texts },
+  supportEmail,
+}: {
+  plan: Plan;
+  supportEmail: string;
+}) {
+  const lines = self_serve
+    ? [`Up to ${count(drivers)} drivers`, `${count(texts)} customer texts a month`]
+    : ["Hundreds of drivers", "Texts and a price agreed with you"];
   return (
     <article
       className={cx(
         "panel flex flex-col gap-3 p-6",
-        popular && "ring-[2.5px] ring-green",
+        code === OURS && "ring-[2.5px] ring-green",
       )}
     >
-      <h3 className="font-head text-[1.625rem]">{name}</h3>
+      <h3 className="font-head text-[1.625rem]">{label}</h3>
       <p>
         <span className="font-head text-4xl font-semibold">
-          {monthlySantim ? money(monthlySantim).replace(".00", "") : "Let’s talk"}
+          {monthly_santim === null ? "Let’s talk" : inWhole(monthly_santim)}
         </span>
-        {monthlySantim && <span className="text-mute"> a month</span>}
+        {monthly_santim !== null && <span className="text-mute"> a month</span>}
       </p>
       <ul className="flex flex-1 flex-col gap-1.5">
-        {[
-          `Up to ${count(drivers)} drivers`,
-          `${count(texts)} customer texts a month`,
-          "The whole product",
-        ].map((line) => (
+        {[...lines, "The whole product"].map((line) => (
           <li key={line} className="flex gap-2">
             <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-green" />
             {line}
           </li>
         ))}
       </ul>
-      {monthlySantim ? (
-        <ButtonLink look={popular ? "primary" : undefined} href={`/signup?plan=${code}`}>
-          Start with {name}
+      {self_serve ? (
+        <ButtonLink
+          look={code === OURS ? "primary" : undefined}
+          href={`/signup?plan=${code}`}
+          prefetch={false}
+        >
+          Start with {label}
         </ButtonLink>
       ) : (
-        <a className="btn" href={`mailto:${supportEmail}?subject=Enterprise%20plan`}>
+        <a className="btn" href={`mailto:${supportEmail}?subject=${label}%20plan`}>
           Ask for an offer
         </a>
       )}
@@ -80,17 +87,51 @@ function PlanCard({ plan, supportEmail }: { plan: Plan; supportEmail: string }) 
   );
 }
 
+// How many months of a year paid at once cost nothing.
+function free(plans: Plan[]): number {
+  const plan = plans.find(({ annual_santim }) => annual_santim !== null);
+  if (!plan?.monthly_santim || !plan.annual_santim) return 0;
+  return Math.round(12 - plan.annual_santim / plan.monthly_santim);
+}
+
+function Costs({
+  prices: { plans, vat_percent, extra_text_santim, support_email },
+}: {
+  prices: Prices;
+}) {
+  const months = free(plans);
+  return (
+    <section>
+      <h2 className="text-[3.25rem] leading-[1.1] max-desk:text-[2.25rem]">
+        What it costs
+      </h2>
+      <p className="mt-2.5 mb-6.5 max-w-[44em] text-[1.1875rem]">
+        Every plan has the whole product, and as many office staff and loads as you like.
+        Before {vat_percent}% VAT.
+        {months > 0 &&
+          ` Pay for a year and ${months} ${months === 1 ? "month is" : "months are"} free.`}
+      </p>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
+        {plans.map((plan) => (
+          <PlanCard key={plan.code} plan={plan} supportEmail={support_email} />
+        ))}
+      </div>
+      <p className="mt-5 max-w-[50em] text-mute">
+        Texts beyond a plan’s are still sent, for {money(extra_text_santim)} each. A long
+        text, or one in Amharic, counts as two or more.
+      </p>
+    </section>
+  );
+}
+
 // Kiflet's front page, in English until its Amharic is written and reviewed.
 export function Landing({
-  plans,
-  trialDays,
-  vatPercent,
-  supportEmail,
+  prices,
+  signedIn,
 }: {
-  plans: Plan[];
-  trialDays: number;
-  vatPercent: number;
-  supportEmail: string;
+  // Without them, when they can't be had, the page still says what Kiflet does.
+  prices?: Prices;
+  signedIn: boolean;
 }) {
   const inner = "mx-auto w-full max-w-[1240px] px-6 max-desk:px-4";
   return (
@@ -101,8 +142,8 @@ export function Landing({
           <Link href="/track" prefetch={false} className="p-3">
             Follow a shipment
           </Link>
-          <Link href="/login" prefetch={false} className="p-3">
-            Sign in
+          <Link href={signedIn ? "/app" : "/login"} prefetch={false} className="p-3">
+            {signedIn ? "Your dashboard" : "Sign in"}
           </Link>
         </nav>
       </header>
@@ -123,7 +164,7 @@ export function Landing({
                 prefetch={false}
                 className="btn min-h-14 border-white bg-white px-6.5 text-[1.1875rem] text-plate-deep hover:text-plate-deep"
               >
-                Start a free {trialDays}-day trial
+                Start a free {prices ? `${prices.trial_days}-day trial` : "trial"}
               </Link>
               <span>No card needed</span>
             </div>
@@ -145,7 +186,6 @@ export function Landing({
         <div className={cx(inner, "flex flex-col gap-22 pt-10 pb-22 max-desk:gap-14")}>
           <form
             action="/track"
-            method="post"
             className="panel flex flex-wrap items-end gap-3 px-7 py-6"
           >
             <div className="field flex-[999_1_300px]">
@@ -154,7 +194,7 @@ export function Landing({
               </label>
               <input
                 id="number"
-                name="number"
+                name="n"
                 className="input"
                 placeholder="ET-20261223-4F2K"
                 autoCapitalize="characters"
@@ -239,26 +279,21 @@ export function Landing({
             A driver without a smartphone texts ET, the last four characters of the load
             and a number. The board updates the same way.
           </Claim>
-          <section>
-            <h2 className="text-[3.25rem] leading-[1.1] max-desk:text-[2.25rem]">
-              What it costs
-            </h2>
-            <p className="mt-2.5 mb-6.5 max-w-[44em] text-[1.1875rem]">
-              Every plan has the whole product, and as many office staff and loads as you
-              like. Before {vatPercent}% VAT. Pay for a year and two months are free.
-            </p>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
-              {plans.map((plan) => (
-                <PlanCard key={plan.code} plan={plan} supportEmail={supportEmail} />
-              ))}
-            </div>
-          </section>
+          {prices && <Costs prices={prices} />}
         </div>
       </main>
       <footer className="bg-plate-deep px-6 py-10 text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3">
           <Brand />
           <span>Made for the road in Ethiopia</span>
+          <nav aria-label="More" className="flex gap-6">
+            <Link href="/track" prefetch={false} className="text-white hover:text-white">
+              Follow a shipment
+            </Link>
+            <a href="/driver/" className="text-white hover:text-white">
+              The drivers’ app
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

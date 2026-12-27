@@ -199,6 +199,7 @@ const open: Schema<"Invoice"> = {
   subtotal_santim: 900_000,
   vat_percent: 15,
   vat_santim: 135_000,
+  support_email: "support@example.com",
   texts: null,
   payments: [
     payment(

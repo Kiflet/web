@@ -33,19 +33,20 @@ Contents:
 ## 1. How the switch works
 
 Caddy (in Kiflet/backend's `deployments/`) decides, path by path, which
-app answers. At the start every page goes to the Go app. When a wave's
-pages here reach parity, their paths move to this app in Caddy's
-configuration, in one pull request to Kiflet/backend; each Go template
-is deleted a week later if nothing regressed, once the flows its tests
-covered are tested through the API.
+app answers. `WEB_PAGES`, a setting of the server (Kiflet/backend#97),
+says which of two: off, every page goes to the Go app; on, every page
+comes here. The plan was to move them a wave at a time. All nine waves
+were built before any was served, so they move together. Each Go
+template is deleted a week later if nothing regressed, once the flows
+its tests covered are tested through the API.
 
 ```mermaid
 flowchart LR
   B[Browser] --> C{Caddy}
   C -- "/api/*, /ws" --> GO_API["backend: the API, the live socket"]
   C -- "/app/live, /app/api/*, and Go's<br/>JSON and file routes still in use" --> GO_HTML
-  C -- "/_next/*, and pages already moved:<br/>/track/*, /c/*, /login…" --> NX["Next.js (this repository)"]
-  C -- "every other path, until it moves" --> GO_HTML["backend: server-rendered pages"]
+  C -- "with WEB_PAGES on: /_next/*,<br/>and every page" --> NX["Next.js (this repository)"]
+  C -- "every other path" --> GO_HTML["backend: server-rendered pages"]
   NX -- "/api/v1/* on the private network" --> GO_API
 ```
 
@@ -58,8 +59,8 @@ flowchart LR
   `kiflet.et/track` (still to decide), each served by the Go app at
   first. Today's addresses redirect to them, so links already sent by SMS
   and e-mail keep working.
-- **`/_next/*`** goes here from W1, so this app's assets never reach the Go
-  app.
+- **`/_next/*`** goes here with the pages, so this app's assets never reach
+  the Go app.
 - **A page moves by its own paths, never by a prefix.** Caddy's matchers
   name each moved page's paths (`path_regexp` where an ID is in the
   path), most specific first, so a Go route that a Go page still calls
@@ -132,7 +133,7 @@ flowchart LR
 | Wave 6 | 1 week | the overview and the fleet map |
 | Wave 7 | 2 weeks | alerts, settings, billing |
 | Wave 8 | 1 week | the operator's pages |
-| Wave 9 | 0.5 week | landing, development payment pages |
+| Wave 9 | 0.5 week | landing |
 
 About 16.5 weeks for one developer, 13 of them for the waves. The
 backend's phase 4 takes 6 to 8 weeks, so with one developer here the
@@ -261,11 +262,10 @@ backend are `tests/backend/dashboard.spec.ts`. The operator's links led to
 ## 7. The waves
 
 The backend's phase 4 builds each wave's operations a wave ahead, and
-moves the modules behind them out of `internal/service`. A wave's pages
-move in Caddy together, in one pull request to the backend's
-`deployments/Caddyfile`, once each passes the parity checks (section 9),
-so reverting that pull request moves the wave back. The walkthrough is
-the backend's `docs/E2E_TEST_GUIDE.md`.
+moves the modules behind them out of `internal/service`. The pages
+move in Caddy together, with `WEB_PAGES` (section 1), once each passes
+the parity checks (section 9). The walkthrough is the backend's
+`docs/E2E_TEST_GUIDE.md`.
 
 | Wave | Pages | Patterns (`docs/architecture.md`, section 4) | Walkthrough | Why in this order |
 |---|---|---|---|---|
@@ -277,7 +277,7 @@ the backend's `docs/E2E_TEST_GUIDE.md`.
 | 6 | The overview, with the fleet map | B, C | 8: Overview | uses the list, map and live parts of waves 4 and 5 |
 | 7 | Alerts, rules and who gets them; settings, API keys, webhooks, texts, data export; billing, invoices, payments | A, B | 6 (the SMS log); 8: Alerts, The rest (settings), The API, your data; 9; 12 | the remaining company pages |
 | 8 | The operator's pages | A | 10 | Kiflet's staff only |
-| 9 | Landing; the development payment pages | A | 1 (the landing page); 12 | last; the landing page may be redesigned on its own |
+| 9 | Landing | A | 1 (the landing page); 12 | last; the landing page may be redesigned on its own |
 
 The walkthrough's section 11 (another company's IDs, forms from another
 site) applies to every page, and its section 13 is the last check, on
@@ -349,16 +349,23 @@ delivered or put off. And `/app/billing` with its invoices and payments (2026-12
 the price shown follows the choice of a month or a year, and a plan's button says what it
 does. Stopping the renewal is asked first, in a dialog. A meter that is almost full is
 black, since yellow is for what is late. The Go invoice also has Kiflet's support address on
-it, which the API doesn't give yet.
+it, which came with wave 9.
 
 **Wave 8 here:** all of `/platform` (2026-12-27), its addresses as the inventory has them.
-`next.config.ts` sends `/app/platform` there, so Caddy must send that address here too
-when these pages move. What asks for a reference, a reason or a name does so in a dialog.
+`next.config.ts` sends `/app/platform` there, and Caddy sends that address here too. What asks for a reference, a reason or a name does so in a dialog.
 The operator has no live socket, which is a company's: the count of questions is asked for
 each minute, and the health page every fifteen seconds. The audit log's list of companies
 is the newest hundred, with the one chosen; an older one is reached from its own page.
-With these, every page of the dashboard is here: the Go app still has the landing page and
-the payment pages for development.
+With these, every page of the dashboard is here.
+
+**Wave 9 here:** the front page (2026-12-27), with the plans, the trial's length and the
+support address from `GET /api/v1/plans`. Without them it still says what Kiflet does. The
+invoice has the support address too, which wave 7 left out. **The two pages that play a
+payment provider stay in the backend:** telebirr's and CBE Birr's, while payments are
+simulated. They are the provider's, not Kiflet's, make the provider's signed calls from
+inside the backend, and are never in production; the provider sandbox
+(Kiflet/backend's `cmd/sandbox`) plays both against the real adapters. `lib/here.ts` leaves
+`/dev/payments` and `/dev/cbebirr` to the backend.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
@@ -391,7 +398,6 @@ the page has moved in Caddy.
 | `public/forgot.html`, `reset.html`, `reset_phone.html` | `/forgot`, `/reset/[token]`, `/reset/phone` (with `?phone=`) | `POST /api/v1/password/forgot`; `GET` and `POST /api/v1/password/reset/{token}`; `POST /api/v1/password/reset-phone` (both set the session) | A | 2 | [ ] |
 | none (`verifyEmail` confirms, then redirects) | `/verify-email/[token]`, the link in the e-mail | `POST /api/v1/email/verify/{token}` | A | 2 | [ ] |
 | `public/landing.html` | `/` | `GET /api/v1/plans`, with the trial's length | A | 9 | [ ] |
-| `public/pay_prompt.html`, `cbebirr_dev.html` | `/dev/payments/[reference]`, `/dev/cbebirr` | the mock providers' endpoints (only while a payment provider is simulated) | A | 9 | [ ] |
 
 ### Company dashboard
 
@@ -442,14 +448,16 @@ included.
 The driver PWA (`/driver/*`, replaced by Kiflet/mobile and frozen until
 then), the API itself (`/api/v1/*`, the driver's operations included),
 the providers' callbacks (`/api/callbacks/*`), `/healthz`, `/readyz`,
-`/metrics`, `/robots.txt`, `/static/*` and the provider sandbox stay in
+`/metrics`, `/robots.txt`, `/static/*`, the provider sandbox and the pages
+that play a payment provider (`/dev/payments/*`, `/dev/cbebirr`) stay in
 the backend.
 
 ---
 
 ## 9. Parity: when a page is done
 
-A page moves in Caddy only when all of these hold:
+`WEB_PAGES` is turned on in production only when all of these hold for
+every page:
 
 - [ ] Every step for it in the walkthrough passes on the new page, by hand,
       on staging, and Playwright covers those steps.
@@ -501,8 +509,9 @@ flows those tests covered are tested through the API (the backend's
 
 ## 11. Rolling back
 
-- **A wave:** revert its pull request to the backend's Caddyfile and
-  reload Caddy; one page can be pointed back the same way. The Go
+- **The pages:** set `WEB_PAGES=off` on the server and start Caddy again
+  (the backend's `docs/deploy.md`, "The web app"); one page is pointed back
+  by taking its path out of the backend's Caddyfile. The Go
   template stays at least a week after the move, so this is always
   possible in that window. After the template is deleted, rolling back
   means a revert in Kiflet/backend.

@@ -42,6 +42,7 @@ export function Sheet({ invoice, timeZone }: { invoice: Invoice; timeZone: strin
           <div>
             <h2>Kiflet</h2>
             <p>Shipment tracking and proof of delivery</p>
+            <p>{invoice.support_email}</p>
           </div>
         </div>
         <div>

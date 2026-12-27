@@ -1,6 +1,6 @@
 import { Landing } from "@/components/public/landing";
-import { landing } from "../samples";
+import { prices } from "../samples";
 
 export default function Page() {
-  return <Landing {...landing} />;
+  return <Landing prices={prices} signedIn={false} />;
 }
