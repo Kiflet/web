@@ -1635,8 +1635,11 @@
     max-width: 100vw;
     padding: 18px;
     outline: none;
+    /* Around the messages, the page beneath is still the page. */
+    pointer-events: none;
   }
   .toast {
+    pointer-events: auto;
     display: flex;
     align-items: flex-start;
     gap: 10px;

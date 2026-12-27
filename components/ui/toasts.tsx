@@ -13,7 +13,9 @@ export function Toasts({ children }: { children: ReactNode }) {
   const say = useCallback(
     (toast: Toast) =>
       setToasts((shown) => [
-        ...shown.slice(-3),
+        // What someone just did takes the place of what they did before it, so
+        // these never pile up over the page. Warnings and refusals stay.
+        ...shown.filter(({ tone }) => toast.tone || tone).slice(-3),
         { ...toast, id: (shown.at(-1)?.id ?? 0) + 1 },
       ]),
     [],

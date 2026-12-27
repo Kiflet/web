@@ -249,7 +249,8 @@ Each page is built from these, so that a dispatcher learns them once.
 - **Deleting a company or a webhook** asks for its name to be typed, as
   today.
 - **Small, reversible actions** (resolving an alert) need no dialog; a
-  toast says what happened.
+  toast says what happened. The next one takes its place, so they never
+  pile up over the page's buttons; alerts and refusals stay beside it.
 
 ### Disabled choices
 

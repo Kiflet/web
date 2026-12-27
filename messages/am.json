@@ -5,8 +5,7 @@
     "call": "በ{name} ይደውሉ"
   },
   "start": {
-    "track": "ጭነት ይከታተሉ",
-    "signIn": "ይግቡ"
+    "track": "ጭነት ይከታተሉ"
   },
   "track": {
     "onTheWay": "ወደ {town} በጉዞ ላይ",

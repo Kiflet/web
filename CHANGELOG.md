@@ -6,6 +6,11 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The front page** (wave 9), the last of the pages: what Kiflet does, the plans as the
+  API has them, a way to follow a shipment by its number or by phone, and the way in, or
+  to the dashboard for someone signed in. It opens without the prices when the API can't
+  be reached. Its words wait for the product owner's review. Not served yet.
+- Kiflet's support address stands on an invoice, as it does on the Go app's.
 - **The operator's pages** (wave 8), at `/platform`; links to `/app/platform` lead
   there. Every company with its plan, how it stands with paying and what it does; a
   company's own page, to give its trial more days, agree Enterprise terms, keep it out
@@ -185,6 +190,11 @@ What changed in each release, newest first.
 
 ### Fixed
 
+- A message ("The offer is withdrawn.") no longer keeps anyone from the buttons near it
+  for the seconds it shows: a click beside it reaches the page, and every page of the
+  dashboard scrolls far enough to bring its last buttons out from under it. What was
+  just done takes the place of what was done before it, instead of piling up; warnings
+  and refusals stay.
 - A page of the dashboard asks for its data again once its live socket opens: what
   changed after it was drawn and before that was missed, for longer the slower the
   connection.
