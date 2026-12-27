@@ -48,15 +48,15 @@ it("gives the operator their own pages, all within a tap", () => {
     now,
   );
   expect(bar.map(({ href }) => href)).toEqual([
-    "/app/platform",
-    "/app/platform/billing",
-    "/app/platform/support",
-    "/app/platform/audit",
-    "/app/platform/health",
+    "/platform",
+    "/platform/billing",
+    "/platform/support",
+    "/platform/audit",
+    "/platform/health",
   ]);
   expect(tabs[2]).toMatchObject({ label: "Support", count: 2 });
   expect({ home, more, find }).toEqual({
-    home: "/app/platform",
+    home: "/platform",
     more: [],
     find: undefined,
   });

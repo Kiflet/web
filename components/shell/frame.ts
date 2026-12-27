@@ -5,6 +5,8 @@ export interface Page {
   // The same where there is little room, under a phone's tab.
   short?: string;
   href: string;
+  // Where else its pages are, when not all are under its address.
+  also?: string;
   // How many things there need someone.
   count?: number;
 }

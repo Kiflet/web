@@ -42,7 +42,7 @@ it("has someone with a password they were given choose their own", async () => {
 it("says a page isn't for someone's role, and leads the operator to their own", async () => {
   expect(await refused(refusal(403))).toEqual(<NoAccess />);
   getMe.mockResolvedValue({ data: { company: null } });
-  await expect(refused(refusal(403))).rejects.toThrow("to /app/platform");
+  await expect(refused(refusal(403))).rejects.toThrow("to /platform");
 });
 
 it("leaves the rest to the not-found and error pages", async () => {

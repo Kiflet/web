@@ -77,6 +77,22 @@ const pages: [string, [string, string][]][] = [
     ],
   ],
   [
+    "The operator’s pages",
+    [
+      ["Companies", "/dev/platform"],
+      ["A company", "/dev/platform/tenants/1"],
+      ["A company on its trial", "/dev/platform/tenants/2"],
+      ["A suspended company", "/dev/platform/tenants/4"],
+      ["Billing", "/dev/platform/billing"],
+      ["An invoice", "/dev/platform/invoices/1"],
+      ["Support", "/dev/platform/support"],
+      ["A question", "/dev/platform/support/31"],
+      ["Audit log", "/dev/platform/audit"],
+      ["System health", "/dev/platform/health"],
+      ["System health, with trouble", "/dev/platform/health?show=trouble"],
+    ],
+  ],
+  [
     "The frame",
     [
       ["The operator's", "/dev/frame/operator"],

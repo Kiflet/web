@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { cx } from "@/lib/cx";
+import { count } from "@/lib/format/numbers";
 
 export interface Figure {
   value: string | number;
@@ -19,9 +20,9 @@ export function Figures({ figures }: { figures: Figure[] }) {
       {figures.map(({ value, of, label, about, href, needsYou }) => {
         const content = (
           <>
-            <strong>
+            <strong className={cx(String(value).length > 10 && "long")}>
               {value}
-              {of !== undefined && <span className="of"> of {of}</span>}
+              {of !== undefined && <span className="of"> of {count(of)}</span>}
             </strong>
             <span>{label}</span>
             {about && <small>{about}</small>}

@@ -4,7 +4,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import type { Frame, Page } from "@/components/shell/frame";
 import { Toasts } from "@/components/ui/toasts";
 import { frame } from "@/lib/frame";
-import { base, me, now } from "./samples";
+import { me, now } from "./samples";
 
 // The frame with sample data, leading to the sample pages.
 export function SampleFrame({
@@ -15,9 +15,9 @@ export function SampleFrame({
   children: ReactNode;
 }) {
   const here = <T extends string | undefined>(href: T) =>
-    href?.replace(/^\/app/, base) as T;
+    href?.replace(/^\/(?=app|platform)/, "/dev/") as T;
   const pages = (list: Page[]) =>
-    list.map((page) => ({ ...page, href: here(page.href) }));
+    list.map((page) => ({ ...page, href: here(page.href), also: here(page.also) }));
   const real = frame(me(of), now);
   const sample: Frame = {
     ...real,

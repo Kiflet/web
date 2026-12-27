@@ -13,11 +13,10 @@ export async function signedIn(): Promise<boolean> {
   return (await getMe()).data !== undefined;
 }
 
-// The page someone who has just signed in starts on. These are the Go app's
-// addresses until the pages have moved.
+// The page someone who has just signed in starts on.
 export function firstPage(who: Schema<"SignedIn">, next?: string): string {
   if (who.must_change_password) return "/app/account/password";
   if (who.invoice_id) return `/app/billing/invoices/${who.invoice_id}`;
   if (next && next !== "/app") return next;
-  return who.role.code === "platform_admin" ? "/app/platform" : "/app";
+  return who.role.code === "platform_admin" ? "/platform" : "/app";
 }

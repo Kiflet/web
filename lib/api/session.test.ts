@@ -44,10 +44,8 @@ const operator = { code: "platform_admin", label: "Operator" };
 it("starts each person on their own page", () => {
   expect(firstPage(who())).toBe("/app");
   expect(firstPage(who(), "/app/alerts")).toBe("/app/alerts");
-  expect(firstPage(who({ role: operator }), "/app")).toBe("/app/platform");
-  expect(firstPage(who({ role: operator }), "/app/platform/audit")).toBe(
-    "/app/platform/audit",
-  );
+  expect(firstPage(who({ role: operator }), "/app")).toBe("/platform");
+  expect(firstPage(who({ role: operator }), "/platform/audit")).toBe("/platform/audit");
   expect(firstPage(who({ invoice_id: "7" }))).toBe("/app/billing/invoices/7");
   expect(firstPage(who({ must_change_password: true }), "/app/alerts")).toBe(
     "/app/account/password",

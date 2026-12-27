@@ -253,7 +253,7 @@ colours and search; signing out; `/app/account/password`, which holds
 someone with a password they were given; live updates of the alert count and
 the banners, with toasts for warnings and critical alerts; and the pages for
 no access, not found and a failure inside the shell. The browser tests on the
-backend are `tests/backend/dashboard.spec.ts`. The operator's links lead to
+backend are `tests/backend/dashboard.spec.ts`. The operator's links led to
 `/app/platform` until wave 8.
 
 ---
@@ -350,6 +350,15 @@ the price shown follows the choice of a month or a year, and a plan's button say
 does. Stopping the renewal is asked first, in a dialog. A meter that is almost full is
 black, since yellow is for what is late. The Go invoice also has Kiflet's support address on
 it, which the API doesn't give yet.
+
+**Wave 8 here:** all of `/platform` (2026-12-27), its addresses as the inventory has them.
+`next.config.ts` sends `/app/platform` there, so Caddy must send that address here too
+when these pages move. What asks for a reference, a reason or a name does so in a dialog.
+The operator has no live socket, which is a company's: the count of questions is asked for
+each minute, and the health page every fifteen seconds. The audit log's list of companies
+is the newest hundred, with the one chosen; an older one is reached from its own page.
+With these, every page of the dashboard is here: the Go app still has the landing page and
+the payment pages for development.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

@@ -26,7 +26,7 @@ export type Pay = (
 const month = (of: string) => calendarDay(`${of}-01`, { month: "long", year: "numeric" });
 
 // The invoice as it is printed: a sheet of A4.
-function Sheet({ invoice, timeZone }: { invoice: Invoice; timeZone: string }) {
+export function Sheet({ invoice, timeZone }: { invoice: Invoice; timeZone: string }) {
   const { number, status, billed_to, texts, period_start, period_end, plan } = invoice;
   const on = (at: string) => day(new Date(at), { language: "en", timeZone });
   const [ending, at] = invoice.paid_at
@@ -142,6 +142,41 @@ function Sheet({ invoice, timeZone }: { invoice: Invoice; timeZone: string }) {
   );
 }
 
+// What was paid for it, or tried.
+export function Payments({
+  payments,
+  now,
+  timeZone,
+}: Pick<Invoice, "payments"> & { now: Date; timeZone: string }) {
+  if (payments.length === 0) return null;
+  const when = (at: string) =>
+    dayAndTime(new Date(at), now, { language: "en", timeZone });
+  return (
+    <Panel title="Payments" flush>
+      <ul className="list">
+        {payments.map((payment) => (
+          <li key={payment.id}>
+            <p>
+              <strong className="font-semibold">{money(payment.amount_santim)}</strong> ·{" "}
+              {payment.provider.label} · <State status={payment.status} />
+            </p>
+            <p className="wrap-anywhere text-mute">
+              {[when(payment.at), payment.reference, payment.payer_phone]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {payment.note && (
+              <p className={payment.refund_due ? "text-late-ink" : "text-mute"}>
+                {payment.note}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 // The ways to pay it, the quickest first.
 function Ways({
   invoice: { number, total_santim, payments },
@@ -244,9 +279,6 @@ export function InvoicePage({
   timeZone: string;
   base: string;
 }) {
-  const { payments } = invoice;
-  const when = (at: string) =>
-    dayAndTime(new Date(at), now, { language: "en", timeZone });
   return (
     <>
       <div className="print:hidden">
@@ -268,32 +300,7 @@ export function InvoicePage({
                 base={base}
               />
             )}
-            {payments.length > 0 && (
-              <Panel title="Payments" flush>
-                <ul className="list">
-                  {payments.map((payment) => (
-                    <li key={payment.id}>
-                      <p>
-                        <strong className="font-semibold">
-                          {money(payment.amount_santim)}
-                        </strong>{" "}
-                        · {payment.provider.label} · <State status={payment.status} />
-                      </p>
-                      <p className="wrap-anywhere text-mute">
-                        {[when(payment.at), payment.reference, payment.payer_phone]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {payment.note && (
-                        <p className={payment.refund_due ? "text-late-ink" : "text-mute"}>
-                          {payment.note}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            )}
+            <Payments payments={invoice.payments} now={now} timeZone={timeZone} />
           </div>
         }
       >

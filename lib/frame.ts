@@ -18,17 +18,22 @@ const PAGES: Record<string, Page> = {
   settings: { name: "settings", label: "Settings", href: "/app/settings" },
   help: { name: "help", label: "Help", href: "/app/help" },
 };
-// The operator's are the Go app's addresses until they move to /platform.
+// The operator's, who works for no company.
 const OPERATOR: Record<string, Page> = {
-  companies: { name: "companies", label: "Companies", href: "/app/platform" },
-  billing: { name: "billing", label: "Billing", href: "/app/platform/billing" },
-  support: { name: "support", label: "Support", href: "/app/platform/support" },
-  audit: { name: "audit", label: "Audit log", href: "/app/platform/audit" },
+  companies: { name: "companies", label: "Companies", href: "/platform" },
+  billing: {
+    name: "billing",
+    label: "Billing",
+    href: "/platform/billing",
+    also: "/platform/invoices",
+  },
+  support: { name: "support", label: "Support", href: "/platform/support" },
+  audit: { name: "audit", label: "Audit log", href: "/platform/audit" },
   health: {
     name: "health",
     label: "System health",
     short: "Health",
-    href: "/app/platform/health",
+    href: "/platform/health",
   },
 };
 
@@ -70,7 +75,7 @@ export function frame(me: Me, now: Date): Frame {
       role: me.role.label,
       company: me.company?.name,
     },
-    home: me.company ? "/app" : "/app/platform",
+    home: me.company ? "/app" : "/platform",
     bar,
     company,
     help: help[0],

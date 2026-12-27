@@ -19,7 +19,7 @@ export async function refused(refusal: Refusal, missing?: ReactNode) {
   if (to) redirect(to);
   if (refusal.status === 403) {
     // The operator works for no company, whose page this is.
-    if ((await getMe()).data?.company === null) redirect("/app/platform");
+    if ((await getMe()).data?.company === null) redirect("/platform");
     return <NoAccess />;
   }
   if (refusal.status === 404) return missing ?? notFound();

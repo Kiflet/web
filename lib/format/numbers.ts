@@ -35,8 +35,11 @@ export const kilobytes = (kb: number) =>
 export const distance = (m: number) =>
   m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
 
-// How large a file is: "640 KB", "2.4 MB".
-export const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const MB = 1024 * 1024;
+
+// How large something is: "640 KB", "2.4 MB", "18.0 GB".
+export function fileSize(bytes: number): string {
+  if (bytes < MB) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1024 * MB) return `${(bytes / MB).toFixed(1)} MB`;
+  return `${(bytes / 1024 / MB).toFixed(1)} GB`;
+}

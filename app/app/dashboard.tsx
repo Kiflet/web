@@ -21,7 +21,10 @@ interface Props {
 }
 
 function Shell({ me, asOf, resend, children }: Props) {
-  const { data, now } = useLive(["me"], (api) => api.GET("/me"), me, asOf);
+  const { data, now } = useLive(["me"], (api) => api.GET("/me"), me, asOf, {
+    // The live socket is a company's: the operator's count of questions is asked for.
+    every: ({ company }) => company === null && 60_000,
+  });
   return (
     <AppShell frame={frame(data, now)} resend={resend}>
       {children}

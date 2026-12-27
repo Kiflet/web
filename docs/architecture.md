@@ -164,7 +164,8 @@ proxy.ts                          (Next.js 16's name for middleware) CSP nonce a
 
 - **The paths are today's,** except the operator's, which move from
   `/app/platform/` to `/platform/` (the backend's architecture, section
-  10). The old addresses redirect, and sign-in's `next` accepts both.
+  10). The old addresses redirect
+  (`next.config.ts`), and sign-in's `next` accepts both.
 - **Which host serves what:** tracking (`/track/…`) and confirmation
   (`/c/…`) on the public pages' address, the landing page on `kiflet.et`,
   everything else on `app.kiflet.et`. Caddy maps each host to these routes, so the

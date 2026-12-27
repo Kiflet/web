@@ -946,6 +946,7 @@ a skip link, labels, reduced motion and dark mode).
 | Billing and payment live updates only for admins | today every staff member's browser receives them; the backend's phase 1 changes it | W3 |
 | The satellite view only from a source whose licence covers it | today's default imagery (section 20) | wave 5 |
 | The operator's pages at `/platform/` | the backend's plan | wave 8 |
+| Recording a refund or a transfer, cancelling an invoice and deleting a company ask in a dialog; the health page says first what needs someone | the lists stay readable, and each says what the company is told | wave 8 |
 | The driver's page shows the app's health | why a trail has gaps; the Go page shows it first, for the driver app's pilot | wave 4 |
 | A new driver's page links to the driver app on Google Play and its APK | the new app | with the driver app's release |
 | Search from `/` shows shipments, drivers and vehicles grouped as you type | faster than the list | after wave 9 |

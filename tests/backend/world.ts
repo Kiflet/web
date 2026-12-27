@@ -178,6 +178,15 @@ export async function opensOffice(identifier: string, password: string) {
   return response.ok;
 }
 
+// Whether the Go app shows someone its pages, by their browser's session.
+export async function opensGoApp(cookie: string) {
+  const answer = await fetch(`${API}/app/account`, {
+    headers: { cookie },
+    redirect: "manual",
+  });
+  return answer.ok;
+}
+
 // The API as someone in an office, in a browser of their own.
 export async function signedIn(identifier: string, password: string) {
   const { response, error } = await caller().POST("/session", {

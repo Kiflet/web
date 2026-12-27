@@ -3,7 +3,7 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 
 import { accessible, button, heading, session, signIn } from "./page";
-import { DriversPhone, invited, newPhone, settle } from "./world";
+import { DriversPhone, invited, newPhone, opensGoApp, settle } from "./world";
 
 let people = 0;
 test.beforeEach(({ context }) =>
@@ -13,8 +13,6 @@ test.beforeEach(({ context }) =>
 );
 
 const PASSWORD = "/app/account/password";
-// A page the Go app still has.
-const HEALTH = "/app/platform/health";
 
 async function openAs(page: Page, identifier: string, password: string) {
   await page.goto(`/login?next=${PASSWORD}`);
@@ -43,8 +41,10 @@ test("one session serves this app's pages and the Go app's, and ends on both", a
 }) => {
   await openAs(page, "admin@kiflet.et", "kiflet-admin");
   await expect(heading(page)).toHaveText("Change password");
+  const cookie = `session=${(await session(page))!.value}`;
+  expect(await opensGoApp(cookie)).toBe(true);
   await page.getByRole("link", { name: /health$/i }).click();
-  await expect(page).toHaveURL(HEALTH);
+  await expect(page).toHaveURL("/platform/health");
   await expect(heading(page)).toHaveText("System health");
   await page.goBack();
   await expect(heading(page)).toHaveText("Change password");
@@ -56,18 +56,9 @@ test("one session serves this app's pages and the Go app's, and ends on both", a
   await expect(page.getByText("You’re signed out.")).toBeVisible();
   await accessible(page);
   expect(await session(page)).toBeUndefined();
+  expect(await opensGoApp(cookie)).toBe(false);
   await page.goBack();
   await expect(page).toHaveURL(/\/login/);
-  await page.goto(HEALTH);
-  await expect(page).toHaveURL(/\/login/);
-
-  // Out on a page of the Go app.
-  await openAs(page, "admin@kiflet.et", "kiflet-admin");
-  await page.goto(HEALTH);
-  await page.evaluate(() =>
-    document.querySelector<HTMLFormElement>("form[action='/logout']")!.submit(),
-  );
-  await expect(page).toHaveURL("/login?signed-out");
   await page.goto(`${PASSWORD}?from=menu`);
   await expect(page).toHaveURL(
     `/login?next=${encodeURIComponent(`${PASSWORD}?from=menu`)}`,
@@ -141,7 +132,7 @@ test.describe("on a computer", () => {
     await expect(page.getByRole("link", { name: "New shipment" })).toHaveCount(0);
     await expect(page.getByRole("search")).toHaveCount(0);
     await page.getByRole("link", { name: "System health" }).click();
-    await expect(page).toHaveURL("/app/platform/health");
+    await expect(page).toHaveURL("/platform/health");
   });
 
   test("a password someone was given is changed before anything else", async ({
