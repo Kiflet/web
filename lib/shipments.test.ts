@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { narrowed, searchedFor, shipmentQuery, shipmentsAt, viewOf } from "./shipments";
+import {
+  narrowed,
+  searchedFor,
+  shipmentQuery,
+  shipmentsAt,
+  truckAt,
+  viewOf,
+} from "./shipments";
 
 describe("what the shipments page's address asks for", () => {
   it("leaves out what isn't filled in, and what it doesn't know", () => {
@@ -41,4 +48,31 @@ it("marks a phone number however it was typed", () => {
   for (const typed of ["+251 91 234 5601", "0912-345-601", "912345601"])
     expect(searchedFor(typed)).toBe("0912345601");
   expect(searchedFor("7K3M")).toBe("7K3M");
+});
+
+describe("where the truck is on the road of a shipment's stages", () => {
+  const codes = ["pending", "assigned", "in_transit", "arrived", "delivered"];
+  // So far along the stages; the last of them isn't a current one, but done.
+  const trip = (reached: number, progress: number | null = null) => ({
+    stages: codes.map((code, i) => ({
+      code,
+      label: code,
+      at: null,
+      done: i <= reached,
+      current: i === reached && i < codes.length - 1,
+    })),
+    progress,
+    total_km: null,
+    left_km: null,
+    last_seen: null,
+    tolerance_m: 500,
+  });
+
+  it("is at its stage, and on the way as far on as the load is", () => {
+    expect(truckAt(trip(0))).toBe(10);
+    expect(truckAt(trip(2))).toBe(50);
+    expect(truckAt(trip(2, 50))).toBe(60);
+    expect(truckAt(trip(3, 100))).toBe(70);
+    expect(truckAt(trip(4, 100))).toBe(90);
+  });
 });

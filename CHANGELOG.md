@@ -6,6 +6,15 @@ What changed in each release, newest first.
 
 ### Added
 
+- **A shipment's page** (wave 5). The truck stands on a road between the stages, by how
+  far along the load is; the map draws the road driven, dashed where the phone had no
+  signal and for how long, the circle in which a delivery counts, and the truck as it
+  moves. From the page the office assigns, reassigns and takes a driver off, says where
+  a load stands when its driver can't, cancels with a reason, reopens, and decides on a
+  delivery that came in after the load had changed. Its tabs hold everything that
+  happened with the messages and notes, the documents, and the charges. All of it
+  follows what happens while it is open. Someone who assigns a shipment that another has
+  just changed is told first. Not served yet.
 - **Booking a shipment** (wave 5), booking an earlier one again, and editing one. A
   summary beside the form follows it: the route with its distance and time from the
   API, when it arrives, and how full the truck will be. The drop-off can have a pin

@@ -13,7 +13,7 @@ import type { Status as KnownStatus } from "@kiflet/tokens";
 
 import { cx } from "@/lib/cx";
 
-const icons: Record<KnownStatus, LucideIcon> = {
+export const statusIcons: Record<KnownStatus, LucideIcon> = {
   pending: CircleDashed,
   assigned: UserRoundCheck,
   in_transit: Truck,
@@ -32,7 +32,9 @@ export interface Coded {
 
 // A code this version doesn't know is shown by its words alone.
 export function Status({ code, label }: Coded) {
-  const Icon = Object.hasOwn(icons, code) ? icons[code as KnownStatus] : undefined;
+  const Icon = Object.hasOwn(statusIcons, code)
+    ? statusIcons[code as KnownStatus]
+    : undefined;
   return (
     <span className={cx("status", Icon && `status-${code}`)}>
       {Icon && <Icon aria-hidden />}

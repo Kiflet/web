@@ -9,9 +9,11 @@ const client = createKifletClient({ baseUrl: "/api/v1" });
 
 type Call<T> = Parameters<typeof answer<T>>[0];
 
+export const asked = <T>(ask: (api: typeof client) => Call<T>) => answer(ask(client));
+
 // What a query shows, or the error it keeps.
 export async function fetched<T>(ask: (api: typeof client) => Call<T>): Promise<T> {
-  const { data, refusal } = await answer(ask(client));
+  const { data, refusal } = await asked(ask);
   if (refusal) throw new ApiError(refusal);
   return data;
 }

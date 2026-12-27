@@ -457,6 +457,9 @@ them all.
 └─────────────────────────────────────────────────┴─────────────────────┘
 ```
 
+- **The road:** under the route's sign, a truck on a road with the five stages:
+  at its own, and between leaving and arriving as far along as the load is; yellow
+  when it is late, red with a problem.
 - **Header:** the route as the title, the tracking number with copy, the
   status with its reason, on time or late, priority. Actions from
   `actions`: assign (when waiting), message the driver, edit; under
@@ -469,8 +472,8 @@ them all.
 - **The office's status bar:** the moves the API allows the office, such
   as **Mark delayed**, and **Confirm delivered** without proof, which is
   recorded and flagged (AC-030.5).
-- **Overview:** distance left, time on the road, last seen near a town and
-  when; the stages with their times; the map (pickup, drop-off with its
+- **The trip** (the tab that opens): distance left, speed, last seen near a town and
+  when; the stages with their times, in the header on every tab; the map (pickup, drop-off with its
   tolerance circle, the newest 2,000 positions with gaps dashed and their
   length written, the truck, where the delivery was recorded); the proof
   of delivery (who, when, signature, photos, "Location verified" or the

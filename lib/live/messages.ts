@@ -42,7 +42,10 @@ export function changed(message: LiveMessage): Changed {
   switch (message.type) {
     case "shipment":
       return {
-        now: [["shipment", message.data.id]],
+        now: [
+          ["shipment", message.data.id],
+          ["of-shipment", message.data.id],
+        ],
         // A load that moves on resolves its alerts, which sends no message.
         soon: [
           ["shipments"],
@@ -59,7 +62,7 @@ export function changed(message: LiveMessage): Changed {
     case "invoice":
       return { now: [[message.type, message.data.id], ["billing"], ["me"]] };
     case "locations":
-      return { now: [], seldom: [["drivers"], ["shipments"]] };
+      return { now: [], seldom: [["drivers"], ["shipments"], ["shipment"]] };
   }
 }
 

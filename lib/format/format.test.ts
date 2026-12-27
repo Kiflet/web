@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { kilobytes, kilograms, money } from "./numbers";
+import { distance, fileSize, kilobytes, kilograms, money, santim } from "./numbers";
 import { ago, capitalised, dayAndTime, since } from "./time";
 
 const now = new Date("2026-12-24T14:20:00+03:00");
@@ -53,4 +53,22 @@ it("starts a sentence", () => {
 it("says how much a phone keeps", () => {
   expect(kilobytes(640)).toBe("640 KB");
   expect(kilobytes(49_152)).toBe("48 MB");
+});
+
+describe("an amount in birr", () => {
+  it("is read as people write it", () => {
+    expect(["1,250.50", " 500 ", "ETB 12.5", "-500", "−0.05"].map(santim)).toEqual([
+      125_050, 50_000, 1250, -50_000, -5,
+    ]);
+  });
+
+  it("isn't guessed at", () => {
+    for (const typed of ["", "twelve", "1.250,50", "1.234", "5-", "1e3"])
+      expect(santim(typed), typed).toBeUndefined();
+  });
+});
+
+it("says how far something is, and how large a file is", () => {
+  expect([12.4, 850, 2430].map(distance)).toEqual(["12 m", "850 m", "2.4 km"]);
+  expect([200, 418_000, 2_500_000].map(fileSize)).toEqual(["1 KB", "408 KB", "2.4 MB"]);
 });

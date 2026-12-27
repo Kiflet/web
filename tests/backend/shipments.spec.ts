@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { accessible, button, heading, said, signIn } from "./page";
 import { noTiles } from "../tiles";
-import { booked, newPhone, signedIn, textTo } from "./world";
+import { booked, DriversPhone, newPhone, signedIn, textTo } from "./world";
 
 test.use({ viewport: { width: 1280, height: 900 }, isMobile: false });
 
@@ -234,6 +234,8 @@ test("a shipment is booked, with its summary, and once more another day", async 
   await page.getByLabel("Their mobile number").fill(customer.phone);
   await button(page, "Book and give to Selam").click();
   await page.waitForURL(its);
+  await expect(heading(page)).toHaveText("Addis Ababa Adama");
+  await expect(page.getByText(/^ET-\d{8}-\w+ is booked\.$/).first()).toBeVisible();
   const [, id = ""] = its.exec(page.url()) ?? [];
   const { data } = await api.GET("/shipments/{ref}/overview", {
     params: { path: { ref: id } },
@@ -313,4 +315,246 @@ test("two people edit a shipment, and neither saves over the other unseen", asyn
   });
   await page.goto(`/app/shipments/${shipment!.id}/edit`);
   await expect(page).toHaveURL(its);
+});
+
+// A demo driver without loads of their own.
+const HANA = { name: "Hana Girma", phone: "0912345604" };
+
+async function openShipment(page: Page, ref: string, tab = "") {
+  await noTiles(page.context());
+  const next = `/app/shipments/${ref}${tab && `?tab=${tab}`}`;
+  await page.goto(`/login?${new URLSearchParams({ next })}`);
+  await signIn(page, "dispatch@kiflet.et", "kiflet-demo");
+  await expect(heading(page)).toHaveText(/^Addis Ababa/);
+}
+
+const dialog = (page: Page) => page.getByRole("dialog");
+const panel = (page: Page, title: string) =>
+  page
+    .locator("section.panel")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+
+const idOf = async (
+  api: Awaited<ReturnType<typeof signedIn>>,
+  driver: string,
+): Promise<string> => {
+  const { data } = await api.GET("/shipments/options");
+  return data!.drivers.find(({ name }) => name === driver)!.id;
+};
+
+test("a trip is followed on its page, from its driver to its delivery", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const api = await signedIn("demo@kiflet.et", "kiflet-demo");
+  const [load] = await booked(someone(), { to: "Adama" });
+  const path = { ref: load!.id };
+  // By its number too.
+  await openShipment(page, load!.tracking_number);
+  await expect(page).toHaveTitle(new RegExp(load!.tracking_number));
+  await expect(page.getByText("Nobody has it yet.")).toBeVisible();
+  await accessible(page);
+
+  await button(page, "Assign a driver").click();
+  await accessible(page);
+  await page
+    .getByLabel("Driver", { exact: true })
+    .selectOption(await idOf(api, HANA.name));
+  // Someone else changes it while this is open.
+  const { error } = await api.PATCH("/shipments/{ref}", {
+    params: { path },
+    body: { instructions: "Ask for Selam." },
+  });
+  expect(error).toBeUndefined();
+  await expect(page.getByText("Ask for Selam.")).toBeVisible();
+  await dialog(page).getByRole("button", { name: "Assign" }).click();
+  await expect(dialog(page).getByRole("alert")).toBeVisible();
+  await expect(page.getByLabel("Driver", { exact: true })).not.toHaveValue("");
+  await dialog(page).getByRole("button", { name: "Assign" }).click();
+  await expect(said(page, "It is assigned.")).toBeVisible();
+  await expect(page.getByRole("link", { name: HANA.name, exact: true })).toBeVisible();
+
+  const phone = await DriversPhone.of(HANA.phone);
+  await phone.report(load!.id, "in_transit");
+  await expect(page.locator(".status-in_transit")).toBeVisible();
+  await phone.drives(load!.id, 8.9, 38.85, 48);
+  // The page asks how far along it is at most every half minute.
+  const truck = page.locator(".map-truck");
+  await expect(truck).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText(/ km to go, at 48 km\/h\. Last seen/)).toBeVisible();
+  await accessible(page);
+  const before = await truck.getAttribute("style");
+  await phone.drives(load!.id, 8.75, 39.05, 52);
+  await expect(truck).not.toHaveAttribute("style", before!);
+
+  await button(page, "Delayed").click();
+  await dialog(page).getByLabel("Why").selectOption({ label: "Road conditions" });
+  await dialog(page).getByLabel("Note (optional)").fill("Mud after Dukem.");
+  await dialog(page).getByRole("button", { name: "Save it" }).click();
+  await expect(page.locator(".status-delayed")).toBeVisible();
+  await expect(page.getByText("“Mud after Dukem.”")).toBeVisible();
+  await button(page, "Back on the road").click();
+  await expect(page.locator(".status-in_transit")).toBeVisible();
+
+  await phone.deliver(load!.id, "Girma Wolde");
+  const proof = panel(page, "Proof of delivery");
+  await expect(proof).toContainText("Girma Wolde");
+  await expect(proof).toContainText("The customer has a link to say it arrived.");
+  for (const picture of await proof.locator("img").all())
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  await expect(proof.locator("img")).toHaveCount(2);
+  await expect(page.getByText(/^Delivered today /)).toBeVisible();
+  await expect(button(page, "Reassign")).toHaveCount(0);
+  await accessible(page);
+});
+
+test("the driver gets a message, and the office keeps its notes", async ({ page }) => {
+  const api = await signedIn("demo@kiflet.et", "kiflet-demo");
+  const [load] = await booked(someone(), { to: "Adama" });
+  const path = { ref: load!.id };
+  await api.POST("/shipments/{ref}/assign", {
+    params: { path },
+    body: { driver_id: await idOf(api, HANA.name) },
+  });
+  await openShipment(page, load!.id);
+  await page.getByRole("link", { name: "Message Hana", exact: true }).click();
+  await expect(page.getByLabel("Your message")).toBeFocused();
+  await accessible(page);
+  await page.getByLabel("A note for the office").check();
+  await page.getByLabel("Your note").fill("The customer pays on arrival.");
+  await button(page, "Save the note").click();
+  await expect(said(page, "The note is saved.")).toBeVisible();
+
+  // Back to writing to the driver, which is what the page says it does.
+  await expect(page.getByLabel("To Hana")).toBeChecked();
+  const words = `Take gate ${newPhone()}.`;
+  await page.getByLabel("Your message").fill(words);
+  await page.getByLabel("By SMS in any case").check();
+  await button(page, "Send it").click();
+  await expect(said(page, "It is sent, by SMS too.")).toBeVisible();
+  await textTo(HANA.phone, new RegExp(words));
+  await expect(page.getByLabel("Your message")).toHaveValue("");
+
+  const { data } = await api.GET("/shipments/{ref}/timeline", { params: { path } });
+  expect(data!.items.map(({ kind, note }) => [kind, note]).slice(0, 2)).toEqual([
+    ["message", words],
+    ["note", "The customer pays on arrival."],
+  ]);
+  await expect(page.getByText(`“${words}”`)).toBeVisible();
+  await api.POST("/shipments/{ref}/cancel", {
+    params: { path },
+    body: { reason: "customer_request" },
+  });
+  // Once it is over there is nobody to write to.
+  await expect(button(page, "Send it")).toHaveCount(0);
+});
+
+test("a delivery that came in after the load was given away is decided on", async ({
+  page,
+}) => {
+  const api = await signedIn("demo@kiflet.et", "kiflet-demo");
+  const loads = await booked(someone(), { to: "Adama" }, { to: "Adama" });
+  const phone = await DriversPhone.of(HANA.phone);
+  const [hana, tigist] = await Promise.all([
+    idOf(api, HANA.name),
+    idOf(api, "Tigist Haile"),
+  ]);
+  for (const { id } of loads) {
+    const params = { path: { ref: id } };
+    const give = (driver_id: string) =>
+      api.POST("/shipments/{ref}/assign", { params, body: { driver_id } });
+    await give(hana);
+    await phone.report(id, "in_transit");
+    expect((await give(tigist)).error).toBeUndefined();
+    await phone.deliver(id, "Girma Wolde");
+  }
+  await openShipment(page, loads[0]!.id);
+  const held = panel(page, "A delivery to look at");
+  await expect(held).toContainText("Hana Girma recorded this");
+  await accessible(page);
+  await held.getByRole("button", { name: "Accept the delivery" }).click();
+  await expect(said(page, "The delivery is accepted.")).toBeVisible();
+  await expect(panel(page, "Proof of delivery")).toContainText("by Hana Girma");
+  await expect(page.locator(".status-delivered")).toBeVisible();
+
+  await page.goto(`/app/shipments/${loads[1]!.id}`);
+  await held.getByRole("button", { name: "Dismiss it" }).click();
+  await expect(held).toHaveCount(0);
+  await expect(panel(page, "A delivery that was dismissed")).toContainText(
+    "by Dawit Bekele",
+  );
+  await expect(page.locator(".status-in_transit")).toBeVisible();
+  await api.POST("/shipments/{ref}/cancel", {
+    params: { path: { ref: loads[1]!.id } },
+    body: { reason: "customer_request" },
+  });
+});
+
+test("documents and charges are kept with a shipment", async ({ page }) => {
+  const [load] = await booked(someone(), { to: "Mekelle" });
+  await openShipment(page, load!.id, "documents");
+  await expect(page.getByText(/^None yet\. Keep the signed waybill/)).toBeVisible();
+  const add = async (name: string, buffer: Buffer, mimeType = "application/pdf") => {
+    await page.getByLabel("File").setInputFiles({ name, mimeType, buffer });
+    await button(page, "Add it").click();
+  };
+  await add("huge.pdf", Buffer.alloc(11 * 1024 * 1024));
+  await expect(page.getByText(/^It is larger than 10 MB\./)).toBeVisible();
+  // What it is, is read from what is in it.
+  await add("notes.pdf", Buffer.from("not a PDF"));
+  await expect(page.locator(".field-error")).toContainText("PDF");
+  await page.getByLabel("What it is").selectOption({ index: 1 });
+  await add("Customs 8841.pdf", Buffer.from("%PDF-1.4\n%%EOF\n"));
+  const its = page.getByRole("link", { name: "Customs 8841.pdf", exact: true });
+  await expect(its).toBeVisible();
+  await expect(page.getByRole("link", { name: "Documents 1" })).toBeVisible();
+  await accessible(page);
+  const file = await page.request.get((await its.getAttribute("href"))!);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+  await button(page, "Remove Customs 8841.pdf").click();
+  await dialog(page).getByRole("button", { name: "Remove it" }).click();
+  await expect(its).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Charges" }).click();
+  const charge = async (what: string, amount: string) => {
+    await page.getByLabel("What for").fill(what);
+    await page.getByLabel("Amount, ETB").fill(amount);
+    await button(page, "Add it").click();
+  };
+  await charge("Freight", "twelve");
+  await expect(page.getByText("Write it in birr, like 1,250.50.")).toBeVisible();
+  await expect(page.getByLabel("What for")).toHaveValue("Freight");
+  await charge("Freight", "1,250.50");
+  await expect(page.getByLabel("What for")).toHaveValue("");
+  await charge("Discount", "-250");
+  await expect(page.getByText("ETB -250.00")).toBeVisible();
+  await expect(page.getByText("ETB 1,000.50")).toBeVisible();
+  await accessible(page);
+  await button(page, "Remove Discount").click();
+  await expect(page.getByText("ETB -250.00")).toHaveCount(0);
+  await expect(page.getByText("ETB 1,250.50")).toHaveCount(2);
+});
+
+test("a shipment is cancelled with a reason, and brought back", async ({ page }) => {
+  const [load] = await booked(someone(), { to: "Mekelle" });
+  await openShipment(page, load!.id);
+  const more = button(page, `More for ${load!.tracking_number}`);
+  await more.click();
+  await page.getByRole("menuitem", { name: "Cancel the shipment" }).click();
+  await accessible(page);
+  await dialog(page).getByLabel("Why").selectOption({ label: "Customer request" });
+  await dialog(page).getByRole("button", { name: "Cancel the shipment" }).click();
+  await expect(said(page, "It is cancelled.")).toBeVisible();
+  await expect(page.locator(".status-cancelled")).toBeVisible();
+  await expect(page.getByText("Customer request").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
+
+  await more.click();
+  await page.getByRole("menuitem", { name: "Reopen" }).click();
+  await dialog(page).getByRole("button", { name: "Reopen" }).click();
+  await expect(said(page, "It waits for a driver again.")).toBeVisible();
+  await expect(page.locator(".status-pending")).toBeVisible();
+  await expect(more).toBeVisible();
 });

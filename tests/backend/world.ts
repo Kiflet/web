@@ -41,7 +41,10 @@ export class DriversPhone {
   private async sync(body: Schema<"SyncRequest">) {
     const { data, error } = await this.client.POST("/driver/sync", { body });
     if (!data) throw new Error(`The sync was refused: ${JSON.stringify(error)}`);
-    const refused = data.results?.find(({ ok }) => !ok);
+    // A delivery of a load that was given away is kept, for the office to decide on.
+    const refused = data.results?.find(
+      ({ ok, code }) => !ok && code !== "held_for_review",
+    );
     if (refused) throw new Error(`Not taken: ${JSON.stringify(refused)}`);
     return data;
   }

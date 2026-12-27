@@ -341,3 +341,43 @@ test("a pin is put on the map, and goes when another town is chosen", async ({
   await remove.click();
   await expect(lat).toHaveValue("");
 });
+
+test("a trip's map says where the phone had no signal, and where the truck is", async ({
+  page,
+}) => {
+  await noTiles(page.context());
+  await page.goto("/dev/app/shipments/4F2K");
+  const map = page.locator(".map-trip");
+  await expect(map.getByText("1 h 35 min without signal")).toBeVisible();
+  for (const name of ["The pickup", "The drop-off", "Abel Tadesse"])
+    await expect(map.getByRole("img", { name })).toBeVisible();
+});
+
+test("cancelling a shipment asks why, and gives the keyboard back", async ({ page }) => {
+  await noTiles(page.context());
+  await page.goto("/dev/app/shipments/4F2K");
+  const more = page.getByRole("button", { name: /^More for ET-/ });
+  await more.click();
+  await page.getByRole("menuitem", { name: "Cancel the shipment" }).click();
+  const dialog = page.getByRole("dialog", { name: /^Cancel ET-/ });
+  await dialog.getByRole("button", { name: "Cancel the shipment" }).click();
+  // A reason is needed.
+  await expect(dialog.getByLabel("Why")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(more).toBeFocused();
+});
+
+test("a note for the office can't be taken for a message to the driver", async ({
+  page,
+}) => {
+  await page.goto("/dev/app/shipments/4F2K?tab=activity");
+  await page.getByRole("button", { name: "Call the office as soon as you can." }).click();
+  await expect(page.getByLabel("Your message")).toHaveValue(
+    "Call the office as soon as you can.",
+  );
+  await page.getByLabel("A note for the office").check();
+  await expect(page.getByLabel("Your note")).toBeVisible();
+  await expect(page.getByLabel("By SMS in any case")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save the note" })).toBeVisible();
+});
