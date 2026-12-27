@@ -6,6 +6,7 @@ import {
 } from "maplibre-gl";
 import { useEffect, useState } from "react";
 
+import type { Colours } from "@/lib/map/style";
 import { trailParts } from "@/lib/map/trail";
 
 export type Shapes = Exclude<GeoJSONSourceSpecification["data"], string>;
@@ -14,10 +15,6 @@ export interface Point {
   lat: number;
   lng: number;
 }
-
-// By day; a filter turns them with the tiles by night.
-export const INK = "#1d2621";
-export const GREEN = "#006838";
 
 export const line = (coordinates: number[][], kind: string) => ({
   type: "Feature" as const,
@@ -36,14 +33,14 @@ export const trailLines = ({ driven, silences }: ReturnType<typeof trailParts>) 
 
 const round = { "line-cap": "round", "line-join": "round" } as const;
 
-export const trailLayers = (source: string): LayerSpecification[] => [
+export const trailLayers = (source: string, colours: Colours): LayerSpecification[] => [
   {
     id: "edge",
     type: "line",
     source,
     filter: kind("driven"),
     layout: round,
-    paint: { "line-color": "#ffffff", "line-width": 8 },
+    paint: { "line-color": colours.surface, "line-width": 8 },
   },
   {
     id: "driven",
@@ -51,14 +48,14 @@ export const trailLayers = (source: string): LayerSpecification[] => [
     source,
     filter: kind("driven"),
     layout: round,
-    paint: { "line-color": INK, "line-width": 5 },
+    paint: { "line-color": colours.ink, "line-width": 5 },
   },
   {
     id: "silent",
     type: "line",
     source,
     filter: kind("silent"),
-    paint: { "line-color": INK, "line-width": 3, "line-dasharray": [1.5, 2] },
+    paint: { "line-color": colours.ink, "line-width": 3, "line-dasharray": [1.5, 2] },
   },
 ];
 

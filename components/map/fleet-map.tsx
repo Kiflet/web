@@ -14,19 +14,11 @@ import { createPortal } from "react-dom";
 import type { Going } from "@/components/road/truck";
 import { cx } from "@/lib/cx";
 import { usePosition } from "@/lib/live/positions";
+import type { Colours } from "@/lib/map/style";
 import type { Tiles } from "@/lib/map/tiles";
 import { trailParts } from "@/lib/map/trail";
 import { draw, draws } from "./draw";
-import {
-  GREEN,
-  INK,
-  kind,
-  line,
-  type Shapes,
-  trailLayers,
-  trailLines,
-  useMarker,
-} from "./parts";
+import { kind, line, type Shapes, trailLayers, trailLines, useMarker } from "./parts";
 
 type Load = Schema<"MapShipment">;
 
@@ -86,22 +78,22 @@ function drawn(loads: Load[], chosen: string | undefined, trails: Schema<"Trail"
   } satisfies Shapes;
 }
 
-const layers: LayerSpecification[] = [
+const layers = (colours: Colours): LayerSpecification[] => [
   {
     id: "planned",
     type: "line",
     source: "fleet",
     filter: kind("planned"),
-    paint: { "line-color": INK, "line-width": 1.5, "line-dasharray": [4, 4] },
+    paint: { "line-color": colours.ink, "line-width": 1.5, "line-dasharray": [4, 4] },
   },
   {
     id: "chosen",
     type: "line",
     source: "fleet",
     filter: kind("chosen"),
-    paint: { "line-color": GREEN, "line-width": 4, "line-dasharray": [2, 1.5] },
+    paint: { "line-color": colours.green, "line-width": 4, "line-dasharray": [2, 1.5] },
   },
-  ...trailLayers("fleet"),
+  ...trailLayers("fleet", colours),
   {
     id: "ends",
     type: "circle",
@@ -109,8 +101,8 @@ const layers: LayerSpecification[] = [
     filter: kind("end"),
     paint: {
       "circle-radius": 5.5,
-      "circle-color": "#ffffff",
-      "circle-stroke-color": GREEN,
+      "circle-color": colours.surface,
+      "circle-stroke-color": colours.green,
       "circle-stroke-width": 3,
     },
   },

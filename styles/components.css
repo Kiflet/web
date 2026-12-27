@@ -1050,8 +1050,8 @@
     }
   }
 
-  /* A map, under its panel's title. By night its pictures are turned dark, until
-     the platform's own come in both. */
+  /* A map, under its panel's title. By night one made of pictures is turned dark;
+     the platform's own comes in both. */
   @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="day"]) {
       --map-tiles: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85);
@@ -1071,7 +1071,7 @@
     @media (max-width: 37.4375rem) {
       height: 280px;
     }
-    canvas {
+    &:not(.map-own) canvas {
       filter: var(--map-tiles, none);
     }
     .maplibregl-ctrl-group {

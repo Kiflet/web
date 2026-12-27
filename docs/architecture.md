@@ -55,7 +55,7 @@ flowchart LR
     WS["/ws (live)"]
     GO["pages not yet moved"]
   end
-  T["tiles.kiflet.et<br/>vector map tiles"]
+  T["/tiles/<br/>vector map tiles"]
   F[("files.kiflet.et<br/>Garage")]
   PKG[["@kiflet/api<br/>published by Kiflet/backend"]]
 
@@ -64,7 +64,7 @@ flowchart LR
   B -- "/ws" --> C --> WS
   B -- "every other path" --> C --> GO
   NX -- "server side, private network:<br/>/api/v1/* with the cookie,<br/>client address, traceparent" --> API
-  B -. "map tiles" .-> T
+  B -- "/tiles/*" --> C --> T
   B -. "media, by short-lived links" .-> F
   PKG -. "types and client" .-> NX
 ```
@@ -82,8 +82,8 @@ flowchart LR
   backend. The browser calls the API only on the page's own origin, so
   there is no CORS, and the backend's session cookie (`session`,
   host-only, set on `app.kiflet.et`) works for both apps. The browser also
-  loads stored files from `files.kiflet.et`, by short-lived links, and map
-  tiles from `tiles.kiflet.et`. `api.kiflet.et` is the same API for
+  loads stored files from `files.kiflet.et`, by short-lived links; the map's
+  tiles are on the page's own origin, at `/tiles/`. `api.kiflet.et` is the same API for
   companies' own systems; this app doesn't use it. Today everything is on
   one host; its addresses redirect to the new ones, so links already sent
   by SMS and e-mail keep working (`docs/migration.md`, section 1).
@@ -448,23 +448,18 @@ moving it takes two fingers, and zooming it Ctrl and the wheel.
 | Tracking | public tracking page | the rough position and the destination, no trail; loaded when scrolled into view, and only on a tap when the phone asks to save data |
 | Pin picker | booking form | a dropped pin for the drop-off |
 
-- **Tiles:** the platform's own vector tiles at `tiles.kiflet.et`: an
-  extract of Ethiopia and the Djibouti corridor in Protomaps' PMTiles
-  format, rebuilt monthly from OpenStreetMap, kept in Garage, served by
-  go-pmtiles as `z/x/y` tiles and cached a day by browsers (the backend's
-  architecture, section 13). The day and night styles are built from
-  `@kiflet/tokens`, so the maps follow the theme without a filter. The
-  driver app uses the same tiles and styles.
-- **When:** the backend's phase 5 has them ready before wave 5. The maps
-  of earlier waves (the tracking page in wave 1, a driver's page in wave
-  4) either wait for them or, until then, use the tiles the Go pages use
-  today (`MAP_TILE_URL`, OpenStreetMap's) as a raster source in the same
-  style, dimmed at night as today's `--map-tiles` filter does; W0 decides
-  (`docs/migration.md`, section 3). OpenStreetMap's own servers are not
-  for production apps, so that lasts only until the platform's tiles are
-  up. A driver's page uses today's tiles, dark by night through a CSS filter
-  on the map's canvas; `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION` are the
-  backend's settings, with the same defaults.
+- **Tiles:** with `MAP_TILES=on`, the platform's own vector tiles, an extract of
+  Ethiopia and the Djibouti corridor from OpenStreetMap, which Caddy serves at
+  `/tiles/` on this app's address (the backend's `docs/deploy.md`, "The map"). They are
+  drawn in our colours, by day and by night (`lib/map/style.ts`): the land, roads and
+  names are quiet, so that the trucks stand out, and nothing on them is yellow. Names
+  are in English, with a town's own under it, in the page's fonts: MapLibre draws the
+  letters itself, so no font files are served for it. When the page turns to night the
+  map does too, where it stands.
+- **Until it is on:** pictures, the tiles the Go pages use (`MAP_TILE_URL` and
+  `MAP_TILE_ATTRIBUTION`, the backend's settings, with the same defaults), dark by
+  night through a CSS filter on the map's canvas. The default is OpenStreetMap's own
+  servers, which are not for production apps.
 - **Where trucks are now** comes from the live socket into a small store
   (`lib/live/positions.ts`), outside the queries: a position every few seconds
   moves a marker and fetches nothing.
@@ -575,7 +570,7 @@ mistaken for the contract.
   default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic';
   style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:
   https://files.kiflet.et; font-src 'self';
-  connect-src 'self' wss://app.kiflet.et https://tiles.kiflet.et <a satellite source, if any>;
+  connect-src 'self' wss://app.kiflet.et <a satellite source, if any>;
   worker-src 'self'; frame-ancestors 'none'; base-uri 'self';
   object-src 'none'; form-action 'self'
   ```
@@ -584,8 +579,8 @@ mistaken for the contract.
   makes every page rendered per request, which these pages are anyway.
   Paying an invoice ends at the provider's page, but no form is sent there: the
   action answers with the address, and the browser goes to it. MapLibre fetches its
-  tiles, so the map's hosts are in `connect-src`; until `tiles.kiflet.et`
-  is up, the host of the tiles in use takes its place (section 9).
+  tiles, so their host is in `connect-src`: this app's own with `MAP_TILES=on`, and
+  until then that of the tiles in use (section 9).
 - **Cross-site requests:** the backend's cross-origin check, with no
   tokens (section 6).
 - **Other headers as today:** HSTS, `X-Content-Type-Options: nosniff`,
@@ -691,8 +686,8 @@ tests see what the pages do with them.
   `main` and tagged with the commit.
 - **Settings,** each added with the code that reads it. Today
   `API_INTERNAL_URL` (the backend on the private network, without
-  `/api/v1`), `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION` (section 9; the first's
-  host goes into the CSP) and `DEV_PAGES` (never in production). To come: `APP_URL` and
+  `/api/v1`), `MAP_TILES`, and without it `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION`
+  (section 9; the address's host goes into the CSP) and `DEV_PAGES` (never in production). To come: `APP_URL` and
   `PUBLIC_PAGES_URL` (the two hosts); `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (a secret, the same for
   every replica); a satellite source, if any (section 9);
   `OTEL_EXPORTER_OTLP_ENDPOINT`; the Sentry DSN;
@@ -749,7 +744,7 @@ What this app relies on, where the backend's `docs/migration.md` and
 | Change in Kiflet/backend | Where in its plan | Needed by (`docs/migration.md`) |
 |---|---|---|
 | Images published to `ghcr.io/kiflet/backend` and `ghcr.io/kiflet/sandbox`, and a compose file that starts a given tag with the demo data, for the clients' CI | phase 0, step 4 (audit G2) | W1 |
-| `app.kiflet.et`, the public pages' address, `files.kiflet.et` and `tiles.kiflet.et`; links already sent redirecting | phase 0, step 3; "Still to decide", 3 | W1: the Go app served on them before any page moves |
+| `app.kiflet.et`, the public pages' address, and `files.kiflet.et`; links already sent redirecting | phase 0, step 3; "Still to decide", 3 | W1: the Go app served on them before any page moves |
 | One catalogue of the words for codes, for the office, customers and drivers, in English and Amharic | phase 1, step 9 (audit D8) | wave 1 |
 | A `version` on every record people edit, and `idempotency_keys` | phase 1, steps 7 and 8 (audit D7) | wave 2, the first forms |
 | Live messages only to the roles that may receive them | phase 1, step 10 (audit P1) | W3 |
@@ -759,13 +754,12 @@ What this app relies on, where the backend's `docs/migration.md` and
 | Each wave's operations, a wave ahead (the page inventory) | phase 4, its table | each wave |
 | `POST` and `DELETE /api/v1/session` (the cookie both apps read); sign-up, resets and e-mail confirmation; `GET /api/v1/me`; the socket at `/ws` beside `/app/live`, with `api/asyncapi/live.yaml` | phase 4, "W3 and 2" | W3 and wave 2 |
 | Caddy moving the pages with one switch, `WEB_PAGES`; one session for both apps; a Go page deleted a week after it moves, once its flows are tested through the API | phase 4, steps 1 to 3; section 8 | each wave |
-| Map tiles at `tiles.kiflet.et`, with the day and night styles | phase 5, step 6 | wave 5 |
+| Map tiles at `/tiles/` (done), drawn in the day and night styles here | phase 5, step 6 | wave 5 |
 | An OpenTelemetry collector on the monitoring server | phase 5, step 7 | traces, optional until then |
 
 ### Asked for, not yet in the backend's plan
 
 | Change in Kiflet/backend | Why | Needed by |
 |---|---|---|
-| The maps of waves 1 and 4 before `tiles.kiflet.et`: the tiles sooner, or the Go pages' tiles allowed until then | the tracking page and a driver's page have maps (section 9) | wave 1 |
 | A satellite source whose licence covers this use, or none (AC-028.7) | the shipment map's satellite view; today's default imagery (`MAP_SATELLITE_URL`) | wave 5 |
 | GlitchTip as a service in `deployments/`, if W0 chooses it over Sentry's | browser error reports (section 14) | W1, optional until then |

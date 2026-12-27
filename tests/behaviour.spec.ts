@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { noTiles } from "./tiles";
+import { noTiles, ownTiles } from "./tiles";
 
 const production = "http://127.0.0.1:3101";
 
@@ -279,6 +279,54 @@ test("a map draws a truck, and lets the page scroll past it", async ({
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 200);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+});
+
+test.describe("with the platform's own map", () => {
+  test.use({ baseURL: "http://127.0.0.1:3102" });
+
+  test("a map comes from this address, and turns to night with the page", async ({
+    page,
+  }) => {
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("console", (message) => {
+      // Photographing a map is slow, and the graphics driver says so.
+      if (message.text().includes("GPU stall due to ReadPixels")) return;
+      if (["error", "warning"].includes(message.type())) problems.push(message.text());
+    });
+    const pictures = await noTiles(page.context());
+    const asked = await ownTiles(page.context());
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/dev/app/shipments/4F2K");
+    const map = page.locator(".map-trip");
+    await expect(map.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+    expect(asked[0]).toMatch(/^http:\/\/127\.0\.0\.1:3102\/tiles\/\d+\/\d+\/\d+\.mvt$/);
+
+    // How light it is in all, from 0 to 255.
+    const light = async () => {
+      const picture = (await map.locator("canvas").screenshot()).toString("base64");
+      return page.evaluate(async (picture) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${picture}`;
+        await image.decode();
+        const { width, height } = image;
+        const canvas = new OffscreenCanvas(width, height).getContext("2d")!;
+        canvas.drawImage(image, 0, 0);
+        const { data } = canvas.getImageData(0, 0, width, height);
+        return data.reduce((sum, value) => sum + value, 0) / data.length;
+      }, picture);
+    };
+    await expect.poll(light).toBeGreaterThan(200);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(light).toBeLessThan(120);
+    // By its own colours, not by turning the day's round.
+    await expect(map.locator("canvas")).toHaveCSS("filter", "none");
+    await expect(map.getByRole("img", { name: "Abel Tadesse" })).toBeVisible();
+
+    expect(pictures, "asked of OpenStreetMap").toEqual([]);
+    expect(problems, "errors and warnings in the browser").toEqual([]);
+  });
 });
 
 test("the link that confirms an email can be asked for again", async ({ page }) => {

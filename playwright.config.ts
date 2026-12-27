@@ -33,5 +33,7 @@ export default defineConfig({
     start(3100, { DEV_PAGES: "1", ...away }),
     // As production runs it, with no sample pages, while the backend is away.
     start(3101, away),
+    // With the platform's own map.
+    start(3102, { DEV_PAGES: "1", MAP_TILES: "on", ...away }),
   ],
 });

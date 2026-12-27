@@ -23,6 +23,10 @@
   --color-on-bad: var(--on-bad);
   --color-bar: var(--bar);
   --color-road: var(--road);
+  --color-map-water: var(--map-water);
+  --color-map-wood: var(--map-wood);
+  --color-map-street: var(--map-street);
+  --color-map-main: var(--map-main);
   --color-chart-on-time: var(--chart-on-time);
   --color-chart-late: var(--chart-late);
   --color-plate: var(--plate);

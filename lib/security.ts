@@ -7,13 +7,19 @@ export interface SecurityOptions {
 
 // The headers of every page (docs/architecture.md, section 12).
 export function securityHeaders(nonce: string, { development, tiles }: SecurityOptions) {
+  // The platform's own are a path here.
+  const elsewhere = tiles.startsWith("/") ? undefined : new URL(tiles).origin;
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self' ${new URL(tiles).origin}${development ? " ws:" : ""}`,
+    [
+      "connect-src 'self'",
+      ...(elsewhere ? [elsewhere] : []),
+      ...(development ? ["ws:"] : []),
+    ].join(" "),
     "worker-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

@@ -24,3 +24,11 @@ it("lets the maps fetch their tiles, from there alone", () => {
     "connect-src 'self' https://tiles.example;",
   );
 });
+
+it("asks nobody else for the platform's own map", () => {
+  expect(
+    securityHeaders("abc", { tiles: "/tiles/{z}/{x}/{y}.mvt" })[
+      "Content-Security-Policy"
+    ],
+  ).toContain("connect-src 'self';");
+});

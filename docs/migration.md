@@ -144,12 +144,10 @@ on, the waves take about 7 weeks.
 
 ## 3. W0: decisions
 
-- [ ] **Maps before the platform's tiles:** `tiles.kiflet.et` comes with
-      the backend's phase 5, before wave 5 (`docs/architecture.md`,
-      section 9). The tracking page (wave 1) and a driver's page (wave 4)
-      wait for it, or use today's tiles until then; decided with the
-      backend. For now a driver's page uses today's tiles and the tracking
-      page a sketch.
+- [x] **Maps before the platform's tiles:** settled by having them.
+      `MAP_TILES=on` draws the platform's own (`docs/architecture.md`,
+      section 9), to be on before the pages are served. The tracking page
+      keeps its sketch.
 - [ ] **Satellite imagery:** a licensed provider, or none.
 - [ ] **Crash reports:** Sentry's service or GlitchTip, with the driver app.
 - [ ] **GitHub Packages:** access for CI and developers to `@kiflet/api`
@@ -536,7 +534,7 @@ flows those tests covered are tested through the API (the backend's
 | A Go page's JSON or file route sent here by a Caddy change | the search before each move (section 1); a smoke test of every remaining Go page after each Caddy change |
 | Every person sharing this server's address, and being rate-limited together | the address forwarded; a test in the session gate |
 | A release breaking pages left open | one image per release; the shared action key; "Reload the page" keeping what was typed |
-| OpenStreetMap's tile servers used by many people | the platform's own tiles (`tiles.kiflet.et`) before wave 5; until then, only on the maps W0 allows |
+| OpenStreetMap's tile servers used by many people | the platform's own tiles (`MAP_TILES=on`), before the pages are served |
 
 ---
 
