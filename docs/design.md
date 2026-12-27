@@ -302,7 +302,7 @@ same explanation. Viewing, exporting and paying keep working.
 ```
 ┌───────────────────────────────────────────────────────┐
 │ 14 loads on the road, 3 need you                      │
-│ Thursday 24 December, 14:20  ● Live     [Import a list]│
+│ Thursday 24 December, 14:20             [Import a list]│
 ├──────────┬──────────┬──────────┬──────────┬───────────┤
 │ 14       │ 17 of 20 │ 3        │ 4        │ 9         │
 │ on the   │ drivers  │ late or  │ waiting  │ delivered │
@@ -325,16 +325,17 @@ same explanation. Viewing, exporting and paying keep working.
   driver; delivered today.
 - **Getting set up** (AC-048.5) for a new company, from the API: add a
   vehicle, add a driver, book the first shipment. Gone once done.
-- **The road:** a lane for each route with loads on it, its trucks where
-  they were last heard from, each a link to its load. The map is its other
-  view.
+- **The road:** a lane for each route with loads on it, both ways, its
+  trucks where they were last heard from, each a link to its load. The roads
+  with trouble come first, then the busiest: six, and a button for the rest.
+  The map is its other view; the browser remembers which was open.
 - **Free for a load:** drivers on duty with nothing to carry, and where
   they are.
 - **The map** (FR-028): drivers at their last position, online, quiet or
-  offline, with a legend in words; a red ring for a truck carrying a load
-  that is late or has a problem; filters by status, driver and region,
-  with a count; a driver's card with their loads, their routes
-  highlighted; dashed lines from origin to destination; map or satellite
+  offline, each with an edge of its own and a legend in words; a ring and a
+  badge for a truck carrying a load that is late (yellow) or has a problem
+  (red); filters by status, driver and region, with a count; a driver's card
+  with their loads, their routes and the road driven highlighted; dashed lines from origin to destination; map or satellite
   (AC-028.7, section 20); centred on the company's region (AC-028.8).
 - **Needs attention** (AC-027.4): open alerts and loads needing action,
   newest first, each with its next action.
@@ -931,6 +932,7 @@ a skip link, labels, reduced motion and dark mode).
 | A new look, day and night, in place of Desk and Night (section 16) | the product owner asked for a redesign of the whole front end (2026-12-24) | the colours and lettering are on the Go pages already; the top bar, the road and each page's new layout come as it moves |
 | One bar at the top in place of the sidebar; on phones, tabs at the bottom in place of a drawer (section 4) | room for the tables; one tap on a phone | W3 |
 | The road above the fleet map on the overview | it says at a glance which routes have trouble, and needs no tiles | wave 6 |
+| On the map, a truck says what it carries; a destination no longer opens a card | the loads are listed below it, and a truck may carry several | wave 6 |
 | The dashboard at `app.kiflet.et` and the public pages at their own address; old links redirect | the backend's plan | W1 |
 | The audit logs and the activity end with **Older** instead of page numbers | the API pages endless feeds by cursor (the backend's plan) | waves 3, 6 and 8 |
 | What changed live is highlighted | a dispatcher notices without staring | W3 |

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { statusIcons } from "@/components/ui/status";
+import { To } from "@/components/ui/to";
 import { ago, capitalised, dayAndTime, type Reader } from "@/lib/format/time";
 
 // By what happened, or the status it led to.
@@ -40,19 +41,24 @@ const icons: Record<string, LucideIcon> = {
   customer_issue: ThumbsDown,
 };
 
+type Item = Schema<"TimelineItem"> & {
+  // Which load it happened to, in a list of several.
+  of?: { label: string; href: string };
+};
+
 // What happened to a load, newest first.
 export function History({
   items,
   now,
   reader,
 }: {
-  items: Schema<"TimelineItem">[];
+  items: Item[];
   now: Date;
   reader: Reader;
 }) {
   return (
     <ol className="list">
-      {items.map(({ kind, title, detail, note, by, source, at, status }, i) => {
+      {items.map(({ kind, title, detail, note, by, source, at, status, of }, i) => {
         const Icon = icons[status ?? kind] ?? StickyNote;
         const when = new Date(at);
         return (
@@ -60,6 +66,11 @@ export function History({
             <Icon aria-hidden className="mt-0.5 size-5 flex-none text-mute" />
             <div className="min-w-0">
               <p className="font-semibold">{title}</p>
+              {of && (
+                <To href={of.href} className="number">
+                  {of.label}
+                </To>
+              )}
               {detail && <p className="wrap-anywhere">{detail}</p>}
               {note && (
                 <p className="wrap-anywhere whitespace-pre-line">

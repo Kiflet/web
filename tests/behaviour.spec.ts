@@ -404,3 +404,30 @@ test("a waybill prints on one sheet, dark on white", async ({ page, isMobile }) 
   const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
 });
+
+test("a truck chosen on the map says what it carries, and gives the keyboard back", async ({
+  page,
+}) => {
+  await noTiles(page.context());
+  await page.goto("/dev/app?show=map");
+  const truck = page.getByRole("button", { name: /^Samuel Worku: .*with a problem$/ });
+  await truck.focus();
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("region", { name: "Samuel Worku" });
+  await expect(card.getByText("Issue")).toBeVisible();
+  await card.getByRole("button", { name: "Close Samuel Worku" }).press("Enter");
+  await expect(card).toHaveCount(0);
+  await expect(truck).toBeFocused();
+
+  await page.getByLabel("Which loads").selectOption("trouble");
+  await expect(page.getByText("2 drivers and 2 loads")).toBeVisible();
+  await expect(page.locator(".map-driver[aria-pressed]")).toHaveCount(2);
+});
+
+test("roads that don't fit are a button away", async ({ page }) => {
+  await page.goto("/dev/app");
+  const lanes = page.locator(".lane");
+  await expect(lanes).toHaveCount(6);
+  await page.getByRole("button", { name: "Show 1 more road" }).click();
+  await expect(lanes).toHaveCount(7);
+});

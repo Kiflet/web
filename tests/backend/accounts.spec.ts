@@ -28,7 +28,7 @@ test("someone signs in here, and out on a page of the Go app", async ({ page }) 
 
   await signIn(page, "dispatch@kiflet.et", "kiflet-demo");
   await expect(page).toHaveURL("/app");
-  await expect(page.getByText("Abay Freight PLC").first()).toBeVisible();
+  await expect(heading(page)).toHaveText(/ on the road/);
   // As the API set it: gone when the browser closes, and out of scripts' reach.
   expect(await session(page)).toMatchObject({
     httpOnly: true,
@@ -38,8 +38,9 @@ test("someone signs in here, and out on a page of the Go app", async ({ page }) 
   });
 
   // Someone who is signed in isn't asked again.
-  await page.goto("/login?next=/app/drivers");
-  await expect(page).toHaveURL("/app/drivers");
+  await page.goto("/login?next=/app/alerts");
+  await expect(page).toHaveURL("/app/alerts");
+  await expect(page.getByText("Abay Freight PLC").first()).toBeVisible();
 
   await page.evaluate(() =>
     document.querySelector<HTMLFormElement>("form[action='/logout']")!.submit(),
@@ -238,6 +239,11 @@ test.describe.serial("a company", () => {
     await page.getByLabel("Repeat it").fill("another-one");
     await button(page, "Save and sign in").click();
     await expect(page).toHaveURL("/app");
+    // A new company, which has everything still to do.
+    await expect(heading(page)).toHaveText("Nothing on the road");
+    await expect(page.getByRole("heading", { name: "Getting started" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Add a driver" })).toBeVisible();
+    await accessible(page);
 
     await page.goto(link);
     await expect(page.getByText("This link has expired")).toBeVisible();

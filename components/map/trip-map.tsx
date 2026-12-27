@@ -2,26 +2,23 @@
 
 import type { Schema } from "@kiflet/api";
 import { CircleDot, MapPin, PackageCheck, Truck, type LucideIcon } from "lucide-react";
-import {
-  type GeoJSONSource,
-  type GeoJSONSourceSpecification,
-  LngLatBounds,
-  type Map,
-  Marker,
-} from "maplibre-gl";
+import { type GeoJSONSource, LngLatBounds, type Map } from "maplibre-gl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Tiles } from "@/lib/map/tiles";
 import { circle, spell, trailParts } from "@/lib/map/trail";
 import { draw, draws } from "./draw";
-
-type Shapes = Exclude<GeoJSONSourceSpecification["data"], string>;
-
-interface Point {
-  lat: number;
-  lng: number;
-}
+import {
+  GREEN,
+  kind,
+  line,
+  type Point,
+  type Shapes,
+  trailLayers,
+  trailLines,
+  useMarker,
+} from "./parts";
 
 export interface TripMapProps {
   label: string;
@@ -38,36 +35,21 @@ export interface TripMapProps {
 // Around the places, clear of the signs and the buttons.
 const ROOM = { top: 52, bottom: 40, left: 36, right: 78 };
 
-// By day; a filter turns them with the tiles by night.
-const INK = "#1d2621";
-const GREEN = "#006838";
-
-const line = (coordinates: number[][], kind: string) => ({
-  type: "Feature" as const,
-  properties: { kind },
-  geometry: { type: "LineString" as const, coordinates },
-});
-
-// The road driven, dashed where the phone said nothing, and on to the truck.
+// The road driven, on to the truck, and the circle around the drop-off.
 function drawn(
-  { driven, silences }: ReturnType<typeof trailParts>,
+  parts: ReturnType<typeof trailParts>,
   dropOff: TripMapProps["dropOff"],
   end?: [from: number[], to: number[]],
 ): Shapes {
   return {
     type: "FeatureCollection",
     features: [
-      ...driven.map((part) => line(part, "driven")),
-      ...silences.map(({ from, to }) => line([from, to], "silent")),
+      ...trailLines(parts),
       ...(end ? [line(end, "driven")] : []),
       ...(dropOff ? [line(circle(dropOff, dropOff.within), "near")] : []),
     ],
   };
 }
-
-const kind = (is: string) =>
-  ["==", ["get", "kind"], is] as ["==", ["get", string], string];
-const round = { "line-cap": "round", "line-join": "round" } as const;
 
 // A trip: from where to where, the road driven, and the truck, which moves.
 export default function TripMap(props: TripMapProps) {
@@ -112,29 +94,7 @@ function Drawn({ label, pickup, dropOff, trail, truck, delivered, tiles }: TripM
           filter: kind("near"),
           paint: { "line-color": GREEN, "line-width": 2, "line-dasharray": [3, 2] },
         },
-        {
-          id: "edge",
-          type: "line",
-          source: "trip",
-          filter: kind("driven"),
-          layout: round,
-          paint: { "line-color": "#ffffff", "line-width": 8 },
-        },
-        {
-          id: "driven",
-          type: "line",
-          source: "trip",
-          filter: kind("driven"),
-          layout: round,
-          paint: { "line-color": INK, "line-width": 5 },
-        },
-        {
-          id: "silent",
-          type: "line",
-          source: "trip",
-          filter: kind("silent"),
-          paint: { "line-color": INK, "line-width": 3, "line-dasharray": [1.5, 2] },
-        },
+        ...trailLayers("trip"),
       ],
     });
     if (!all.isEmpty())
@@ -178,21 +138,6 @@ function Drawn({ label, pickup, dropOff, trail, truck, delivered, tiles }: TripM
       )}
     </>
   );
-}
-
-// Something of the page at a place on the map.
-function useMarker(map: Map, { lat, lng }: Point, className: string) {
-  const [element] = useState(() => {
-    const element = document.createElement("div");
-    element.className = className;
-    return element;
-  });
-  const [marker] = useState(() => new Marker({ element }));
-  useEffect(() => {
-    marker.setLngLat([lng, lat]).addTo(map);
-  }, [marker, map, lat, lng]);
-  useEffect(() => () => void marker.remove(), [marker]);
-  return element;
 }
 
 function Sign({

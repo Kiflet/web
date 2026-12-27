@@ -84,8 +84,10 @@ test("another site can't sign someone out", async ({ page }) => {
   await page.reload();
   await expect(heading(page)).toHaveText("Change password");
   expect((await signOut("same-origin")).headers()["location"]).toBe("/login?signed-out");
-  await page.reload();
-  await expect(page).toHaveURL(/\/login/);
+  // Another page: this one may be on its way there by itself.
+  const next = await page.context().newPage();
+  await next.goto(PASSWORD);
+  await expect(next).toHaveURL(/\/login/);
 });
 
 test("a session that ends while a page is open leads to signing in, and back", async ({
@@ -96,9 +98,11 @@ test("a session that ends while a page is open leads to signing in, and back", a
   await page.request.delete("/api/v1/session", {
     headers: { cookie, "sec-fetch-site": "same-origin" },
   });
-  // The cookie is still there, so it is the API that says so.
-  await page.reload();
-  await expect(page).toHaveURL(`/login?next=${encodeURIComponent(PASSWORD)}`);
+  // The cookie is still there, so it is the API that says so. Another page: this
+  // one may be on its way there by itself.
+  const next = await page.context().newPage();
+  await next.goto(PASSWORD);
+  await expect(next).toHaveURL(`/login?next=${encodeURIComponent(PASSWORD)}`);
 });
 
 test.describe("on a computer", () => {

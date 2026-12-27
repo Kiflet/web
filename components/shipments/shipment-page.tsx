@@ -19,7 +19,6 @@ import type { About } from "@/components/people/ask-first";
 import { PersonMenu, type Ask } from "@/components/people/person-menu";
 import { Plate } from "@/components/road/plate";
 import { RouteSign } from "@/components/road/sign";
-import type { Going } from "@/components/road/truck";
 import { ButtonLink } from "@/components/ui/button";
 import { Copy } from "@/components/ui/copy";
 import { Note } from "@/components/ui/note";
@@ -33,6 +32,7 @@ import { ago, capitalised, day, dayAndTime, lateBy } from "@/lib/format/time";
 import { Assign } from "./assign";
 import type { AssignOptions } from "./assign-bar";
 import { Why } from "./moves";
+import { goingOf } from "./going";
 import { Priority } from "./priority";
 import { Stages } from "./stages";
 
@@ -47,9 +47,6 @@ export interface ShipmentActions {
   reopen: About<[id: string]>;
   review: About<[id: string, pod: string, answer: "accept" | "dismiss"]>;
 }
-
-export const goingOf = ({ shipment, late }: Overview): Going =>
-  shipment.status.code === "issue" ? "issue" : late ? "late" : "ok";
 
 const NEAR = 15;
 
@@ -398,7 +395,7 @@ export function ShipmentPage({
           </RouteSign>
           <Stages
             trip={overview.trip}
-            going={goingOf(overview)}
+            going={goingOf({ status, late: overview.late })}
             cancelled={status.code === "cancelled"}
             due={shipment.estimated_delivery ?? null}
             now={now}

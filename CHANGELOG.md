@@ -6,6 +6,13 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The overview** (wave 6): how things stand in five figures, what needs someone with
+  the next thing to do about it, a board of loads, what just happened, and who is free
+  for a load. Where the loads are is shown in two ways, and the browser remembers which:
+  as roads, a lane for each route with its trucks as far along as they are, those with
+  trouble first; or on a map, on which the trucks move, with filters by load, driver and
+  region. A truck chosen there says what it carries, and its roads stand out. A new
+  company sees what to set up first. Not served yet.
 - **Importing shipments and the waybill** (wave 5), the last of the shipments' pages. A
   spreadsheet is checked row by row: those to correct come first, each with what is
   wrong in which column, and nothing is booked until every row is right. The waybill is

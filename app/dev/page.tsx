@@ -9,6 +9,8 @@ const pages: [string, [string, string][]][] = [
     "The office",
     [
       ["Overview", "/dev/app"],
+      ["The overview with the map", "/dev/app?show=map"],
+      ["The overview of a new company", "/dev/app?show=new"],
       ["Shipments", "/dev/app/shipments"],
       ["Shipments that wait for a driver", "/dev/app/shipments/waiting"],
       ["Shipments, narrowed", "/dev/app/shipments/filtered"],

@@ -333,6 +333,12 @@ to the API itself. So does the file of
 out when printed; its Amharic words are the Go page's (`messages/waybill.json`). With
 these, every page of wave 5 is built.
 
+**Wave 6 here:** `/app` (2026-12-27), with `?board=` as before. The roads are the
+first view and the map the other, which a cookie remembers; the Go page has the map
+alone. The trucks move with the live positions, and how far along they are is asked for
+at most every half minute. The map's loads don't open a card of their own: a truck's
+does, with its loads and the road driven with each.
+
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
 phone over a slow 3G profile. If not, they become plain HTML from route
