@@ -18,8 +18,11 @@ function contrast(a: string, b: string): number {
 }
 
 const text: [Colour, Colour[]][] = [
-  ["ink", ["ground", "surface", "sunk", "green-soft", "late-soft", "bad-soft"]],
-  ["mute", ["ground", "surface", "sunk", "green-soft"]],
+  [
+    "ink",
+    ["ground", "surface", "sunk", "green-soft", "late-soft", "bad-soft", "map-wood"],
+  ],
+  ["mute", ["ground", "surface", "sunk", "green-soft", "map-wood", "map-water"]],
   ["green", ["ground", "surface"]],
   ["green-deep", ["surface", "green-soft"]],
   ["on-green", ["green", "green-deep"]],
@@ -33,6 +36,9 @@ const text: [Colour, Colour[]][] = [
 const shapes: [Colour, Colour[]][] = [
   ["edge", ["ground", "surface"]],
   ["bad", ["surface"]],
+  // The road driven and the way still to go, over whatever the map has there.
+  ["ink", ["map-main", "map-street"]],
+  ["green", ["map-street", "map-wood", "map-water"]],
   ["line", ["road"]],
   ["truck", ["road"]],
   ["truck-late", ["road"]],

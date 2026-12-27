@@ -959,7 +959,6 @@ a skip link, labels, reduced motion and dark mode).
 | Question | Who answers | By |
 |---|---|---|
 | The public pages' address: `track.kiflet.et` or `kiflet.et/track` (shorter in an SMS) | the backend's plan ("Still to decide", 3) | W1 |
-| The maps before the platform's tiles (`tiles.kiflet.et`, the backend's phase 5, before wave 5): the tracking page in wave 1 and a driver's page in wave 4 wait for them, or use today's tiles until then | the backend, with this app | W0 |
 | Satellite imagery: which provider, under which licence; or none | the product owner | W0 |
 | Sign-up with an e-mail or phone already used: the same answer either way (audit S5), or the field-level refusal of the walkthrough's section 1? | the product owner, with security in mind | wave 2 |
 | How long sessions last: today 8 hours idle, or 30 days with "Remember me" | the product owner | W3 |

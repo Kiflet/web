@@ -10,7 +10,6 @@ import type { Tiles } from "@/lib/map/tiles";
 import { circle, spell, trailParts } from "@/lib/map/trail";
 import { draw, draws } from "./draw";
 import {
-  GREEN,
   kind,
   line,
   type Point,
@@ -86,15 +85,19 @@ function Drawn({ label, pickup, dropOff, trail, truck, delivered, tiles }: TripM
       zoom: 5,
       tiles: { url, credit },
       sources: { trip: { type: "geojson", data } },
-      layers: [
+      layers: (colours) => [
         {
           id: "near",
           type: "line",
           source: "trip",
           filter: kind("near"),
-          paint: { "line-color": GREEN, "line-width": 2, "line-dasharray": [3, 2] },
+          paint: {
+            "line-color": colours.green,
+            "line-width": 2,
+            "line-dasharray": [3, 2],
+          },
         },
-        ...trailLayers("trip"),
+        ...trailLayers("trip", colours),
       ],
     });
     if (!all.isEmpty())

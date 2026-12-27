@@ -6,6 +6,10 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The platform's own map** (`docs/architecture.md`, section 9): with `MAP_TILES=on`,
+  every map is drawn from `/tiles/` on this app's address, in our colours by day and by
+  night, with a town's name in English and its own. Nothing is asked of OpenStreetMap's
+  servers any more. `@kiflet/tokens` has four colours for it.
 - **The front page** (wave 9), the last of the pages: what Kiflet does, the plans as the
   API has them, a way to follow a shipment by its number or by phone, and the way in, or
   to the dashboard for someone signed in. It opens without the prices when the API can't
