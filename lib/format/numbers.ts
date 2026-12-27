@@ -11,6 +11,12 @@ export const count = (n: number) => grouped.format(n);
 // Money travels in santim, a hundredth of a birr.
 export const money = (santim: number) => `ETB ${birr.format(santim / 100)}`;
 
+// An amount in birr as people type it, "1,250.50" or "-500", in santim.
+export function santim(typed: string): number | undefined {
+  const birr = typed.replace(/[\s,]|ETB/gi, "").replace("−", "-");
+  return /^-?\d+(\.\d{1,2})?$/.test(birr) ? Math.round(Number(birr) * 100) : undefined;
+}
+
 // Of 0 to 1; "–" when there is nothing to count among.
 export const percent = (rate: number | null) =>
   rate === null ? "–" : `${Math.round(rate * 100)}%`;
@@ -24,3 +30,13 @@ export function hours(n: number | null): string {
 // How much a phone keeps: "640 KB", "48 MB".
 export const kilobytes = (kb: number) =>
   kb < 1024 ? `${grouped.format(kb)} KB` : `${grouped.format(kb / 1024)} MB`;
+
+// "850 m", "2.4 km".
+export const distance = (m: number) =>
+  m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+
+// How large a file is: "640 KB", "2.4 MB".
+export const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;

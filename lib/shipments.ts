@@ -1,4 +1,4 @@
-import type { operations } from "@kiflet/api";
+import type { operations, Schema } from "@kiflet/api";
 
 import { address, type Chosen } from "./address";
 
@@ -67,4 +67,18 @@ export function searchedFor(q = ""): string {
   const digits = q.replace(/[\s().-]/g, "");
   const local = /^(?:\+?251|0)?([79]\d{8})$/.exec(digits)?.[1];
   return local ? `0${local}` : q;
+}
+
+// The parts of a shipment's page, by the address of each.
+export const TABS = ["overview", "activity", "documents", "charges"] as const;
+export type Tab = (typeof TABS)[number];
+
+// Where the truck is on a road with a place for each stage: at its own, and between
+// leaving and arriving as far along as the load is.
+export function truckAt({ stages, progress }: Schema<"Trip">): number {
+  const place = 100 / stages.length;
+  const now = stages.findIndex(({ current }) => current);
+  const stage = now < 0 ? stages.findLastIndex(({ done }) => done) : now;
+  const on = stages[stage]?.code === "in_transit" ? (progress ?? 0) / 100 : 0;
+  return place * (stage + 0.5 + on);
 }

@@ -95,7 +95,10 @@ it("knows what each message changes", () => {
   expect(isLiveMessage({ type: "weather", data: {} })).toBe(false);
   expect(isLiveMessage(null)).toBe(false);
   const { now, soon } = changed({ type: "shipment", data: { id: "7" } });
-  expect(now).toEqual([["shipment", "7"]]);
+  expect(now).toEqual([
+    ["shipment", "7"],
+    ["of-shipment", "7"],
+  ]);
   expect(soon).toContainEqual(["overview"]);
   expect(soon).toContainEqual(["drivers"]);
   expect(soon).toContainEqual(["me"]);
@@ -106,7 +109,7 @@ it("knows what each message changes", () => {
   // Positions come every few seconds: only the words about them follow, seldom.
   expect(changed({ type: "locations", data: { drivers: [] } })).toEqual({
     now: [],
-    seldom: [["drivers"], ["shipments"]],
+    seldom: [["drivers"], ["shipments"], ["shipment"]],
   });
 });
 

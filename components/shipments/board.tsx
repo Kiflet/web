@@ -43,6 +43,7 @@ import {
 import { AssignBar, type AssignOptions } from "./assign-bar";
 import { ColumnsMenu } from "./columns-menu";
 import { Filters, Narrowed } from "./filters";
+import { Priority } from "./priority";
 import { SaveView, Views, type ViewActions } from "./views";
 
 type Shipment = Schema<"BoardShipment">;
@@ -59,11 +60,6 @@ function Cargo({ cargo: { description, weight_kg, pieces, unit } }: Shipment) {
     weight_kg > 0 && kilograms(weight_kg),
   ].filter(Boolean);
   return words.length > 0 && <span className="under">{words.join(" · ")}</span>;
-}
-
-function Priority({ code, label }: Schema<"CodeLabel">) {
-  if (code === "normal") return null;
-  return <span className={`priority priority-${code}`}>{label}</span>;
 }
 
 function Driver({

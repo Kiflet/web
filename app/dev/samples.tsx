@@ -10,8 +10,6 @@ import type { Plan } from "@/components/public/landing";
 import type { Delivery } from "@/components/public/confirm";
 import type { MyShipment } from "@/components/public/my-shipments";
 import type { TrackedShipment } from "@/components/public/tracking";
-import { RouteSketch, type SketchTown } from "@/components/road/route-sketch";
-import type { ShipmentDetail } from "@/components/shipments/shipment-page";
 import type { ShipmentSummary } from "@/components/shipments/types";
 import type { Coded } from "@/components/ui/status";
 import type { BookingValues } from "@/lib/booking";
@@ -71,7 +69,7 @@ export const statuses: Coded[] = [
   { code: "delivered", label: "Delivered" },
   { code: "cancelled", label: "Cancelled" },
 ];
-const status = (code: string) => statuses.find((s) => s.code === code)!;
+export const status = (code: string) => statuses.find((s) => s.code === code)!;
 
 const load = (
   day: string,
@@ -324,90 +322,6 @@ export const overview: OverviewData = {
     },
   ],
 };
-
-export const detail: ShipmentDetail = {
-  ...shipments[0]!,
-  towns: {
-    from: { name: "Djibouti", amharic: "ጅቡቲ" },
-    to: { name: "Addis Ababa", amharic: "አዲስ አበባ" },
-  },
-  headline: "On time. 290 km to go.",
-  seen: { place: "near Awash", at: today("14:16") },
-  stops: [
-    { town: "Djibouti", at: 0, about: "Left Wed 06:40" },
-    { town: "Semera", at: 31, about: "Wed 14:05" },
-    { town: "Mille", at: 44, about: "Wed 15:10" },
-    { town: "Awash", at: 68, about: "14:16, now" },
-    { town: "Addis Ababa", at: 100, about: "Due 18:30" },
-  ],
-  people: [
-    { role: "Driver", name: "Abel Tadesse", about: "Battery 64%", phone: "0912 555 028" },
-    {
-      role: "Customer",
-      name: "Merkato Cement Traders",
-      about: "0911 555 014",
-      phone: "0911 555 014",
-    },
-    {
-      role: "Receiver",
-      name: "Sheba Construction PLC",
-      about: "0911 555 077, Kality industrial zone, gate 3",
-      phone: "0911 555 077",
-    },
-  ],
-  cargo: {
-    what: "Steel rebar, 12 mm",
-    weightKg: 18_000,
-    capacityKg: 20_000,
-    pieces: "450 bars",
-    valueSantim: 190_000_000,
-    reference: "PO 8841",
-    note: "Call the gate 30 minutes before.",
-  },
-  trackingHref: "/dev/track/on-the-way",
-};
-
-export const detailViews = views(
-  [["The load"], ["History", 12], ["Documents", 3], ["Charges"]],
-  detail.href,
-);
-
-const road: SketchTown[] = [
-  { name: "Addis Ababa", at: [9.03, 38.74], end: true },
-  { name: "Adama", at: [8.54, 39.27], nameSide: "below" },
-  { name: "Awash", at: [8.983, 40.167], nameSide: "below" },
-  { name: "Mille", at: [11.417, 40.767], nameSide: "left" },
-  { name: "Semera", at: [11.792, 41.009], nameSide: "above" },
-  { name: "Galafi", at: [11.717, 41.833], nameSide: "below" },
-  { name: "Djibouti", at: [11.589, 43.146], end: true },
-];
-
-// The office sees where the phone had no signal; a customer doesn't.
-export function Sketch({
-  label,
-  narrow,
-  silentFrom,
-}: {
-  label: string;
-  narrow?: boolean;
-  silentFrom?: string[];
-}) {
-  return (
-    <RouteSketch
-      label={label}
-      routes={[road]}
-      trucks={[{ route: 0, at: 0.68, back: true }]}
-      trail={{ truck: 0, silentFrom }}
-      box={
-        narrow
-          ? { south: 7.4, north: 13.1, west: 37.6, east: 44.2 }
-          : { south: 7.9, north: 12.5, west: 37.8, east: 44.1 }
-      }
-      width={narrow ? 390 : 860}
-      height={narrow ? 420 : 470}
-    />
-  );
-}
 
 export const alertViews = views(
   [["Need you", 3], ["Good to know", 4], ["Handled today", 6], ["All"]],
@@ -1193,8 +1107,8 @@ export const broadcasts: Schema<"Broadcasts"> = {
   ],
 };
 
-const NORMAL = { code: "normal", label: "Normal" };
-const cargo = (description: string, weight_kg = 0, pieces = 0, unit = "") => ({
+export const NORMAL = { code: "normal", label: "Normal" };
+export const cargo = (description: string, weight_kg = 0, pieces = 0, unit = "") => ({
   description,
   weight_kg,
   pieces,

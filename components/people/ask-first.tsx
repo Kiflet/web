@@ -1,7 +1,7 @@
 "use client";
 
 import type { Schema } from "@kiflet/api";
-import { useActionState, useId, type RefObject } from "react";
+import { useActionState, useId, type ReactNode, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -34,10 +34,12 @@ export interface Question {
   danger?: boolean;
   // It can't be undone: they say that they know.
   forGood?: boolean;
+  // What else it needs to know, as fields of its form.
+  fields?: (state: PersonState) => ReactNode;
   action: PersonAction;
 }
 
-// Asks before something is done to someone's account. It stays open to show a new
+// Asks before something is done to someone or something. It stays open to show a new
 // password or PIN, and what went wrong.
 export function AskFirst({
   name,
@@ -51,7 +53,7 @@ export function AskFirst({
   // The button that asked, where the keyboard goes back to.
   opener: RefObject<HTMLElement | null>;
 }) {
-  const { title, about, verb, doing, danger, forGood, action } = question;
+  const { title, about, verb, doing, danger, forGood, fields, action } = question;
   const form = useId();
   const say = useToast();
   const [state, act, busy] = useActionState(
@@ -97,6 +99,7 @@ export function AskFirst({
     >
       <form id={form} action={act} className="mt-3 flex flex-col gap-3">
         <Problems {...state} />
+        {fields?.(state)}
         {forGood && (
           <Check name="sure" label="I understand this can’t be undone" required />
         )}

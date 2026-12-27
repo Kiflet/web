@@ -204,7 +204,8 @@ invalidation:
 | `['overview']` | figures, needs attention, the board, activity |
 | `['map', 'fleet']` | drivers' last positions and active loads |
 | `['shipments', filters]` | a page of the list, with tab counts |
-| `['shipment', id]` and `['shipment', id, part]` | a shipment; its events, trail, positions, documents, charges |
+| `['shipment', id]` | a shipment's overview: also how far along it is, so it is asked for again as its driver moves |
+| `['of-shipment', id, part]` | its timeline, trail, positions, documents or charges, whichever its open tab shows |
 | `['drivers', filters]`, `['driver', id]` | |
 | `['alerts', filters]`, `['alerts', 'unread']` | |
 | `['billing']`, `['invoice', id]`, `['payment', id]` | |
@@ -407,8 +408,8 @@ does with each (`live.yaml` fixes their final shapes):
 
 | `type` | `data` | What this app does |
 |---|---|---|
-| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]`; the lists, the drivers, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
-| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" and the shipments' progress, at most every 30 s |
+| `shipment` | `id`, `tracking_number`, `status`, `status_label`, `change` (created, edited, assigned, status_changed, note, pod_recorded, pod_held, customer_confirmed, conflict, …) | invalidates `['shipment', id]` and `['of-shipment', id]`; the lists, the drivers, the overview, the fleet map, the alerts and their count (a load that moves on resolves its alerts) after 1 s, once for a burst |
+| `locations` | `drivers`: for each truck that moved, `driver_id`, `name`, `lat`, `lng`, `at`, `speed_kph`, `battery` | moves the markers in the map store, but for a position older than the one shown; the drivers' "last seen" and the shipments' progress, at most every 30 s. An open shipment's map draws the road on from the last position it fetched |
 | `alert` | `id`, `type`, `label`, `severity`, `message`, `shipment_id` | invalidates the alerts, the unread count and the overview; a toast; a browser notification when critical and the tab is hidden |
 | `payment`, `invoice` | `id`, `status` | invalidates the billing keys; sent to admins only |
 
@@ -558,7 +559,7 @@ To come with the page that needs them first: the town picker, sorting, column ch
 and selection in tables, skeletons, the map.
 
 **View props.** A page component takes what it shows as props typed beside
-it (`components/shipments/types.ts`). They describe the view, not the API:
+it (`components/shipments/types.ts`), or the API's own once it has them. They describe the view, not the API:
 when `@kiflet/api` has the page's operation, the route maps one to the
 other or the props become its types, and nothing under `/dev` is ever
 mistaken for the contract.

@@ -1,4 +1,11 @@
-import { type LngLatLike, Map, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import {
+  type LayerSpecification,
+  type LngLatLike,
+  Map,
+  NavigationControl,
+  setWorkerUrl,
+  type SourceSpecification,
+} from "maplibre-gl";
 
 import type { Tiles } from "@/lib/map/tiles";
 import "./map.css";
@@ -17,7 +24,17 @@ export function draw(
     center,
     zoom,
     tiles: { url, credit },
-  }: { label: string; center: LngLatLike; zoom: number; tiles: Tiles },
+    sources,
+    layers = [],
+  }: {
+    label: string;
+    center: LngLatLike;
+    zoom: number;
+    tiles: Tiles;
+    // What is drawn over the tiles.
+    sources?: Record<string, SourceSpecification>;
+    layers?: LayerSpecification[];
+  },
 ): Map {
   const map = new Map({
     container,
@@ -31,8 +48,9 @@ export function draw(
           maxzoom: 19,
           attribution: credit,
         },
+        ...sources,
       },
-      layers: [{ id: "tiles", type: "raster", source: "tiles" }],
+      layers: [{ id: "tiles", type: "raster", source: "tiles" }, ...layers],
     },
     center,
     zoom,

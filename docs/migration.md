@@ -324,7 +324,10 @@ list, each with a way to stop it. Several shipments are given to one driver from
 **Unassigned** tab. While some are ticked the list stays as it is. `/app/shipments/new`
 (with `?copy=`) and `/app/shipments/[id]/edit` (2026-12-27) are one form. The
 estimate comes from the API as the towns are chosen; the map has no satellite view
-until W0's choice.
+until W0's choice. `/app/shipments/[id]` (2026-12-27), with `?tab=` as before: every
+action of the Go page, and assigning asks for the version it was opened on, so that two
+dispatchers can't give one load to two drivers unseen. A document goes from the browser
+to the API itself.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
