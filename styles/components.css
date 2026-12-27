@@ -248,6 +248,10 @@
     strong {
       font: 600 2.75rem/1 var(--font-head);
     }
+    /* Money, in half the width of a phone */
+    .long {
+      font-size: clamp(1.625rem, 0.9rem + 2.6vw, 2.75rem);
+    }
     .of {
       color: var(--mute);
       font-size: 1.625rem;

@@ -7,6 +7,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Shipped as written; the lint and type checks run on their own in CI.
   transpilePackages: ["@kiflet/tokens"],
+  // Where the operator's pages were, for the links in emails already sent.
+  redirects: async () => [
+    { source: "/app/platform/:path*", destination: "/platform/:path*", permanent: false },
+  ],
   // What Caddy does in production: the browser's own calls go to the backend.
   rewrites: async () => {
     const api = process.env.API_INTERNAL_URL;

@@ -55,7 +55,7 @@ test("signing in goes on to the page they came for, never to another site", asyn
   await page.context().clearCookies();
   await page.goto("/login?next=//elsewhere.example/app");
   await signIn(page, "admin@kiflet.et", "kiflet-admin");
-  await expect(page).toHaveURL("/app/platform");
+  await expect(page).toHaveURL("/platform");
 });
 
 test("a driver is sent to the driver app", async ({ page }) => {

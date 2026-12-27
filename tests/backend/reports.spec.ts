@@ -89,5 +89,5 @@ test("the audit log is for admins", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login?next=/app/audit");
   await signIn(page, "admin@kiflet.et", "kiflet-admin");
-  await expect(page).toHaveURL("/app/platform");
+  await expect(page).toHaveURL("/platform");
 });

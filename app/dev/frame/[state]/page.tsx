@@ -5,7 +5,7 @@ import { ChangePassword } from "@/components/account/change-password";
 import { LiveIndicator } from "@/components/live/live-updates";
 import { NoAccess } from "@/components/shell/no-access";
 import { SampleFrame } from "../../frame";
-import { me, now, standing } from "../../samples";
+import { me, now, operator, standing } from "../../samples";
 import { SayToast } from "./say-toast";
 import { refuse } from "../../refuse";
 
@@ -33,25 +33,7 @@ const states: Record<string, () => ReactNode> = {
       <NoAccess />
     </SampleFrame>
   ),
-  operator: () => (
-    <SampleFrame
-      of={{
-        role: { code: "platform_admin", label: "Platform admin" },
-        company: null,
-        standing: null,
-        actions: [],
-        counts: { alerts: 0, support: 2 },
-        navigation: [
-          {
-            section: "operator",
-            pages: ["companies", "billing", "support", "audit", "health"],
-          },
-        ],
-      }}
-    >
-      {password}
-    </SampleFrame>
-  ),
+  operator: () => <SampleFrame of={operator}>{password}</SampleFrame>,
   trial: () => (
     <SampleFrame
       of={{

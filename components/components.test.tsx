@@ -111,13 +111,15 @@ test("the section a page is in is the longest address that holds it", () => {
   const pages = [
     page("overview", "/app"),
     page("shipments", "/app/shipments"),
-    page("companies", "/app/platform"),
-    page("health", "/app/platform/health"),
+    page("companies", "/platform"),
+    page("health", "/platform/health"),
+    { ...page("billing", "/platform/billing"), also: "/platform/invoices" },
   ];
   expect(currentPage(pages, "/app")?.href).toBe("/app");
   expect(currentPage(pages, "/app/shipments/4F2K")?.href).toBe("/app/shipments");
-  expect(currentPage(pages, "/app/platform/tenants/7")?.name).toBe("companies");
-  expect(currentPage(pages, "/app/platform/health")?.name).toBe("health");
+  expect(currentPage(pages, "/platform/tenants/7")?.name).toBe("companies");
+  expect(currentPage(pages, "/platform/health")?.name).toBe("health");
+  expect(currentPage(pages, "/platform/invoices/7")?.name).toBe("billing");
   expect(currentPage(pages, "/app/account")).toBeUndefined();
   expect(currentPage(pages, "/app/shipping")).toBeUndefined();
 });

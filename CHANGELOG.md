@@ -6,6 +6,14 @@ What changed in each release, newest first.
 
 ### Added
 
+- **The operator's pages** (wave 8), at `/platform`; links to `/app/platform` lead
+  there. Every company with its plan, how it stands with paying and what it does; a
+  company's own page, to give its trial more days, agree Enterprise terms, keep it out
+  for a while or delete it. The money that comes in, is owed and has to be sent back;
+  an invoice, to record a transfer for it or cancel it. The questions companies ask,
+  with how many wait beside the menu, asked for each minute. The audit log of all of
+  them, by company, action, day and internet address. The system's health, asked for
+  every fifteen seconds, with what needs someone said first. Not served yet.
 - **Billing** (wave 7), the last of the wave: the plan, until when it is paid for and
   what changes after that; how much of it is used; what is to pay; the plans, by the
   month or by the year, with what each would do; and every invoice, printed on one

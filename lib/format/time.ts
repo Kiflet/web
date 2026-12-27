@@ -90,6 +90,14 @@ export function lateBy(due: Date, now: Date): string {
   return `${count} ${count === 1 ? "day" : "days"} late`;
 }
 
+// How long something takes or has taken, roughly: "15 s", "5 min", "2 h", "3 days".
+export function duration(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds < 60 * 60) return `${Math.round(seconds / 60)} min`;
+  if (seconds < 48 * 60 * 60) return `${Math.round(seconds / 60 / 60)} h`;
+  return `${Math.round(seconds / 24 / 60 / 60)} days`;
+}
+
 export function capitalised(words: string): string {
   return words.charAt(0).toLocaleUpperCase() + words.slice(1);
 }

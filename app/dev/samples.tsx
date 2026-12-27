@@ -52,6 +52,21 @@ export const standing = (of: Partial<Schema<"Standing">>): Schema<"Standing"> =>
   ...of,
 });
 
+// Kiflet's own person.
+export const operator: Partial<Schema<"Me">> = {
+  role: { code: "platform_admin", label: "Platform admin" },
+  company: null,
+  standing: null,
+  actions: [],
+  counts: { alerts: 0, support: 2 },
+  navigation: [
+    {
+      section: "operator",
+      pages: ["companies", "billing", "support", "audit", "health"],
+    },
+  ],
+};
+
 const today = (time: string) => `2026-12-24T${time}:00+03:00`;
 const tomorrow = (time: string) => `2026-12-25T${time}:00+03:00`;
 
