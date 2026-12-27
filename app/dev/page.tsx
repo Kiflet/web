@@ -10,6 +10,9 @@ const pages: [string, [string, string][]][] = [
     [
       ["Overview", "/dev/app"],
       ["Shipments", "/dev/app/shipments"],
+      ["Shipments that wait for a driver", "/dev/app/shipments/waiting"],
+      ["Shipments, narrowed", "/dev/app/shipments/filtered"],
+      ["Shipments, a first day", "/dev/app/shipments/none"],
       ["A load", "/dev/app/shipments/4F2K"],
       ["Book a load", "/dev/app/shipments/new"],
       ["Drivers", "/dev/app/drivers"],

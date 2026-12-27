@@ -186,6 +186,29 @@ export async function signedIn(identifier: string, password: string) {
 // The API as the demo company's admin.
 const office = () => signedIn("demo@kiflet.et", "kiflet-demo");
 
+// Loads of one customer that wait for a driver, to these towns, in this order.
+export async function booked(
+  customer: Schema<"Party">,
+  ...loads: { to: string; priority?: Schema<"Priority"> }[]
+) {
+  const api = await office();
+  const numbers: Schema<"Shipment">[] = [];
+  for (const { to, priority } of loads) {
+    const { data, error } = await api.POST("/shipments", {
+      body: {
+        customer,
+        priority,
+        origin: { city: "Addis Ababa", address: "Kality, gate 3" },
+        destination: { city: to, address: "Main road" },
+        cargo: { description: "Cement" },
+      },
+    });
+    if (!data) throw new Error(`Not booked: ${JSON.stringify(error)}`);
+    numbers.push(data);
+  }
+  return numbers;
+}
+
 // Resolves a load's alerts: while one is open, the same again raises no other.
 export async function settle(shipment: string) {
   const api = await office();

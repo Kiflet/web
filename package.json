@@ -22,7 +22,7 @@
     "tokens": "node packages/tokens/build.mjs"
   },
   "dependencies": {
-    "@kiflet/api": "1.0.23",
+    "@kiflet/api": "1.0.24",
     "@kiflet/tokens": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "clsx": "^2.1.1",

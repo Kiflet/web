@@ -59,7 +59,7 @@ export function changed(message: LiveMessage): Changed {
     case "invoice":
       return { now: [[message.type, message.data.id], ["billing"], ["me"]] };
     case "locations":
-      return { now: [], seldom: [["drivers"]] };
+      return { now: [], seldom: [["drivers"], ["shipments"]] };
   }
 }
 

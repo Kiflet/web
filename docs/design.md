@@ -178,8 +178,8 @@ Each page is built from these, so that a dispatcher learns them once.
 ┌───────────────────────────────────────────────────────────────────────┐
 │ Shipments  312                                     [ Book shipment ]  │
 │ [Unassigned 4] [Active 38] [Needs attention 3] [Delivered] [Cancelled]│
-│ [Search…        ] [Driver ▾] [Status ▾] [From–to ▾] [More ▾]  Clear   │
-│ (My Adama loads) (Urgent this week) [+ Save view]          CSV ⤓      │
+│ [Search…                    ] [Filters] [Save this view] [Columns]    │
+│ (Driver: Abebe Girma ✕) (Priority: Urgent ✕)  Clear them all          │
 ├───────────────────────────────────────────────────────────────────────┤
 │ ☐ SHIPMENT ▾        ROUTE           CUSTOMER    DRIVER   STATUS   DUE │
 │ ☐ ET-…-7K3M  ▲      Addis → Adama   <name>      <name>   ● In     16:00│
@@ -191,8 +191,9 @@ Each page is built from these, so that a dispatcher learns them once.
 ```
 
 - **Header:** the title, the total, the main action.
-- **Tabs with counts** for the views the API defines; search; filters in a
-  row (a sheet on phones); saved views as chips (each person's own).
+- **Tabs with counts** for the views the API defines; search; the filters in a
+  dialog, with those that are on above the list, each with a way to stop it;
+  saved views as chips (each person's own).
 - **The URL holds everything** (`?tab=&q=&driver=&from=&to=&sort=&page=`).
 - **Tables:** a sticky header; columns sort where the API sorts; a row
   opens on click; a ⋯ menu for the rest; checkboxes only where a bulk
@@ -353,7 +354,7 @@ same explanation. Viewing, exporting and paying keep working.
 
 `/app/shipments` (FR-029, FR-009).
 
-- **Tabs with counts:** Unassigned, Active, Needs attention, Delivered,
+- **Tabs with counts:** All, Unassigned, Active, Needs attention, Delivered,
   Cancelled.
 - **Search** by tracking number or its last four characters, customer name,
   any customer phone format, driver name (AC-009.1), with the matches
@@ -373,7 +374,8 @@ same explanation. Viewing, exporting and paying keep working.
   refused and why (AC-007.3).
 - **CSV** with the filters (AC-029.8).
 - **Live:** rows and counts update; a new shipment appears, highlighted,
-  when the list is sorted newest first.
+  when the list is sorted newest first. While shipments are ticked the list
+  stays as it is.
 
 ### Booking
 

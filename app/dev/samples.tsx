@@ -325,18 +325,6 @@ export const overview: OverviewData = {
   ],
 };
 
-export const shipmentViews = views(
-  [
-    ["On the road", 14],
-    ["Waiting for a driver", 4],
-    ["Need you", 3],
-    ["Delivered", 212],
-    ["Cancelled", 11],
-    ["All", 241],
-  ],
-  `${base}/shipments`,
-);
-
 export const detail: ShipmentDetail = {
   ...shipments[0]!,
   towns: {
@@ -1263,5 +1251,158 @@ export const broadcasts: Schema<"Broadcasts"> = {
       drivers: 17,
       by_sms: 3,
     },
+  ],
+};
+
+const NORMAL = { code: "normal", label: "Normal" };
+const cargo = (description: string, weight_kg = 0, pieces = 0, unit = "") => ({
+  description,
+  weight_kg,
+  pieces,
+  unit,
+});
+
+const boarded = (
+  n: number,
+  code: string,
+  more: Partial<Schema<"BoardShipment">> = {},
+): Schema<"BoardShipment"> => ({
+  id: `${n}`,
+  tracking_number: `ET-20261224-MWFZPRQ7H${n}`,
+  status: status(code),
+  status_reason: null,
+  priority: NORMAL,
+  origin: { town: "Addis Ababa", address: "Kality industrial zone, gate 3" },
+  destination: { town: "Mekelle", address: "Industrial park" },
+  customer: { name: "Mekelle Steel Works", phone: "0922334455" },
+  receiver: null,
+  driver: {
+    id: "1",
+    name: "Abebe Girma",
+    connection: ONLINE,
+    last_sync_at: new Date(now.getTime() - 60_000).toISOString(),
+  },
+  vehicle: { id: "1", plate: "3-A47210 AA" },
+  cargo: cargo("Steel rebar, 12 mm", 18_000, 450, "bars"),
+  progress: 57,
+  due: today("19:00"),
+  late: false,
+  delivered_at: null,
+  created_at: "2026-12-23T06:00:00Z",
+  tracking_url: "/track/ET-20261224-MWFZPRQ7HP",
+  actions: ["update", "assign", "cancel"],
+  ...more,
+});
+
+const waiting = { driver: null, vehicle: null, progress: null };
+
+export const board: Schema<"ShipmentBoard"> = {
+  tabs: [
+    { code: "all", label: "All", count: 1312 },
+    { code: "pending", label: "Unassigned", count: 4 },
+    { code: "active", label: "Active", count: 38 },
+    { code: "attention", label: "Needs attention", count: 3 },
+    { code: "delivered", label: "Delivered", count: 1254 },
+    { code: "cancelled", label: "Cancelled", count: 13 },
+  ],
+  shipments: [
+    boarded(1, "pending", {
+      ...waiting,
+      priority: { code: "high", label: "High" },
+      due: tomorrow("09:00"),
+      receiver: { name: "Tana Wholesale", phone: "0918330022" },
+    }),
+    boarded(2, "in_transit"),
+    boarded(3, "delayed", {
+      status_reason: { code: "checkpoint", label: "Checkpoint queue" },
+      due: today("12:00"),
+      late: true,
+    }),
+    boarded(4, "issue", {
+      priority: { code: "urgent", label: "Urgent" },
+      status_reason: { code: "breakdown", label: "Vehicle breakdown" },
+      destination: { town: null, address: "Km 214, the Djibouti road" },
+      progress: 44,
+      driver: {
+        id: "4",
+        name: "Bereket Alemu",
+        connection: OFFLINE,
+        last_sync_at: new Date(now.getTime() - 5 * 3_600_000).toISOString(),
+      },
+      vehicle: null,
+    }),
+    boarded(5, "delivered", {
+      progress: 100,
+      delivered_at: today("08:20"),
+      cargo: cargo(""),
+      actions: [],
+    }),
+    boarded(6, "cancelled", {
+      ...waiting,
+      status_reason: { code: "customer_request", label: "The customer asked" },
+      due: null,
+      actions: ["reopen"],
+    }),
+  ],
+  page: 1,
+  per_page: 25,
+  total: 1312,
+  actions: ["book", "import", "assign"],
+};
+
+export const waitingBoard: Schema<"ShipmentBoard"> = {
+  ...board,
+  shipments: [1, 2, 3].map((n) => boarded(n, "pending", waiting)),
+  total: 3,
+};
+
+const ADAMA = {
+  name: "Adama",
+  other_names: ["Nazareth", "Nazret"],
+  region: "Oromia",
+  lat: 8.54,
+  lng: 39.27,
+};
+
+export const shipmentFilters: Schema<"ShipmentFilters"> = {
+  statuses,
+  priorities: [
+    NORMAL,
+    { code: "high", label: "High" },
+    { code: "urgent", label: "Urgent" },
+  ],
+  drivers: [
+    { id: "1", name: "Abebe Girma", active: true },
+    { id: "9", name: "Tesfaye Bekele", active: false },
+  ],
+  vehicles: [{ id: "1", plate: "3-A47210 AA" }],
+  towns: [ADAMA],
+};
+
+export const savedViews: Schema<"SavedView">[] = [
+  { id: "1", name: "Late to Djibouti", query: "destination=Djibouti&sort=eta_asc" },
+  { id: "2", name: "Urgent for Abebe", query: "driver=1&priority=urgent" },
+];
+
+export const assignOptions: Pick<Schema<"ShipmentOptions">, "drivers" | "vehicles"> = {
+  drivers: [
+    {
+      id: "1",
+      name: "Abebe Girma",
+      active_loads: 2,
+      vehicle_id: "1",
+      disabled_reason: null,
+    },
+    {
+      id: "2",
+      name: "Hana Girma",
+      active_loads: 0,
+      vehicle_id: null,
+      disabled_reason: { code: "licence_lapsed", label: "Licence ran out" },
+    },
+  ],
+  vehicles: [
+    { id: "1", plate: "3-A47210 AA", type: HEAVY, capacity_kg: 20_000 },
+    { id: "3", plate: "2-C77881 OR", type: null, capacity_kg: null },
   ],
 };

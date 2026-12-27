@@ -1,6 +1,9 @@
 import { Search as Icon } from "lucide-react";
 import Form from "next/form";
 
+import type { Chosen } from "@/lib/address";
+import { cx } from "@/lib/cx";
+
 // The search above a list. `keep` stays in the address with it, like the tab.
 export function Search({
   action,
@@ -8,18 +11,27 @@ export function Search({
   placeholder,
   value,
   keep = {},
+  className,
 }: {
   action: string;
   label: string;
   placeholder: string;
   value: string;
-  keep?: Record<string, string | undefined>;
+  keep?: Chosen;
+  className?: string;
 }) {
   return (
-    <Form action={action} role="search" className="flex gap-3 px-5.5 py-4">
-      {Object.entries(keep).map(
-        ([name, kept]) =>
-          kept && <input key={name} type="hidden" name={name} value={kept} />,
+    <Form
+      action={action}
+      role="search"
+      className={cx("flex gap-3", className ?? "px-5.5 py-4")}
+    >
+      {Object.entries(keep).flatMap(([name, kept]) =>
+        [kept ?? []]
+          .flat()
+          .map((one) => (
+            <input key={`${name}=${one}`} type="hidden" name={name} value={one} />
+          )),
       )}
       <input
         // Filled in anew when the page is opened with another search.

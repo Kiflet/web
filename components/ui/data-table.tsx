@@ -4,6 +4,9 @@ import { cx } from "@/lib/cx";
 
 export interface Column<Row> {
   title: string;
+  // Shown at the top in place of the title: a way to sort by it.
+  head?: ReactNode;
+  sorted?: "ascending" | "descending";
   // Its share of the width, in percent.
   width: number;
   right?: boolean;
@@ -22,6 +25,7 @@ export function DataTable<Row>({
   rowKey,
   minWidth,
   cards,
+  isNew,
 }: {
   label: string;
   columns: Column<Row>[];
@@ -29,6 +33,8 @@ export function DataTable<Row>({
   rowKey: (row: Row) => string;
   minWidth?: number;
   cards?: boolean;
+  // One that has just come, which is shown for a moment.
+  isNew?: (row: Row) => boolean;
 }) {
   return (
     <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
@@ -39,21 +45,22 @@ export function DataTable<Row>({
       >
         <thead>
           <tr>
-            {columns.map(({ title, width, right }) => (
+            {columns.map(({ title, head, sorted, width, right }) => (
               <th
                 key={title}
                 scope="col"
+                aria-sort={sorted}
                 className={cx(right && "end")}
                 style={{ width: `${width}%` }}
               >
-                {title || <span className="sr-only">Actions</span>}
+                {head ?? (title || <span className="sr-only">Actions</span>)}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)}>
+            <tr key={rowKey(row)} className={cx(isNew?.(row) && "just-come")}>
               {columns.map(({ title, right, wide, cell }, i) =>
                 i === 0 ? (
                   <th key={title} scope="row">
