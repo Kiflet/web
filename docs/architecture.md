@@ -418,9 +418,9 @@ does with each (`live.yaml` fixes their final shapes):
   changes only what differs, so focus, an open menu and an open dialog stay.
 - **What is in use waits** (`useLive`'s `inUse`): while rows are ticked, their list
   isn't fetched again, and it catches up 5 s after none is.
-- **Reconnecting:** backoff from 1 s to 30 s, with jitter; on reconnect,
-  every query on screen is fetched again, since the socket doesn't replay
-  what was missed. The shell's indicator shows the state.
+- **Reconnecting:** backoff from 1 s to 30 s, with jitter. Each time it opens, the
+  first included, every query on screen is fetched again, since the socket
+  doesn't replay what was missed. The shell's indicator shows the state.
 - **Without WebSockets** (a proxy that blocks them), after three failed
   attempts in a row the live queries poll every 30 s until the socket
   connects.

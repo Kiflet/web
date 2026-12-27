@@ -36,14 +36,20 @@ afterEach(() => {
 it("passes messages on, but for what isn't one", () => {
   last().opens();
   expect(listener.state).toHaveBeenLastCalledWith("live");
-  expect(listener.missed).not.toHaveBeenCalled();
   last().says('{"type":"alert","data":{}}');
   last().says("not json");
   expect(listener.message).toHaveBeenCalledExactlyOnceWith({ type: "alert", data: {} });
 });
 
+it("asks for what changed between the drawing of the page and its opening", () => {
+  expect(listener.missed).not.toHaveBeenCalled();
+  last().opens();
+  expect(listener.missed).toHaveBeenCalledTimes(1);
+});
+
 it("opens again after a drop, and asks for what was missed", () => {
   last().opens();
+  listener.missed.mockReset();
   last().drops();
   expect(listener.state).toHaveBeenLastCalledWith("reconnecting");
   // Whether the session is still good.

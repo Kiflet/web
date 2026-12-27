@@ -558,3 +558,68 @@ test("a shipment is cancelled with a reason, and brought back", async ({ page })
   await expect(page.locator(".status-pending")).toBeVisible();
   await expect(more).toBeVisible();
 });
+
+test("shipments are imported from a file, all of them or none", async ({ page }) => {
+  const customer = someone();
+  await shipments(page);
+  await page.getByRole("link", { name: "Import a list" }).click();
+  await expect(heading(page)).toHaveText("Import shipments");
+  await accessible(page);
+  const template = await page.request.get(
+    (await page
+      .getByRole("link", { name: "Start from the template" })
+      .getAttribute("href"))!,
+  );
+  expect(template.headers()["content-type"]).toContain("text/csv");
+
+  const check = async (csv: string) => {
+    await page
+      .getByLabel("CSV file")
+      .setInputFiles({ name: "may.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await button(page, "Check the file").click();
+  };
+  await check("Origin,Colour\nAdama,red\n");
+  await expect(page.locator(".field-error")).toContainText("Destination, Customer");
+
+  const file = (town: string) =>
+    [
+      "Origin,Destination,Customer,Customer phone,Colour",
+      `Addis Ababa,Mekelle,${customer.name},${customer.phone},red`,
+      `Addis Ababa,${town},${customer.name},${customer.phone},blue`,
+    ].join("\n");
+  await check(file("Atlantis"));
+  await expect(
+    page.getByText("1 row of 2 can’t be booked, so nothing was."),
+  ).toBeVisible();
+  const wrong = page.getByRole("table", { name: "Rows to correct" });
+  await expect(wrong.locator("tbody tr")).toHaveCount(1);
+  await expect(wrong).toContainText("Destination:");
+  await expect(page.getByText("Columns that aren’t read: Colour.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Book / })).toHaveCount(0);
+  await accessible(page);
+
+  await check(file("Gondar"));
+  await expect(button(page, "Book 2 shipments")).toBeVisible();
+  await accessible(page);
+  // Another file can still be chosen.
+  await button(page, "Choose another file").click();
+  await check(file("Gondar"));
+  await button(page, "Book 2 shipments").click();
+  await expect(said(page, "2 shipments are booked.")).toBeVisible();
+  await expect(heading(page)).toHaveText("Shipments");
+  await expect(rows(page).filter({ hasText: customer.name })).toHaveCount(2);
+});
+
+test("a waybill is one sheet, without the page around it", async ({ page }) => {
+  const customer = someone();
+  const [load] = await booked(customer, { to: "Mekelle" });
+  await openShipment(page, load!.id);
+  await button(page, `More for ${load!.tracking_number}`).click();
+  await page.getByRole("menuitem", { name: /waybill/i }).click();
+  await expect(heading(page)).toHaveText("Waybill");
+  await expect(page).toHaveTitle(new RegExp(`^Waybill ${load!.tracking_number}`));
+  const sheet = page.getByRole("article");
+  for (const words of [customer.name, customer.phone, "Mekelle", "ተቀባይ"])
+    await expect(sheet).toContainText(words);
+  await accessible(page);
+});

@@ -419,3 +419,73 @@ export const charges: Schema<"ShipmentCharges"> = {
   ],
   total_santim: 6_450_000,
 };
+
+export const waybill: Schema<"Waybill"> = {
+  company: { name: "Abay Freight PLC", phone: "0911000001", email: "office@abay.et" },
+  shipment,
+  driver: { name: "Abel Tadesse", phone: "0912555028" },
+  plate: "3-A47210 AA",
+};
+
+const column = (name: string, help: string, required = false) => ({
+  name,
+  help,
+  required,
+});
+
+export const importGuide: Schema<"ImportGuide"> = {
+  columns: [
+    column("Origin", "A town from the list, as on the booking form", true),
+    column("Origin address", "Where in the town to collect"),
+    column("Destination", "A town from the list", true),
+    column("Customer", "Who booked the shipment", true),
+    column("Customer phone", "09… or +251…", true),
+    column("Pieces", "How many, and of what: 152 bales"),
+    column("Weight (kg)", ""),
+  ],
+  max_rows: 200,
+  texts_customer: true,
+};
+
+const line = (
+  line: number,
+  destination: string,
+  problems: Schema<"ImportProblem">[] = [],
+): Schema<"ImportLine"> => ({
+  line,
+  origin: "Addis Ababa",
+  destination,
+  destination_address: line % 2 ? "Lakeside store" : "",
+  customer: "Abyssinia Traders",
+  customer_phone: line === 4 ? "91122" : "0911223344",
+  receiver: line % 2 ? "Lakeside Hardware" : "",
+  receiver_phone: line % 2 ? "0913220011" : "",
+  cargo: "Cement",
+  weight_kg: 10_000,
+  planned_pickup: line % 2 ? hours(18) : null,
+  problems,
+});
+
+export const importReady: Schema<"ImportCheck"> = {
+  rows: [line(2, "Hawassa"), line(3, "Adama"), line(4, "Mekelle")],
+  bad: 0,
+  ignored_columns: [],
+};
+
+export const importWrong: Schema<"ImportCheck"> = {
+  rows: [
+    line(2, "Hawassa"),
+    line(3, "Atlantis", [
+      { column: "Destination", message: "This town isn't in the list." },
+    ]),
+    line(4, "Mekelle", [
+      {
+        column: "Customer phone",
+        message: "Enter an Ethiopian mobile number, like 0912345678.",
+      },
+      { column: null, message: "The pickup is in the past." },
+    ]),
+  ],
+  bad: 2,
+  ignored_columns: ["Colour", "Our reference"],
+};

@@ -40,7 +40,9 @@ export function openLive(url: string, listener: LiveListener): () => void {
       clearInterval(poll);
       poll = undefined;
       listener.state("live");
-      if (opened) listener.missed();
+      // The first time too: the page was drawn before there was a socket to hear what
+      // changed since.
+      listener.missed();
       opened = true;
     });
     current.addEventListener("message", ({ data }) => {

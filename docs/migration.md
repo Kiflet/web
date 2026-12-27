@@ -327,7 +327,11 @@ estimate comes from the API as the towns are chosen; the map has no satellite vi
 until W0's choice. `/app/shipments/[id]` (2026-12-27), with `?tab=` as before: every
 action of the Go page, and assigning asks for the version it was opened on, so that two
 dispatchers can't give one load to two drivers unseen. A document goes from the browser
-to the API itself.
+to the API itself. So does the file of
+`/app/shipments/import` (2026-12-27), once to be checked and again to be booked.
+`/app/shipments/[id]/waybill` (2026-12-27) is inside the dashboard and leaves the menus
+out when printed; its Amharic words are the Go page's (`messages/waybill.json`). With
+these, every page of wave 5 is built.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

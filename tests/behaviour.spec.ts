@@ -381,3 +381,26 @@ test("a note for the office can't be taken for a message to the driver", async (
   await expect(page.getByLabel("By SMS in any case")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save the note" })).toBeVisible();
 });
+
+test("a waybill prints on one sheet, dark on white", async ({ page, isMobile }) => {
+  test.skip(isMobile, "paper is as wide whatever prints it");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/dev/app/shipments/4F2K/waybill");
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+  await expect(page.getByRole("article")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+  await expect(page.getByRole("banner").first()).toBeHidden();
+  const ink = await page
+    .getByRole("article")
+    .evaluate((sheet) => getComputedStyle(sheet).color);
+  expect(
+    Math.max(
+      ...ink
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map(Number),
+    ),
+  ).toBeLessThan(80);
+  const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+});
