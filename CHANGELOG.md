@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Settings** (wave 7), in tabs, the audit log among them. The company's details, and
+  everything Kiflet holds for it in one file. The texts to customers, each shown as it
+  is sent, in English or Amharic, with what it costs. API keys, shown once when they are
+  made. Webhooks, each with what it was sent and how that was answered, a test, and its
+  secret, which is asked for only when someone wants to see it. Every text sent and
+  received. Not served yet.
 - **Alerts** (wave 7): what needs someone, with the driver and the customer a tap away,
   resolved with a note on what was done; those resolved today beside them; filters by
   kind and by how bad it is. The list changes while it is open, and whoever looks at it

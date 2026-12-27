@@ -24,14 +24,22 @@ function useHeld(inUse: boolean): boolean {
 
 // What the server drew a part of a page with, kept up to date while it is open:
 // the live socket has it fetched again (messages.ts). `asOf` is when the server
-// asked for it. `now` is what "4 min ago" counts from. While it is `inUse` it
-// stays as it is.
+// asked for it. `now` is what "4 min ago" counts from.
 export function useLive<T>(
   key: QueryKey,
   ask: Parameters<typeof fetched<T>>[0],
   drawn: T,
   asOf: number,
-  inUse = false,
+  {
+    inUse = false,
+    every,
+  }: {
+    // It stays as it is while someone is using it.
+    inUse?: boolean;
+    // For what the live socket says nothing of: how long until it is asked for
+    // again, if at all.
+    every?: (data: T) => number | false;
+  } = {},
 ): { data: T; now: Date } {
   const held = useHeld(inUse);
   const queries = useQueryClient();
@@ -49,6 +57,7 @@ export function useLive<T>(
     queryFn: () => fetched(ask),
     initialData: drawn as never,
     initialDataUpdatedAt: asOf,
+    refetchInterval: ({ state }) => (state.data && every?.(state.data)) || false,
   });
   const [tick, setTick] = useState(0);
   useEffect(() => {

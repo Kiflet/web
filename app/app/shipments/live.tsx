@@ -25,7 +25,7 @@ export function LiveBoard({
       }),
     board,
     asOf,
-    ticked.length > 0,
+    { inUse: ticked.length > 0 },
   );
   return (
     <Board
