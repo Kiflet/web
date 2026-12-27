@@ -13,6 +13,8 @@ test.beforeEach(({ context }) =>
 );
 
 const PASSWORD = "/app/account/password";
+// A page the Go app still has.
+const HEALTH = "/app/platform/health";
 
 async function openAs(page: Page, identifier: string, password: string) {
   await page.goto(`/login?next=${PASSWORD}`);
@@ -39,11 +41,11 @@ const sections = async (page: Page) =>
 test("one session serves this app's pages and the Go app's, and ends on both", async ({
   page,
 }) => {
-  await openAs(page, "dispatch@kiflet.et", "kiflet-demo");
+  await openAs(page, "admin@kiflet.et", "kiflet-admin");
   await expect(heading(page)).toHaveText("Change password");
-  await page.getByRole("link", { name: "Alerts" }).click();
-  await expect(page).toHaveURL("/app/alerts");
-  await expect(heading(page)).toHaveText("Alerts");
+  await page.getByRole("link", { name: /health$/i }).click();
+  await expect(page).toHaveURL(HEALTH);
+  await expect(heading(page)).toHaveText("System health");
   await page.goBack();
   await expect(heading(page)).toHaveText("Change password");
 
@@ -56,12 +58,12 @@ test("one session serves this app's pages and the Go app's, and ends on both", a
   expect(await session(page)).toBeUndefined();
   await page.goBack();
   await expect(page).toHaveURL(/\/login/);
-  await page.goto("/app/alerts");
+  await page.goto(HEALTH);
   await expect(page).toHaveURL(/\/login/);
 
   // Out on a page of the Go app.
-  await openAs(page, "dispatch@kiflet.et", "kiflet-demo");
-  await page.goto("/app/alerts");
+  await openAs(page, "admin@kiflet.et", "kiflet-admin");
+  await page.goto(HEALTH);
   await page.evaluate(() =>
     document.querySelector<HTMLFormElement>("form[action='/logout']")!.submit(),
   );

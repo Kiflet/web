@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Alerts** (wave 7): what needs someone, with the driver and the customer a tap away,
+  resolved with a note on what was done; those resolved today beside them; filters by
+  kind and by how bad it is. The list changes while it is open, and whoever looks at it
+  has seen what is new. Admins say when the company is told, within the API's limits,
+  and choose who also gets a copy by email or SMS; someone who changes a rule that
+  another just changed sees both. Not served yet.
 - **The overview** (wave 6): how things stand in five figures, what needs someone with
   the next thing to do about it, a board of loads, what just happened, and who is free
   for a load. Where the loads are is shown in two ways, and the browser remembers which:

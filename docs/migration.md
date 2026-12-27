@@ -339,6 +339,10 @@ alone. The trucks move with the live positions, and how far along they are is as
 at most every half minute. The map's loads don't open a card of their own: a truck's
 does, with its loads and the road driven with each.
 
+**Wave 7 here:** `/app/alerts` and `/app/alerts/recipients` (2026-12-27). The filter by
+how bad an alert is, which the Go page doesn't have. An alert is seen once the page is on
+screen, not when it was fetched for a tab in the background.
+
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android
 phone over a slow 3G profile. If not, they become plain HTML from route

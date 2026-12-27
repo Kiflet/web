@@ -189,6 +189,133 @@ export const alerts: Schema<"Alert">[] = [
   ),
 ];
 
+const kinds: Schema<"CodeLabel">[] = [
+  { code: "issue_reported", label: "Issue reported" },
+  { code: "customer_problem", label: "Customer reported a problem" },
+  { code: "eta_exceeded", label: "Past ETA" },
+  { code: "long_stop", label: "Long stop" },
+  { code: "inspection_due", label: "Inspection (ቦሎ) due" },
+];
+
+// The alerts page as the API answers it.
+export const alertList = (of: Partial<Schema<"AlertList">> = {}): Schema<"AlertList"> => {
+  const list = of.alerts ?? [
+    alert(
+      "5",
+      { code: "customer_problem", label: "Customer reported a problem" },
+      "critical",
+      "Hiwot Tadesse says ET-20261223-4F2KQ8W3ZR came with damage: “Two boxes were wet.”",
+      0.2,
+      {
+        ...about("4F2K", "Kebede Assefa", "0912555044", "Adama"),
+        customer: { name: "Hiwot Tadesse", phone: "0922334455" },
+      },
+    ),
+    ...alerts,
+  ];
+  return {
+    tabs: [
+      { code: "open", label: "Open", count: list.length },
+      { code: "resolved", label: "Resolved today", count: 2 },
+      { code: "all", label: "All", count: 27 },
+    ],
+    alerts: list,
+    page: 1,
+    per_page: 30,
+    total: list.length,
+    types: kinds,
+    severities: [
+      { code: "critical", label: "Critical" },
+      { code: "warning", label: "Warning" },
+      { code: "info", label: "Info" },
+    ],
+    ...of,
+  };
+};
+
+const over = (hours: number, by: string | null, note = "") => ({
+  resolved: { at: ago(hours), by, note },
+  actions: [],
+});
+
+export const resolvedToday: Schema<"Alert">[] = [
+  alert(
+    "6",
+    { code: "eta_exceeded", label: "Past ETA" },
+    "warning",
+    "ET-20261223-9JTLQ8W3ZR was due in Adama 50 min ago.",
+    4,
+    {
+      ...about("9JTL", "Kebede Assefa", "0912555044", "Adama"),
+      ...over(2, "Dawit Bekele", "Called: a queue at the toll gate."),
+    },
+  ),
+  alert(
+    "7",
+    { code: "driver_offline", label: "Phone offline" },
+    "warning",
+    "Nothing heard from Hana Girma for 2 hours.",
+    6,
+    { ...about("6RDA", "Hana Girma", "0912555045", "Jimma"), ...over(5, null) },
+  ),
+];
+
+export const alertRules: Schema<"AlertRules"> = {
+  problems_on: true,
+  late_on: true,
+  late_minutes: 30,
+  offline_on: true,
+  offline_minutes: 120,
+  stop_on: true,
+  stop_minutes: 90,
+  route_on: false,
+  route_km: 20,
+  limits: [
+    { field: "late_minutes", min: 0, max: 1440 },
+    { field: "offline_minutes", min: 15, max: 1440 },
+    { field: "stop_minutes", min: 10, max: 720 },
+    { field: "route_km", min: 2, max: 200 },
+  ],
+  actions: ["edit"],
+};
+
+const every = { code: "all", label: "Every alert" };
+const problems = { code: "problems", label: "Problems only" };
+const none = { code: "none", label: "None" };
+
+export const recipients: Schema<"AlertRecipients"> = {
+  choices: [every, problems, none],
+  people: [
+    {
+      id: "1",
+      name: "Selam Tesfaye",
+      role: { code: "admin", label: "Admin" },
+      emails: every,
+      texts: problems,
+      email_confirmed: true,
+      has_phone: true,
+    },
+    {
+      id: "2",
+      name: "Dawit Bekele",
+      role: { code: "dispatcher", label: "Dispatcher" },
+      emails: { code: "own", label: "Their own choice" },
+      texts: none,
+      email_confirmed: true,
+      has_phone: true,
+    },
+    {
+      id: "3",
+      name: "Meron Haile",
+      role: { code: "dispatcher", label: "Dispatcher" },
+      emails: none,
+      texts: none,
+      email_confirmed: false,
+      has_phone: false,
+    },
+  ],
+};
+
 const happened = (
   hours: number,
   ref: string,

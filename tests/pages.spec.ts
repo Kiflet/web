@@ -39,6 +39,8 @@ const pages = [
   "/dev/app/drivers/3/edit",
   "/dev/app/drivers/message",
   "/dev/app/alerts",
+  "/dev/app/alerts?show=none",
+  "/dev/app/alerts/recipients",
   "/dev/app/vehicles",
   "/dev/app/vehicles/none",
   "/dev/app/vehicles/1",
