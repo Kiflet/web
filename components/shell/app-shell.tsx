@@ -52,7 +52,7 @@ export function AppShell({
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col gap-6 px-6 pt-7 pb-14 outline-none max-desk:gap-4.5 max-desk:px-3.5 max-desk:pt-5 max-desk:pb-10"
+        className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col gap-6 px-6 pt-7 pb-28 outline-none max-desk:gap-4.5 max-desk:px-3.5 max-desk:pt-5 print:pb-0"
       >
         {children}
       </main>

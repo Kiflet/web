@@ -190,6 +190,11 @@ What changed in each release, newest first.
 
 ### Fixed
 
+- A message ("The offer is withdrawn.") no longer keeps anyone from the buttons near it
+  for the seconds it shows: a click beside it reaches the page, and every page of the
+  dashboard scrolls far enough to bring its last buttons out from under it. What was
+  just done takes the place of what was done before it, instead of piling up; warnings
+  and refusals stay.
 - A page of the dashboard asks for its data again once its live socket opens: what
   changed after it was drawn and before that was missed, for longer the slower the
   connection.

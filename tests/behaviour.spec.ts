@@ -440,3 +440,36 @@ test("roads that don't fit are a button away", async ({ page }) => {
   await page.getByRole("button", { name: "Show 1 more road" }).click();
   await expect(lanes).toHaveCount(7);
 });
+
+test("a message keeps nobody from what is beneath it", async ({ page }) => {
+  await page.goto("/dev/frame/messages");
+  const message = page.locator(".toast", { hasText: "Driver assigned" });
+  await expect(message).toBeVisible();
+  const { around, room, taken } = await message.evaluate((toast) => {
+    const list = toast.closest(".toasts")!;
+    const box = list.getBoundingClientRect();
+    const main = document.querySelector("main")!;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const beneath = parseFloat(getComputedStyle(main).paddingBottom);
+    return {
+      // Its edge, where there is no message.
+      around: list.contains(document.elementFromPoint(box.left + 4, box.top + 4)),
+      room: main.getBoundingClientRect().bottom - beneath,
+      taken:
+        box.bottom -
+        parseFloat(getComputedStyle(list).paddingBottom) -
+        toast.getBoundingClientRect().height,
+    };
+  });
+  expect(around, "the space around it takes the click").toBe(false);
+  expect(room, "the end of the page scrolls clear of it").toBeLessThanOrEqual(taken);
+});
+
+test("what was just done takes the place of what was done before", async ({ page }) => {
+  await page.goto("/dev/frame/messages");
+  const messages = page.locator(".toast");
+  await expect(messages).toHaveCount(3);
+  await page.getByRole("button", { name: "Say them again" }).click();
+  await expect(messages.filter({ hasText: "Driver needs help" })).toHaveCount(2);
+  await expect(messages.filter({ hasText: "Driver assigned" })).toHaveCount(1);
+});
