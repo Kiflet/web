@@ -1,16 +1,12 @@
 "use client";
 
 import { Truck } from "lucide-react";
-import { Map, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import { type Map, Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Tiles } from "@/lib/map/tiles";
-import "./map.css";
-
-setWorkerUrl(
-  new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString(),
-);
+import { draw, draws } from "./draw";
 
 // Near enough to tell the town and the road.
 const ZOOM = 10;
@@ -31,8 +27,6 @@ function pin(label: string) {
   return element;
 }
 
-const draws = () => Boolean(document.createElement("canvas").getContext("webgl2"));
-
 // One truck on a map, which moves when its position does.
 export default function PointMap(props: PointMapProps) {
   const [can] = useState(draws);
@@ -47,33 +41,12 @@ function Drawn({ label, lat, lng, tiles: { url, credit } }: PointMapProps) {
   const [map, setMap] = useState<Map>();
 
   useEffect(() => {
-    const drawn = new Map({
-      container: place.current!,
-      style: {
-        version: 8,
-        sources: {
-          tiles: {
-            type: "raster",
-            tiles: [url],
-            tileSize: 256,
-            maxzoom: 19,
-            attribution: credit,
-          },
-        },
-        layers: [{ id: "tiles", type: "raster", source: "tiles" }],
-      },
+    const drawn = draw(place.current!, {
+      label,
       center: marker.getLngLat(),
       zoom: ZOOM,
-      maxZoom: 18,
-      // The page scrolls past the map: it takes two fingers, or Ctrl.
-      cooperativeGestures: true,
-      dragRotate: false,
-      pitchWithRotate: false,
-      attributionControl: { compact: false },
-      locale: { "Map.Title": `Map: ${label}` },
+      tiles: { url, credit },
     });
-    drawn.touchZoomRotate.disableRotation();
-    drawn.addControl(new NavigationControl({ showCompass: false }), "top-right");
     marker.addTo(drawn);
     setMap(drawn);
     return () => drawn.remove();

@@ -6,6 +6,12 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Booking a shipment** (wave 5), booking an earlier one again, and editing one. A
+  summary beside the form follows it: the route with its distance and time from the
+  API, when it arrives, and how full the truck will be. The drop-off can have a pin
+  on a map, also with the keyboard, which goes when another town is chosen. Leaving
+  with something filled in is asked about first, and someone who edits what another
+  changed meanwhile sees both. Not served yet.
 - **The list of shipments** (wave 5): tabs with counts, a search that marks what
   matches, every filter in a dialog, views saved under a name, columns to sort by
   and to hide, and the list as a CSV file. Several that wait for a driver are given

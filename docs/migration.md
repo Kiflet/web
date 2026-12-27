@@ -321,7 +321,10 @@ moves as their phone says where it is.
 **Wave 5 here:** `/app/shipments` (2026-12-27). The list opens on all of them, as
 the Go page does. Its filters are in a dialog, and what is on is shown above the
 list, each with a way to stop it. Several shipments are given to one driver from the
-**Unassigned** tab. While some are ticked the list stays as it is.
+**Unassigned** tab. While some are ticked the list stays as it is. `/app/shipments/new`
+(with `?copy=`) and `/app/shipments/[id]/edit` (2026-12-27) are one form. The
+estimate comes from the API as the towns are chosen; the map has no satellite view
+until W0's choice.
 
 **The performance gate** (wave 1): tracking and confirmation meet the
 budget of `docs/architecture.md`, section 13, on a real low-end Android

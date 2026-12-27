@@ -6,12 +6,9 @@ import { Select } from "@/components/ui/field";
 import { Problems, Submit, useForm } from "@/components/ui/form";
 import type { FormAction } from "@/lib/form";
 import { count } from "@/lib/format/numbers";
+import { driverStands } from "./driver-choice";
 
 export type AssignOptions = Pick<Schema<"ShipmentOptions">, "drivers" | "vehicles">;
-
-const free = ({ active_loads: n, disabled_reason }: Schema<"DriverChoice">) =>
-  disabled_reason?.label ??
-  (n === 0 ? "free" : `${count(n)} active ${n === 1 ? "load" : "loads"}`);
 
 // Gives the shipments that are ticked to one driver.
 export function AssignBar({
@@ -58,7 +55,7 @@ export function AssignBar({
                 value={driver.id}
                 disabled={driver.disabled_reason !== null}
               >
-                {driver.name} ({free(driver)})
+                {driver.name} ({driverStands(driver)})
               </option>
             ))}
           </Select>

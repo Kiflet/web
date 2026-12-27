@@ -12,9 +12,9 @@ import type { MyShipment } from "@/components/public/my-shipments";
 import type { TrackedShipment } from "@/components/public/tracking";
 import { RouteSketch, type SketchTown } from "@/components/road/route-sketch";
 import type { ShipmentDetail } from "@/components/shipments/shipment-page";
-import type { DriverChoice } from "@/components/shipments/booking";
 import type { ShipmentSummary } from "@/components/shipments/types";
 import type { Coded } from "@/components/ui/status";
+import type { BookingValues } from "@/lib/booking";
 
 export const base = "/dev/app";
 export const now = new Date("2026-12-24T14:20:00+03:00");
@@ -408,67 +408,6 @@ export function Sketch({
     />
   );
 }
-
-export const booking = {
-  values: {
-    customer: "Jimma Coffee Export",
-    customer_phone: "0917 555 062",
-    receiver: "PK12 logistics yard",
-    receiver_phone: "+253 77 555 018",
-    origin: "Addis Ababa",
-    pickup: "Akaki, Mekanisa road warehouse",
-    destination: "Djibouti",
-    dropoff: "PK12 logistics yard",
-    pickup_at: "2026-12-25T06:00",
-    due_at: "2026-12-26T14:00",
-    cargo: "Green coffee",
-    weight: "7,200",
-    pieces: "120",
-    value: "1,450,000",
-    priority: "normal",
-  },
-  hints: {
-    customer: "Booked 14 loads with you. Filled in from the last one.",
-    due_at: "We suggest this from the distance.",
-  },
-  leaves: "Tomorrow 06:00",
-  due: "Sat 26 Dec 14:00",
-  route: {
-    from: { name: "Addis Ababa", amharic: "አዲስ አበባ" },
-    to: { name: "Djibouti", amharic: "ጅቡቲ" },
-  },
-  distance: "About 890 km, 20 hours of driving",
-  weight: { kg: 7200, capacityKg: 20_000 },
-  text: "Abay Freight: shipment ET-20261224-7WDF from Addis Ababa to Djibouti is booked. Track it: kiflet.et/t/7WDF",
-};
-
-export const choices: DriverChoice[] = [
-  {
-    id: "ruth",
-    name: "Ruth Mengistu",
-    about: "Free, in Addis Ababa. Carries 20,000 kg.",
-    plate: "3-AA-52708",
-  },
-  {
-    id: "mulugeta",
-    name: "Mulugeta Abebe",
-    about: "Free, in Adama. Carries 16,000 kg.",
-    plate: "3-OR-40192",
-  },
-  {
-    id: "hana",
-    name: "Hana Girma",
-    about: "Free from about 16:00, in Hawassa.",
-    plate: "3-AA-58316",
-  },
-  {
-    id: "sisay",
-    name: "Sisay Mulat",
-    about: "In Dire Dawa.",
-    plate: "3-DR-02288",
-    disabledReason: "The truck’s inspection (ቦሎ) ran out on 20 December",
-  },
-];
 
 export const alertViews = views(
   [["Need you", 3], ["Good to know", 4], ["Handled today", 6], ["All"]],
@@ -1262,6 +1201,37 @@ const cargo = (description: string, weight_kg = 0, pieces = 0, unit = "") => ({
   unit,
 });
 
+export const booking: BookingValues = {
+  customer_name: "Mekelle Steel Works",
+  customer_phone: "0922334455",
+  has_receiver: "on",
+  consignee_name: "Tana Wholesale",
+  consignee_phone: "0918330022",
+  origin_city: "Addis Ababa",
+  origin_address: "Kality industrial zone, gate 3",
+  destination_city: "Mekelle",
+  destination_address: "Industrial park",
+  destination_lat: "13.51",
+  destination_lng: "39.49",
+  planned_pickup: "2026-12-25T06:00",
+  estimated_delivery: "",
+  cargo_description: "Steel rebar, 12 mm",
+  cargo_weight: "18000",
+  cargo_pieces: "450 bars",
+  cargo_value: "1450000",
+  special_instructions: "Ask for Selam at the gate.",
+  priority: "high",
+  driver_id: "1",
+};
+
+export const estimate: Schema<"Estimate"> = {
+  road_km: 782,
+  hours: 19.4,
+  leaves_at: tomorrow("06:00"),
+  arrives_at: "2026-12-25T22:24:00Z",
+  from_history: true,
+};
+
 const boarded = (
   n: number,
   code: string,
@@ -1384,7 +1354,16 @@ export const savedViews: Schema<"SavedView">[] = [
   { id: "2", name: "Urgent for Abebe", query: "driver=1&priority=urgent" },
 ];
 
-export const assignOptions: Pick<Schema<"ShipmentOptions">, "drivers" | "vehicles"> = {
+export const shipmentOptions: Schema<"ShipmentOptions"> = {
+  towns: [
+    { name: "Addis Ababa", other_names: ["አዲስ አበባ"], region: "", lat: 9.01, lng: 38.76 },
+    { name: "Mekelle", other_names: ["መቐለ"], region: "Tigray", lat: 13.5, lng: 39.47 },
+    ADAMA,
+  ],
+  priorities: shipmentFilters.priorities,
+  most_loads: 3,
+  office_town: "Addis Ababa",
+  texts_customer: true,
   drivers: [
     {
       id: "1",
@@ -1405,4 +1384,23 @@ export const assignOptions: Pick<Schema<"ShipmentOptions">, "drivers" | "vehicle
     { id: "1", plate: "3-A47210 AA", type: HEAVY, capacity_kg: 20_000 },
     { id: "3", plate: "2-C77881 OR", type: null, capacity_kg: null },
   ],
+};
+
+export const bookedShipment: Schema<"Shipment"> = {
+  id: "1",
+  tracking_number: "ET-20261224-MWFZPRQ7H1",
+  status: status("assigned"),
+  priority: NORMAL,
+  origin: { city: "Addis Ababa", address: "Kality industrial zone, gate 3" },
+  destination: { city: "Mekelle", address: "Industrial park" },
+  customer: { name: "Mekelle Steel Works", phone: "0922334455" },
+  receiver: null,
+  cargo: cargo("Steel rebar, 12 mm", 18_000, 450, "bars"),
+  driver_id: "1",
+  estimated_delivery: "2026-12-25T22:24:00Z",
+  tracking_url: "/track/ET-20261224-MWFZPRQ7H1",
+  actions: ["update", "assign", "unassign", "cancel"],
+  version: 3,
+  created_at: "2026-12-23T06:00:00Z",
+  updated_at: "2026-12-23T06:00:00Z",
 };
