@@ -35,7 +35,7 @@ export interface WebhookActions {
 }
 
 const colours: Record<string, string> = {
-  delivered: "text-good-ink",
+  delivered: "text-green",
   failed: "text-bad-ink",
 };
 

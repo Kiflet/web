@@ -25,7 +25,7 @@ export interface SimulatedState extends FormState {
 }
 
 const colours: Record<string, string> = {
-  delivered: "text-good-ink",
+  delivered: "text-green",
   failed: "text-bad-ink",
   undelivered: "text-bad-ink",
 };
