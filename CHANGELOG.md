@@ -153,5 +153,8 @@ What changed in each release, newest first.
 
 ### Fixed
 
+- A page of the dashboard asks for its data again once its live socket opens: what
+  changed after it was drawn and before that was missed, for longer the slower the
+  connection.
 - A form that is sent back keeps what was chosen in a list, as it does what was
   typed.
