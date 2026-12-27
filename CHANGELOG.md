@@ -6,6 +6,10 @@ What changed in each release, newest first.
 
 ### Added
 
+- **Traces** (`docs/architecture.md`, section 14): with `OTEL_EXPORTER_OTLP_ENDPOINT`
+  set, a page's request can be followed from this server through the API to its queries,
+  in Kiflet/backend's Grafana. A span has the route's pattern, never the address: no
+  tracking number, no link's secret, no error's words.
 - **The platform's own map** (`docs/architecture.md`, section 9): with `MAP_TILES=on`,
   every map is drawn from `/tiles/` on this app's address, in our colours by day and by
   night, with a town's name in English and its own. Nothing is asked of OpenStreetMap's

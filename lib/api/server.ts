@@ -3,13 +3,15 @@ import "server-only";
 import { createKifletClient } from "@kiflet/api";
 import { headers } from "next/headers";
 
+import { traced } from "@/lib/tracing/call";
+
 const TIMEOUT = 10_000;
 
 // What goes along from the browser's request (docs/architecture.md, section 6).
 // The address is the one Caddy saw: adding this server's own would put everyone
 // under one rate limit. Never Origin or Sec-Fetch-*, which the API would take
 // for a request from another site.
-const PASSED_ON = ["accept-language", "cookie", "traceparent", "x-forwarded-for"];
+const PASSED_ON = ["accept-language", "cookie", "x-forwarded-for"];
 
 async function send(request: Request): Promise<Response> {
   const from = await headers();
@@ -18,7 +20,9 @@ async function send(request: Request): Promise<Response> {
     if (value) request.headers.set(name, value);
   }
   const attempt = () =>
-    fetch(request.clone(), { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
+    traced(request, () =>
+      fetch(request.clone(), { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) }),
+    );
   try {
     return await attempt();
   } catch (error) {

@@ -97,7 +97,8 @@ pnpm tokens                  # after a change to packages/tokens/tokens.json
   lettering, copied by hand into their `app.css`: a changed token changes
   there too, until the last page has moved.
 - **Metrics and traces** never carry a company, user or shipment ID as a
-  label.
+  label. Next.js puts the address in its spans, so a span leaves only
+  through `lib/tracing/said.ts`, which writes it anew from what is safe.
 - Commits and pull requests carry no AI co-author or "Generated with"
   lines.
 - Every change gets a line in `CHANGELOG.md`.

@@ -117,15 +117,15 @@ flowchart LR
 | Dates and numbers | `Intl`, in the company's time zone; `lib/format` | no date library |
 | Charts | drawn by server components, in HTML and CSS | no chart library in the browser |
 | Tests | Vitest, Testing Library, Playwright, axe, Lighthouse CI | section 15 |
-| Traces and errors | OpenTelemetry's Node SDK; the Sentry SDK, to Sentry or GlitchTip | section 14 |
+| Traces and errors | OpenTelemetry's trace SDK; the Sentry SDK, to Sentry or GlitchTip | section 14 |
 
 Left out on purpose: React Hook Form (client-side validation rules would
 drift from the server's), a chart library, a global client state store,
 CSS-in-JS.
 
 Installed so far: the framework, styling, Radix, the icons, the fonts,
-next-intl, TanStack Query, MapLibre, `@kiflet/api` and the test tools. The rest
-(TanStack Table, nuqs, Zod, OpenTelemetry, Sentry) come with the first page that
+next-intl, TanStack Query, MapLibre, OpenTelemetry, `@kiflet/api` and the test tools.
+The rest (TanStack Table, nuqs, Zod, Sentry) come with the first page that
 uses them. ESLint stays at 9 until its React rules run on 10,
 and TypeScript at 6.0 until `eslint-config-next` reads a newer one.
 
@@ -320,8 +320,9 @@ sequenceDiagram
   valid.
 - **Every server-side call** forwards the cookie, the client's address as
   Caddy gave it in `X-Forwarded-For` (never adding this server's own),
-  `Accept-Language` and `traceparent`, and never the browser's `Origin`
-  or `Sec-Fetch-*` headers (below). Without the address, every person
+  `Accept-Language` and, with traces on, this server's own `traceparent`,
+  and never the browser's `Origin` or `Sec-Fetch-*` headers (below).
+  Without the address, every person
   would appear to come from this server, and the backend's per-address
   sign-in limit (30 a minute) would lock everyone out. The backend reads
   the header's last address (`TRUST_PROXY`), which is the one Caddy saw as
@@ -627,12 +628,20 @@ mistaken for the contract.
 
 ## 14. Observability
 
-- **Traces:** OpenTelemetry's Node SDK; a span for each request and each
-  API call, with `traceparent` sent on, so one trace runs from this
-  server through the backend (the backend's architecture, section 14),
-  exported to the OpenTelemetry collector on the backend's monitoring
-  server (its migration, phase 5, step 7). Until it exists, traces are
-  off.
+- **Traces:** OpenTelemetry's trace SDK (`instrumentation.ts`,
+  `lib/tracing/`), with `OTEL_EXPORTER_OTLP_ENDPOINT` set and off without
+  it. A request's trace has Next.js's own spans, one for each API call
+  (`lib/tracing/call.ts`), and, as the call carries a `traceparent`, what
+  the backend did for it: its queries, its messages and its workers. They go
+  to the backend's collector (its `docs/deploy.md`, "Traces"), which decides
+  what is kept, and Grafana shows them.
+  - **A span says what kind of work it was, never whose.** Next.js puts the
+    address asked for in its spans, with a tracking number or a reset link
+    in it, so each is written anew on its way out (`lib/tracing/said.ts`)
+    with the method, the route's pattern, the status and whether it failed.
+    Whatever else it held stays here, an error's words included.
+  - Next.js's own span for a `fetch` is off, for the address in its name.
+  - The checks that this server is well and its own files aren't traced.
 - **Logs:** JSON to stdout, with the request ID, without personal data;
   collected into Loki with the backend's.
 - **Browser errors:** the Sentry SDK, sending to Sentry or to GlitchTip
